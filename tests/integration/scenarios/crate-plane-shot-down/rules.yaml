@@ -1,0 +1,9 @@
+World:
+	LobbySystemActorConditionCheckbox@CRATES:
+		Enabled: True
+	CrateSpawner:
+		InitialSpawnDelay: 10
+		SpawnInterval: 30
+		Minimum: 2
+		Maximum: 4
+		WaterChance: 0

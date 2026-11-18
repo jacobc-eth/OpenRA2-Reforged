@@ -29,7 +29,7 @@
 #   make check-sdk-scripts
 #   make check-packaging-scripts
 
-.PHONY: check-sdk-scripts check-packaging-scripts check-variables engine all clean version check-scripts check test unittest
+.PHONY: check-sdk-scripts check-packaging-scripts check-variables engine all clean version check-scripts check test unittest integrationtest
 .DEFAULT_GOAL := all
 
 PYTHON = $(shell command -v python3 2> /dev/null)
@@ -187,3 +187,7 @@ test: all
 unittest: all
 	@echo "Running $(MOD_ID) unit tests..."
 	@$(DOTNET) test OpenRA.Mods.RA2.Test
+
+integrationtest: all
+	@echo "Running $(MOD_ID) integration scenarios..."
+	@./tests/integration/run.sh

@@ -1,0 +1,14 @@
+Player:
+	-ConquestVictoryConditions:
+
+World:
+	LuaScript:
+		Scripts: harness.lua, test.lua
+	-SpawnStartingUnits:
+	-MapStartingLocations:
+	-StartGameNotification:
+	LobbySystemActorConditionCheckbox@CRATES:
+		Enabled: False
+		Locked: True
+	MusicPlaylist:
+		DisableWorldSounds: true
