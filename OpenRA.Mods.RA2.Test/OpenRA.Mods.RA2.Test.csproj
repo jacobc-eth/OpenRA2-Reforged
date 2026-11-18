@@ -27,6 +27,12 @@
 		<Reference Include="OpenRA.Mods.RA2">
 			<HintPath>../engine/bin/OpenRA.Mods.RA2.dll</HintPath>
 		</Reference>
+		<Reference Include="OpenRA.Platforms.Default">
+			<HintPath>../engine/bin/OpenRA.Platforms.Default.dll</HintPath>
+		</Reference>
+		<Reference Include="ICSharpCode.SharpZipLib">
+			<HintPath>../engine/bin/ICSharpCode.SharpZipLib.dll</HintPath>
+		</Reference>
 		<Reference Include="Eluant">
 			<HintPath>../engine/bin/Eluant.dll</HintPath>
 		</Reference>
