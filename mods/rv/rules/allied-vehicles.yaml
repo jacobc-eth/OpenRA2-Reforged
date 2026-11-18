@@ -1157,11 +1157,11 @@ fv:
 	WithVoxelBody:
 	FireWarheadsOnDeath:
 		RequiresCondition: !ifv-demo
-	FireWarheadsOnDeath@demo:
+	ExplodesForMaster@demo:
 		Weapon: CRTerrorBomb
 		EmptyWeapon: CRTerrorBomb
 		RequiresCondition: ifv-demo && !targetedexp
-	FireWarheadsOnDeath@demo-targeted:
+	ExplodesForMaster@demo-targeted:
 		Weapon: CRTargetedTerrorBomb
 		EmptyWeapon: CRTargetedTerrorBomb
 		RequiresCondition: ifv-demo && targetedexp

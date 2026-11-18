@@ -996,11 +996,12 @@ dtruck:
 	#	Range: 8c0
 	RevealOnDeath:
 		Radius: 8c0
-	FireWarheadsOnDeath:
+	-FireWarheadsOnDeath:
+	ExplodesForMaster:
 		Weapon: demobomb
 		EmptyWeapon: demobomb
 		RequiresCondition: !advirrad
-	FireWarheadsOnDeath@Orange:
+	ExplodesForMaster@Orange:
 		Weapon: demobombOrange
 		EmptyWeapon: demobombOrange
 		RequiresCondition: advirrad

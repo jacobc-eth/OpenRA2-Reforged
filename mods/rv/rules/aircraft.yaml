@@ -1430,6 +1430,7 @@ hornet:
 	-GivesExperience:
 	Interactable:
 		Bounds: 640, 1024
+	-GivesExperienceToMasterOrTransport:
 	Valued:
 		Cost: 200
 	Tooltip:
@@ -1494,6 +1495,7 @@ hornet:
 	-ActorLostNotification:
 	CarrierSlave:
 		LandingDistance: 8c0
+	HasParent:
 	HitShape:
 	Interactable:
 	RenderVoxels:
@@ -1538,6 +1540,7 @@ asw:
 	-GivesExperience:
 	Interactable:
 		Bounds: 640, 1024
+	-GivesExperienceToMasterOrTransport:
 	Valued:
 		Cost: 200
 	Tooltip:
@@ -1602,6 +1605,7 @@ asw:
 	-ActorLostNotification:
 	CarrierSlave:
 		LandingDistance: 8c0
+	HasParent:
 	HitShape:
 	Interactable:
 	RenderVoxels:
@@ -2058,6 +2062,7 @@ bpln:
 		HP: 10000
 	AirstrikeSlave:
 		LandingDistance: 1c0
+	HasParent:
 	Voiced:
 		VoiceSet: MiGVoice
 	RenderSprites:
@@ -3858,6 +3863,7 @@ repdron:
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
 	Inherits@STEALTHGEN: ^AffectedByStealthGenerator
 	-GivesExperience:
+	-GivesExperienceToMasterOrTransport:
 	Tooltip:
 		Name: actor-repdron.name
 	-Selectable:
