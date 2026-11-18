@@ -32,6 +32,7 @@ end
 WorldLoaded = function()
 	RVTest.Human = Player.GetPlayer("Multi0")
 	RVTest.Enemy = Player.GetPlayer("Enemy")
+	RVTest.EnemyAI = Player.GetPlayer("EnemyAI") -- ModularBot "vengeful"; idle unless given units
 	print("RVTEST START")
 	if RVTest.Setup then RVTest.Setup() end
 end

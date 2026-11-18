@@ -26,7 +26,7 @@ Players:
 		Name: Creeps
 		NonCombatant: True
 		Faction: america
-		Enemies: Multi0, Enemy
+		Enemies: Multi0, Enemy, EnemyAI
 	PlayerReference@Multi0:
 		Name: Multi0
 		Playable: True
@@ -35,11 +35,16 @@ Players:
 		Faction: america
 		LockSpawn: True
 		LockTeam: True
-		Enemies: Creeps, Enemy
+		Enemies: Creeps, Enemy, EnemyAI
 	PlayerReference@Enemy:
 		Name: Enemy
 		Faction: russia
-		Enemies: Creeps, Multi0
+		Enemies: Creeps, Multi0, EnemyAI
+	PlayerReference@EnemyAI:
+		Name: EnemyAI
+		Bot: vengeful
+		Faction: russia
+		Enemies: Creeps, Multi0, Enemy
 
 Actors:
 	Actor1: caoild
