@@ -51,4 +51,10 @@ else
 fi
 
 cd "${ENGINE_DIRECTORY}"
+# The bundled SDL2 creates its X11 window through EGL; under a Wayland session EGL can mistake the X11
+# display for a Wayland one and segfault. Tell EGL its platform unless SDL was asked for Wayland.
+if [ "${SDL_VIDEODRIVER:-x11}" = "x11" ] && [ -z "${EGL_PLATFORM}" ]; then
+	export EGL_PLATFORM=x11
+fi
+
 ${RUNTIME_LAUNCHER} bin/OpenRA.dll Engine.EngineDir=".." Engine.LaunchPath="${TEMPLATE_LAUNCHER}" "Engine.ModSearchPaths=${MOD_SEARCH_PATHS}" Game.Mod="${MOD_ID}" "$@"
