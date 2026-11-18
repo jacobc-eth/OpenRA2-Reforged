@@ -58,11 +58,12 @@ namespace OpenRA.Mods.RA2.Lint
 					|| c.Contains("Slope", StringComparison.OrdinalIgnoreCase)
 					|| c.Contains("Bridge", StringComparison.OrdinalIgnoreCase));
 			}
+
 			var worldInfo = map.Rules.Actors[SystemActors.World];
 
 			// Emulate CliffBackImpassabilityLayer: cells hidden behind higher terrain become impassable.
-			var cliffBack = new HashSet<MPos>();
 			// CliffBackImpassabilityLayerInfo is internal to the engine; match it by name.
+			var cliffBack = new HashSet<MPos>();
 			var hasCliffBack = worldInfo.TraitInfos<TraitInfo>().Any(t => t.GetType().Name == "CliffBackImpassabilityLayerInfo");
 			if (hasCliffBack)
 			{
