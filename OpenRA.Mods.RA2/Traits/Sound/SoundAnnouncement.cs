@@ -9,7 +9,10 @@
  */
 #endregion
 
-namespace OpenRA.Mods.Common.Traits.Sound
+using OpenRA.Mods.Common;
+using OpenRA.Mods.Common.Traits;
+
+namespace OpenRA.Mods.RA2.Traits.Sound
 {
 	[Desc("Plays a sound when the trait is enabled.")]
 	public class SoundAnnouncementInfo : ConditionalTraitInfo

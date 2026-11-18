@@ -9,7 +9,10 @@
  */
 #endregion
 
-namespace OpenRA.Mods.Common.Traits.Render
+using OpenRA.Mods.Common;
+using OpenRA.Mods.Common.Traits;
+
+namespace OpenRA.Mods.RA2.Traits
 {
 	[Desc("Plays a sound when it accepts a cash delivery unit.")]
 	public class WithAcceptDeliveredCashSoundInfo : ConditionalTraitInfo

@@ -14,11 +14,13 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using OpenRA.FileSystem;
+using OpenRA.Mods.Cnc;
 using OpenRA.Mods.Cnc.FileFormats;
+using OpenRA.Mods.Cnc.FileSystem;
 using OpenRA.Primitives;
 using FS = OpenRA.FileSystem.FileSystem;
 
-namespace OpenRA.Mods.Cnc.FileSystem
+namespace OpenRA.Mods.RA2.FileSystem
 {
 	public class AudioBagLoader : IPackageLoader
 	{
