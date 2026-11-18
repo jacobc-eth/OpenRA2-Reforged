@@ -50,6 +50,10 @@ namespace OpenRA.Mods.RA2.Traits
 		public readonly MissileSpawnerOldMasterInfo MissileSpawnerOldMasterInfo;
 		readonly Stack<int> loadedTokens = new();
 
+		// Missiles handed to SpawnIntoWorld this tick. The slave entry is only invalidated at frame end, so
+		// without this a second Attacking call in the same tick would launch (and World.Add) the same actor twice.
+		readonly HashSet<Actor> launchPending = [];
+
 		int respawnTicks = 0;
 
 		int launchCondition = Actor.InvalidConditionToken;
@@ -117,7 +121,15 @@ namespace OpenRA.Mods.RA2.Traits
 				self.RevokeCondition(loadedTokens.Pop());
 
 			// Queue attack order, too.
-			self.World.AddFrameEndTask(_ => se.Actor = null); // invalidate the slave entry so that slave will regen.
+			// Invalidate the slave entry (at frame end) so that slave will regen.
+			var launched = se.Actor;
+			launchPending.Add(launched);
+			self.World.AddFrameEndTask(_ =>
+			{
+				launchPending.Remove(launched);
+				if (se.Actor == launched)
+					se.Actor = null;
+			});
 
 			// Set clock so that regen happens.
 			if (respawnTicks <= 0) // Don't interrupt an already running timer!
@@ -127,7 +139,7 @@ namespace OpenRA.Mods.RA2.Traits
 		BaseSpawnerSlaveEntry GetLaunchable()
 		{
 			foreach (var se in SlaveEntries)
-				if (se.IsValid)
+				if (se.IsValid && !launchPending.Contains(se.Actor))
 					return se;
 
 			return null;
