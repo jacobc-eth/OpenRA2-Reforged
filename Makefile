@@ -29,7 +29,7 @@
 #   make check-sdk-scripts
 #   make check-packaging-scripts
 
-.PHONY: check-sdk-scripts check-packaging-scripts check-variables engine all clean version check-scripts check test
+.PHONY: check-sdk-scripts check-packaging-scripts check-variables engine all clean version check-scripts check test unittest
 .DEFAULT_GOAL := all
 
 PYTHON = $(shell command -v python3 2> /dev/null)
@@ -183,3 +183,7 @@ endif
 test: all
 	@echo "Testing $(MOD_ID) mod MiniYAML..."
 	@./utility.sh --check-yaml
+
+unittest: all
+	@echo "Running $(MOD_ID) unit tests..."
+	@$(DOTNET) test OpenRA.Mods.RA2.Test

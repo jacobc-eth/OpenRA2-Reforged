@@ -46,17 +46,28 @@ namespace OpenRA.Mods.RA2.Activities
 
 		WAngle GetEffectiveFacing()
 		{
-			var at = (float)ticks / (length - 1);
-			var attitude = bm.Info.LaunchAngle.Tan() * (1 - 2 * at) / (4 * 1024);
+			return EffectiveFacing(facing, bm.Info.LaunchAngle, ticks, length);
+		}
 
-			var u = (facing.Angle % 512) / 512f;
-			var scale = 2048 * u * (1 - u);
+		/// <summary>
+		/// Visual/flight facing of the missile along its arc. Integer-only so the result is identical on
+		/// every platform: the previous float version divided by (length - 1), producing NaN/Infinity for
+		/// missiles fired at very close targets (length == 1). Casting those to int threw on Mono (#5) and
+		/// differs between x64 and ARM64 on .NET, which desyncs mixed-architecture games.
+		/// </summary>
+		public static WAngle EffectiveFacing(WAngle facing, WAngle launchAngle, int ticks, int length)
+		{
+			// Progress through the flight is ticks / den; guard the single-tick flight.
+			var den = Math.Max(length - 1, 1);
 
-			var effective = (int)(facing.Angle < 512
-				? facing.Angle - scale * attitude
-				: facing.Angle + scale * attitude);
+			// attitude = tan(launchAngle) * (1 - 2 * progress) / 4096, kept as attitudeNum / (4096 * den).
+			var attitudeNum = launchAngle.Tan() * (den - 2L * ticks);
 
-			return new WAngle(effective);
+			// scale = 2048 * u * (1 - u) with u = a / 512, i.e. a * (512 - a) / 128.
+			var a = facing.Angle % 512;
+			var delta = (long)a * (512 - a) * attitudeNum / (128L * 4096 * den);
+
+			return new WAngle((int)(facing.Angle < 512 ? facing.Angle - delta : facing.Angle + delta));
 		}
 
 		public override bool Tick(Actor self)
