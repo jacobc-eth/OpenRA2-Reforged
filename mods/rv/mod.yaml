@@ -287,8 +287,10 @@ TileSets:
 	rv|tilesets/arrakis.yaml
 	rv|tilesets/simpleterrain.yaml
 
-Missions:
-	rv|missions.yaml
+# The campaign is not playable yet (romanov-01 is parked in "mods/rv/fluent/unused maps/romanov-01").
+# Registering missions.yaml enabled a Missions button that opened an empty browser.
+# Missions:
+# 	rv|missions.yaml
 
 MapGrid:
 	Type: RectangularIsometric
