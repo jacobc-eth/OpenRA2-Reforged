@@ -39,6 +39,11 @@ namespace OpenRA.Mods.RA2.Activities
 				if (infector.IsTraitDisabled)
 					return;
 
+				// The infector or the host may have died (or been disposed) earlier this tick: don't attach a
+				// dead infector, and don't move a live one into a dead host where it would be lost.
+				if (self.IsDead || targetActor.IsDead || !targetActor.IsInWorld)
+					return;
+
 				var infectable = targetActor.TraitOrDefault<InfectableOld>();
 				if (infectable == null || infectable.IsTraitDisabled || infectable.Infector != null)
 					return;

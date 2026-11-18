@@ -57,6 +57,11 @@ namespace OpenRA.Mods.RA2.Activities
 					jousting = false;
 				}
 
+				// The infector or the host may have died (or been disposed) earlier this tick: don't attach a
+				// dead infector, and don't move a live one into a dead host where it would be lost.
+				if (self.IsDead || targetActor.IsDead || !targetActor.IsInWorld)
+					return;
+
 				infector.DoAttack(self, target);
 
 				var infectable = targetActor.TraitOrDefault<InfectableRV>();
