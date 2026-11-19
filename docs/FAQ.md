@@ -37,6 +37,20 @@ Non-English discs (#48) are not detected yet. Their files work if you copy them 
 content folder (`~/.config/openra/Content/ra2/` on Linux): `ra2.mix`, `language.mix` (from
 `INSTALL/Game1.CAB`), `theme.mix`, plus `ra2md.mix`, `langmd.mix` and `thememd.mix` from Yuri's Revenge.
 
+## Playing the original Red Alert 2 missions
+
+Singleplayer → Missions lists the original RA2 missions ported so far (Allied 01 "Lone Guardian",
+Soviet 01 "Red Dawn"). The maps, briefings and dialogue are converted from **your** game files
+when the game starts; the mod only ships the mission scripts. You need:
+
+- `maps01.mix` (Allied missions, Allied disc) and/or `maps02.mix` (Soviet missions, Soviet disc) in
+  the content folder. Manage Content offers them as "Red Alert 2 Allied/Soviet Campaign Maps" when
+  the matching disc is inserted, or copy them by hand from the disc. Digital versions (Origin, Steam,
+  The First Decade) are not detected for these files yet and their install folders are untested.
+- The Missions button stays disabled until at least one of them is installed.
+
+Cutscenes are not played yet: RA2's movies are Bink videos, which OpenRA can't decode.
+
 ## Linux: the game crashes at start on a Wayland desktop
 
 Older builds can segfault on start under Wayland (NVIDIA or Mesa): the bundled SDL creates its
