@@ -16,7 +16,10 @@ sleep 2
 	Graphics.Mode=Windowed Graphics.WindowedSize=${RV_SHOT_SIZE:-1024,768} Sound.Mute=True ) > "${S}/out.log" 2>&1 &
 sleep "${WAIT}"
 ffmpeg -loglevel error -y -f x11grab -video_size ${RV_SHOT_GRAB:-1024x768} -i "${DISP}" -frames:v 1 "${OUT}"
-pkill -f "Engine.SupportDir=${S}"
+# SIGKILL the game first: a SIGTERM (or killing Xvfb under it) crashes Mesa on shutdown (core dump).
+gpid=$(pgrep -f "bin/OpenRA.dll .*Engine.SupportDir=${S}" | head -n1)
+[ -n "${gpid}" ] && kill -KILL "${gpid}" 2>/dev/null
+sleep 1
 kill "${XPID}" 2>/dev/null
 wait 2>/dev/null
 rm -rf "${S}"

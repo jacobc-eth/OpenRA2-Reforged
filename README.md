@@ -9,3 +9,21 @@ Installing the mod is done the same way as another [OpenRAModSDK](http://www.git
 You can join our Discord server [here](https://discord.gg/SrvArjQ).
 
 You can also follow the developement on [our ModDB Page](https://www.moddb.com/mods/romanovs-vengeance).
+
+## About this fork
+
+This is a stabilization fork of [MustaphaTR/Romanovs-Vengeance](https://github.com/MustaphaTR/Romanovs-Vengeance)
+(GPLv3). It fixes crashes, desyncs and other open issues of the upstream project and builds against a matching
+engine fork. Fixes are also offered upstream. See [docs/FAQ.md](docs/FAQ.md) for common questions (default lobby
+settings, installing from discs, keyboard layouts, Linux/macOS display problems).
+
+Development:
+
+```sh
+make                         # fetch/build engine and mod
+make test                    # rules, maps and lints
+make unittest                # NUnit tests (OpenRA.Mods.RA2.Test)
+make integrationtest         # scripted scenarios played offscreen (needs installed RA2/YR content)
+tests/soak/run.sh -m 10 all  # AI-vs-AI soak games on every map
+
+```
