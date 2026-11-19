@@ -75,6 +75,22 @@ for map in "$@"; do
 		echo "${elapsed},${rss}" >> "${support}/rss.csv"
 	done
 
+	# Stop the game with SIGKILL, then let xvfb-run finish. A SIGTERM lets .NET run its
+	# shutdown while OpenRA's ThreadedGraphics thread is still drawing, and that thread
+	# segfaults in Mesa (libgallium): a ~250 MB core dump plus a desktop crash notification
+	# per run. Killing Xvfb under the game causes the same crash. SIGKILL stops every
+	# thread at once. Once the game is gone, xvfb-run stops its own Xvfb and exits; killing
+	# xvfb-run instead used to leak one Xvfb (~55 MB) per run.
+	gpid=$(pgrep -f "bin/OpenRA.dll .*Engine.SupportDir=${support}" | head -n1)
+	[ -n "${gpid}" ] && kill -KILL "${gpid}" 2>/dev/null
+	tries=0
+	while kill -0 "${pid}" 2>/dev/null && [ "${tries}" -lt 40 ]; do
+		sleep 0.25
+		tries=$((tries + 1))
+	done
+	for xr in $(pgrep -f "xvfb-run .*Engine.SupportDir=${support}"); do
+		pkill -P "${xr}" -x Xvfb 2>/dev/null
+	done
 	pkill -f "Engine.SupportDir=${support}" 2>/dev/null
 	kill "${pid}" 2>/dev/null
 	wait "${pid}" 2>/dev/null
