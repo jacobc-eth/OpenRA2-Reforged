@@ -1,0 +1,23 @@
+World:
+	LuaScript:
+		Scripts: campaign-global.lua, ra2-campaign.lua, mission-data.lua, ra2-allied-01.lua
+	ScriptLobbyDropdown@difficulty:
+		ID: difficulty
+		Label: Difficulty
+		Values:
+			easy: Easy
+			normal: Normal
+			hard: Hard
+		Default: normal
+	MapOptions:
+		TechLevel: low
+
+# The Dreadnoughts' shelling is the player's timer for Objective 1: slow it down so Tanya has time to
+# reach and sink all four (the original gives several minutes). The script lifts this when the V3
+# takes over the statue's destruction.
+canewy04:
+	DamageMultiplier@campaign:
+		Modifier: 2
+		RequiresCondition: !scripted-destruction
+	ExternalCondition@campaign:
+		Condition: scripted-destruction

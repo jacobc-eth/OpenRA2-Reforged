@@ -12,3 +12,6 @@ new-secondary-objective = New secondary objective
 free-premier-romanov = Free Premier Romanov from Prison.
 romanov-must-survive = Romanov must survive.
 dont-let-romanov-escape = Do not let Romanov escape.
+
+## ra2-allied-01.lua
+keep-tanya-alive = Keep Tanya alive.
