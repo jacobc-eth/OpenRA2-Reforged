@@ -1,0 +1,28 @@
+# Original Red Alert 2 campaign missions, converted from the player's own game files at startup
+# (see OpenRA.Mods.RA2/UtilityCommands/ImportRA2MissionCommand.cs). Only the files listed under
+# Files/SharedScripts come from this repository; map, briefing, dialogue and speech come from the game.
+#   Source: map file inside the installed RA2 mixes (maps01.mix = Allied disc, maps02.mix = Soviet disc)
+#   Title/Briefing: ra2.csf labels
+#   Files: copied from Template into the generated map folder
+#   SharedScripts: scanned (with Files) for the string/speech/sound names to export to mission-data.lua
+#   SharedRules: rule files used by every mission, loaded before the mission's own rules.yaml
+
+ra2-allied-01:
+	Source: all01t.map
+	TitlePrefix: Allied 01
+	Title: Name:ALL01
+	Briefing: Brief:ALL01
+	Template: rv|campaign/ra2/ra2-allied-01
+	Files: rules.yaml, ra2-allied-01.lua
+	SharedScripts: rv|scripts/ra2-campaign.lua
+	SharedRules: rv|campaign/ra2/rules.yaml
+
+ra2-soviet-01:
+	Source: sov01t.map
+	TitlePrefix: Soviet 01
+	Title: Name:Sov01
+	Briefing: Brief:SOV01
+	Template: rv|campaign/ra2/ra2-soviet-01
+	Files: rules.yaml, ra2-soviet-01.lua
+	SharedScripts: rv|scripts/ra2-campaign.lua
+	SharedRules: rv|campaign/ra2/rules.yaml

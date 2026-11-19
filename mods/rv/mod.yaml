@@ -60,6 +60,10 @@ FileSystem: ContentInstallerFileSystem
 		content|language.mix: lang
 		content|ra2.mix: ra2
 		~content|theme.mix
+		~content|maps01.mix
+		~content|maps02.mix
+		lang|audio.mix: ra2audio
+		ra2audio|audio.bag
 		lang|cameo.mix: cameo
 		ra2|cache.mix: cache
 		ra2|conquer.mix: conquer
@@ -101,6 +105,7 @@ FileSystem: ContentInstallerFileSystem
 MapFolders:
 	rv|maps: System
 	~^SupportDir|maps/rv/{DEV_VERSION}: User
+	~^SupportDir|maps/rv-campaign: System
 
 Rules:
 	rv|rules/proxy-actors.yaml
@@ -251,6 +256,7 @@ FluentMessages:
 	rv|fluent/chrome.ftl
 	rv|fluent/hotkeys.ftl
 	rv|fluent/rules.ftl
+	rv|fluent/lua.ftl
 
 AllowUnusedFluentMessagesInExternalPackages: true
 
@@ -287,10 +293,11 @@ TileSets:
 	rv|tilesets/arrakis.yaml
 	rv|tilesets/simpleterrain.yaml
 
-# The campaign is not playable yet (romanov-01 is parked in "mods/rv/fluent/unused maps/romanov-01").
-# Registering missions.yaml enabled a Missions button that opened an empty browser.
-# Missions:
-# 	rv|missions.yaml
+# Original RA2 missions converted at startup from the player's game files (see campaign/ra2/missions.yaml).
+# The Missions button stays disabled until at least one of them is installed. RV's own unfinished
+# romanov-01 is parked in "mods/rv/fluent/unused maps/romanov-01".
+Missions:
+	rv|missions.yaml
 
 MapGrid:
 	Type: RectangularIsometric
@@ -312,7 +319,7 @@ Hotkeys:
 	common|hotkeys/control-groups.yaml
 	rv|hotkeys.yaml
 
-LoadScreen: LogoStripeLoadScreen
+LoadScreen: RVLoadScreen
 	Image: rv|uibits/loadscreen.png
 
 ServerTraits:

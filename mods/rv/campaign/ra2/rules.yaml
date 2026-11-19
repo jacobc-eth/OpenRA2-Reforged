@@ -1,0 +1,15 @@
+# Rules shared by the converted original RA2 missions (see missions.yaml).
+
+# Scripted paradrops carry up to 7-9 infantry like the original's planes; at the default interval the
+# plane leaves the drop zone after about 6 and flies off with the rest.
+pdplane:
+	ParaDrop:
+		DropInterval: 2
+
+# Planes carrying the player's scripted reinforcements: the missions announce "reinforcements have
+# arrived" and some drop zones sit next to enemy anti-air, so these always get through. Enemy
+# paradrops use the normal plane and can be shot down.
+pdplane.reinforcements:
+	Inherits: pdplane
+	DamageMultiplier@reinforcements:
+		Modifier: 0
