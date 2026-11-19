@@ -52,6 +52,13 @@ function RVTest.WaitFor(what, timeout, cond, fn)
 	poll()
 end
 
+-- Centres the camera on pos and asks run.sh to grab the screen (within ~2 s of wall time, so
+-- keep the scene unchanged for a few seconds, e.g. with RV_TEST_SPEED=default).
+function RVTest.Screenshot(name, pos)
+	if pos then Camera.Position = pos end
+	print("RVTEST SHOT " .. name)
+end
+
 function RVTest.Expect(cond, msg)
 	if not cond then RVTest.Fail("expected: " .. msg) end
 	return cond

@@ -50,7 +50,7 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 
 		/// <summary>Imports every mission whose source map is available. Returns the names of the written map folders.</summary>
 		// Bump when the conversion itself changes, so existing installs regenerate their missions.
-		const string ImporterVersion = "3";
+		const string ImporterVersion = "6";
 
 		public static List<string> ImportAll(ModData modData, string outputDir, Action<string> log = null, bool force = false)
 		{
@@ -99,7 +99,12 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 			void Add(byte[] b) => ms.Write(b, 0, b.Length);
 			Add(Encoding.UTF8.GetBytes(ImporterVersion + "\n" + string.Join("\n", mission.Value.ToLines(mission.Key))));
 			var info = mission.Value.ToDictionary();
-			Add(fs.Open(info["Source"].Value).ReadAllBytes());
+			var source = fs.Open(info["Source"].Value).ReadAllBytes();
+			Add(source);
+
+			// Regenerate when the movies get installed or removed.
+			var intro = new IniFile(new MemoryStream(source)).GetSection("Basic", true).GetValue("Intro", "<none>");
+			Add(Encoding.UTF8.GetBytes(fs.Exists(intro.ToLowerInvariant() + ".bik") ? "intro" : "no-intro"));
 			foreach (var f in info.GetValueOrDefault("Files")?.Value?.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries) ?? [])
 				Add(fs.Open(info["Template"].Value + "/" + f).ReadAllBytes());
 			foreach (var key in new[] { "SharedScripts", "SharedRules" })
@@ -128,6 +133,7 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 		readonly Dictionary<string, List<string>> tagToActors = [];
 		readonly List<(string Actor, string Mission)> actorMissions = [];
 		readonly List<(int Index, CPos Cell)> waypoints = [];
+		readonly StringBuilder ambientRules = new();
 		int2 size;
 
 		void Import(ModData modData, MiniYamlNode mission, CsfFile csf, string outputDir)
@@ -174,6 +180,7 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 			ReadOverlay(map, file, size);
 			ReadLighting(map, file);
 			ReadLamps(map, file);
+			AddElevatedBridges(map);
 
 			map.PlayerDefinitions = players.ToMiniYaml();
 
@@ -182,7 +189,7 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 			SetInteractableBounds(map, [iniBounds[0] - 1, iniBounds[1], iniBounds[2] + 2, iniBounds[3]]);
 
 			var sharedRules = Get("SharedRules") is string sr ? sr + ", " : "";
-			map.RuleDefinitions = new MiniYaml("rv|rules/campaign-rules.yaml, " + sharedRules + "rules.yaml, briefing.yaml",
+			map.RuleDefinitions = new MiniYaml("rv|rules/campaign-rules.yaml, " + sharedRules + "rules.yaml, briefing.yaml, ambient.yaml",
 				map.RuleDefinitions?.Nodes ?? []);
 
 			// Rebuild from scratch so removed/renamed files don't linger between versions.
@@ -207,13 +214,20 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 				luaSources.Append(Encoding.UTF8.GetString(fs.Open(f).ReadAllBytes()));
 
 			var briefing = Text(Get("Briefing")) ?? "";
-			package.Update("briefing.yaml", Encoding.UTF8.GetBytes(
-				"World:\n\tMissionData:\n\t\tBriefing: " + EscapeYaml(briefing) + "\n"));
+			var missionData = "World:\n\tMissionData:\n\t\tBriefing: " + EscapeYaml(briefing) + "\n";
+
+			// [Basic] Intro is the full-screen movie played before the mission (Bink, from movies01/02.mix).
+			var intro = file.GetSection("Basic").GetValue("Intro", "<none>");
+			if (intro != "<none>" && fs.Exists(intro.ToLowerInvariant() + ".bik"))
+				missionData += "\t\tStartVideo: " + intro.ToLowerInvariant() + ".bik\n";
+
+			package.Update("briefing.yaml", Encoding.UTF8.GetBytes(missionData));
 
 			var playerSide = file.GetSection(file.GetSection("Basic").GetValue("Player", "Player House"), true).GetValue("Country", "Player");
 			var isSoviet = file.GetSection(playerSide, true).GetValue("Side", "GDI") == "Nod";
 			package.Update("mission-data.lua", Encoding.UTF8.GetBytes(
 				GenerateLua(fs, file, csf, isSoviet, luaSources.ToString(), map)));
+			package.Update("ambient.yaml", Encoding.UTF8.GetBytes(ambientRules.ToString()));
 		}
 
 		MapPlayers ReadPlayers(IniFile file, IniFile rules)
@@ -366,6 +380,123 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 			map.ActorDefinitions = map.ActorDefinitions.Concat(nodes).ToArray();
 		}
 
+		// The base importer writes a map's lamp overrides ([INYELWLAMP] etc.) under the RA2 name, but the lamps
+		// themselves are imported as RV's replacement actors (galite.yellow, ...), so the overrides never applied
+		// and every lamp used RV's much stronger defaults: a bright yellow wash over SOV01T's start area.
+		protected override void ReadLamps(Map map, IniFile file)
+		{
+			var lightingTypes = new Dictionary<string, string>()
+			{
+				{ "LightIntensity", "Intensity" },
+				{ "LightRedTint", "RedTint" },
+				{ "LightGreenTint", "GreenTint" },
+				{ "LightBlueTint", "BlueTint" },
+			};
+
+			var nodes = new List<MiniYamlNode>();
+			foreach (var lamp in LampActors)
+			{
+				var lightingNodes = new List<MiniYamlNode>();
+				foreach (var kv in file.GetSection(lamp, true))
+				{
+					if (kv.Key == "LightVisibility")
+					{
+						var visibility = FieldLoader.GetValue<int>(kv.Key, kv.Value);
+						lightingNodes.Add(new MiniYamlNode("Range", FieldSaver.FormatValue(new WDist(visibility * 4))));
+					}
+					else if (lightingTypes.TryGetValue(kv.Key, out var lightingType))
+					{
+						var value = FieldLoader.GetValue<float>(kv.Key, kv.Value.Replace(',', '.'));
+						lightingNodes.Add(new MiniYamlNode(lightingType, FieldSaver.FormatValue(value)));
+					}
+				}
+
+				if (lightingNodes.Count == 0)
+					continue;
+
+				var name = lamp.ToLowerInvariant();
+				if (ReplaceActors.TryGetValue(name, out var replacement))
+					name = replacement;
+
+				if (!map.Rules.Actors.ContainsKey(name))
+					continue;
+
+				nodes.Add(new MiniYamlNode(name, new MiniYaml("",
+				[
+					new MiniYamlNode("TerrainLightSource", new MiniYaml("", lightingNodes))
+				])));
+			}
+
+			map.RuleDefinitions = (map.RuleDefinitions ?? new MiniYaml("")).WithNodesAppended(nodes);
+		}
+
+		// High bridges are overlays (one bridge1/bridge2 piece per cell). RV's skirmish maps get their walkable
+		// ElevatedBridgePlaceholder definitions by hand; generate them from each straight run of pieces:
+		// bridge1/bridgb1 run along X, bridge2/bridgb2 along Y, three cells wide, with an end cell beyond each side.
+		void AddElevatedBridges(Map map)
+		{
+			var pieces = new List<(string Type, CPos Cell)>();
+			foreach (var node in map.ActorDefinitions)
+			{
+				var type = node.Value.Value;
+				if (type is "bridge1" or "bridge2" or "bridgb1" or "bridgb2")
+				{
+					var loc = node.Value.NodeWithKeyOrDefault("Location")?.Value.Value;
+					if (loc != null)
+						pieces.Add((type, FieldLoader.GetValue<CPos>("Location", loc)));
+				}
+			}
+
+			var nodes = new List<MiniYamlNode> { new("ElevatedBridgeLayer", "") };
+			var done = new HashSet<CPos>();
+			var index = 0;
+			foreach (var (type, start) in pieces.OrderBy(p => p.Cell.X).ThenBy(p => p.Cell.Y))
+			{
+				if (done.Contains(start))
+					continue;
+
+				var alongX = type.EndsWith('1');
+				var step = alongX ? new CVec(1, 0) : new CVec(0, 1);
+				var cells = new List<CPos>();
+				for (var c = start; pieces.Any(p => p.Cell == c && p.Type == type); c += step)
+				{
+					cells.Add(c);
+					done.Add(c);
+				}
+
+				var across = alongX ? new CVec(0, 1) : new CVec(1, 0);
+				var location = start - step - across;
+				var length = cells.Count + 1;
+				var endA = start - step;
+				var endB = cells[^1] + step;
+
+				// The deck sits at the height of the ground the bridge ends rest on.
+				var height = 0;
+				foreach (var end in new[] { endA, endB })
+					for (var i = -1; i <= 1; i++)
+						if (map.Height.Contains(end + across * i))
+							height = Math.Max(height, map.Height[end + across * i]);
+
+				nodes.Add(new MiniYamlNode("ElevatedBridgePlaceholder@ra2bridge" + index++, new MiniYaml("",
+				[
+					new("Location", FieldSaver.FormatValue(location)),
+					new("Orientation", alongX ? "X" : "Y"),
+					new("Length", FieldSaver.FormatValue(length)),
+					new("Height", FieldSaver.FormatValue(height)),
+				])));
+			}
+
+			if (index == 0)
+				return;
+
+			// Merge into the World node the lighting import may already have added (duplicate keys are invalid).
+			var rules = map.RuleDefinitions ?? new MiniYaml("");
+			var world = rules.Nodes.FirstOrDefault(n => n.Key == "World");
+			var others = rules.Nodes.Where(n => n != world);
+			var worldNodes = (world?.Value.Nodes ?? []).Concat(nodes).ToList();
+			map.RuleDefinitions = new MiniYaml(rules.Value, others.Append(new MiniYamlNode("World", new MiniYaml("", worldNodes))));
+		}
+
 		protected override void ReadWaypoints(Map map, IniFile file, int2 fullSize)
 		{
 			var nodes = new List<MiniYamlNode>();
@@ -475,18 +606,43 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 			sb.AppendLine("}");
 
 			var sound = new IniFile(fs.Open("sound.ini"));
-			sb.AppendLine("RA2Data.Sounds = {");
+			var sounds = new StringBuilder("RA2Data.Sounds = {\n");
+			var ambients = new StringBuilder("RA2Data.Ambients = {\n");
 			foreach (var key in referenced.OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
 			{
 				var s = sound.GetSection(key, true);
 				var names = s.GetValue("Sounds", "").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
 					.Select(x => x.TrimStart('$', '~', '#').ToLowerInvariant() + ".wav")
 					.Where(fs.Exists).ToArray();
-				if (names.Length > 0)
-					sb.AppendLine($"\t[{LuaString(key.ToLowerInvariant())}] = {{ " + string.Join(", ", names.Select(LuaString)) + " },");
+				if (names.Length == 0)
+					continue;
+
+				var lower = key.ToLowerInvariant();
+				if (!lower.StartsWith("_amb_", StringComparison.Ordinal))
+				{
+					sounds.AppendLine($"\t[{LuaString(lower)}] = {{ " + string.Join(", ", names.Select(LuaString)) + " },");
+					continue;
+				}
+
+				// Ambient loops ("Play Sound Effect At" _Amb_* in the original) become emitter actors with AmbientSound.
+				// RA2 Volume is 0-100; Delay is a min/max pause in milliseconds between random samples.
+				var actor = "ra2amb." + lower[1..];
+				var volume = Exts.ParseInt32Invariant(s.GetValue("Volume", "100").Trim()) / 100f;
+				var delay = s.GetValue("Delay", "").Split(' ', StringSplitOptions.RemoveEmptyEntries)
+					.Select(x => Math.Max(1, Exts.ParseInt32Invariant(x) / 40)).ToArray();
+				ambientRules.AppendLine(actor + ":");
+				ambientRules.AppendLine("\tInherits: ^RA2AmbientSound");
+				ambientRules.AppendLine("\tAmbientSound:");
+				ambientRules.AppendLine("\t\tSoundFiles: " + string.Join(", ", names));
+				ambientRules.AppendLine("\t\tVolume: " + FieldSaver.FormatValue(volume));
+				if (delay.Length > 0)
+					ambientRules.AppendLine("\t\tInterval: " + string.Join(", ", delay.Length == 1 ? new[] { delay[0], delay[0] } : delay.Take(2).ToArray()));
+				ambientRules.AppendLine();
+				ambients.AppendLine($"\t[{LuaString(lower)}] = {LuaString(actor)},");
 			}
 
-			sb.AppendLine("}");
+			sb.Append(sounds).AppendLine("}");
+			sb.Append(ambients).AppendLine("}");
 			return sb.ToString();
 		}
 

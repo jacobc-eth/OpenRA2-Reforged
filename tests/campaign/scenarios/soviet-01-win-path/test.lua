@@ -13,8 +13,7 @@ RVTest.Setup = function()
 	Trigger.OnPlayerWon(USSR, function() RVTest.Pass("mission won") end)
 
 	RVTest.After(5, function()
-		RVTest.Expect(#Map.ActorsInCircle(RA2.WPos(75), WDist.FromCells(2), function(a) return string.sub(a.Type, 1, 5) == "lobrd" end) == 0,
-			"bridge at the hut is broken at start")
+		RVTest.Expect(#RA2.BridgeSections(75, 1) == 0, "bridge at the hut is broken at start")
 	end)
 
 	RVTest.WaitFor("21 paratroopers landed", 30, function() return (RA2.Landed or 0) >= 21 end, function()

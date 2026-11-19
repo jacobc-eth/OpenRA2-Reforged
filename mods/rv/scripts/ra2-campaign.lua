@@ -34,11 +34,12 @@ RA2.Sound = function(name)
 	end
 end
 
--- EVA / character speech. Uses the original line if available, otherwise the given RV notification.
+-- EVA / character speech. Lines queue one after another and play louder than effects with the music
+-- ducked (Dialogue global, DialogueQueue trait), like the original's advisor voice.
 RA2.Speech = function(name, fallback)
 	local file = RA2Data.Speech[string.lower(name)]
 	if file then
-		Media.PlaySound(file)
+		Dialogue.Play(file)
 	elseif fallback and RA2.Player then
 		Media.PlaySpeechNotification(RA2.Player, fallback)
 	end
@@ -139,11 +140,28 @@ RA2.Paradrop = function(owner, types, target, onLanded)
 	return cargo
 end
 
+-- Actors within `range` cells (square) of a cell. Map.ActorsInCircle misses actors on these isometric maps.
+RA2.ActorsNear = function(cell, range, filter)
+	return Utils.Where(Map.ActorsInWorld, function(a)
+		if a.IsDead or not a.HasProperty("Location") then return false end
+		local l = a.Location
+		return math.abs(l.X - cell.X) <= range and math.abs(l.Y - cell.Y) <= range and (not filter or filter(a))
+	end)
+end
+
+RA2.IsBridgeSection = function(a)
+	local t = a.Type
+	return (string.sub(t, 1, 5) == "lobrd" or t == "bridge1" or t == "bridge2" or t == "bridgb1" or t == "bridgb2")
+end
+
+-- Intact bridge sections near a waypoint (destroyed ones are separate ".dead" placeholder actors).
+RA2.BridgeSections = function(n, range)
+	return RA2.ActorsNear(RA2.WP(n), range or 2, RA2.IsBridgeSection)
+end
+
 -- Destroys bridge sections around a waypoint (the original "Apply 100 damage at" bridge breaking).
 RA2.BreakBridge = function(n, range)
-	local bridges = Map.ActorsInCircle(RA2.WPos(n), WDist.FromCells(range or 2), function(a)
-		return string.sub(a.Type, 1, 5) == "lobrd" and not a.IsDead
-	end)
+	local bridges = RA2.BridgeSections(n, range or 1)
 	Utils.Do(bridges, function(b) b.Kill() end)
 	return #bridges
 end
@@ -159,8 +177,8 @@ RA2.AttackVia = function(actors, waypoints)
 	end)
 end
 
--- Something re-centres the initial view during the first ticks (measured: a position set in WorldLoaded or
--- one tick later is gone by tick 100, one set at tick 100 sticks), so set it again a little later.
+-- Centres the starting view (re-applied over the first ticks, in case the game's own initial centring runs
+-- after WorldLoaded).
 RA2.FocusCamera = function(pos)
 	Camera.Position = pos
 	Utils.Do({ 1, 10, 25 }, function(t)
@@ -191,32 +209,156 @@ RA2.Reminder = function(label, wp, interval, stop)
 	end)
 end
 
--- Builds infantry/vehicles for a computer player from its factories and sends groups to attack.
-RA2.AttackWaves = function(owner, types, groupSize, delay, isActive)
-	local group = { }
-	local function produce()
-		if not isActive() then
-			Trigger.AfterDelay(DateTime.Seconds(5), produce)
+-- "Play Ingame Movie": RA2's in-game clips play in the radar window (Bink, from movies01/02.mix).
+-- The trigger's movie number N is art.ini [Movies] entry N + 1. Does nothing if the movies aren't installed.
+RA2.RadarMovie = function(file, onComplete)
+	local ok = pcall(function()
+		Media.PlayMovieInRadar(file, function() if onComplete then onComplete() end end)
+	end)
+	if not ok and onComplete then
+		onComplete()
+	end
+end
+
+-- "Play Sound Effect At" with an _Amb_ loop: an invisible emitter at the waypoint (see ambient.yaml).
+RA2.Ambient = function(name, n)
+	local actor = RA2Data.Ambients[string.lower(name)]
+	if not actor or not RA2Data.Waypoints[n] then
+		return nil
+	end
+
+	local emitter = Actor.Create(actor, true, { Owner = RA2.Neutral(), Location = RA2.WP(n) })
+	RA2.Emitters = RA2.Emitters or { }
+	RA2.Emitters[#RA2.Emitters + 1] = { Actor = emitter, Waypoint = n }
+	return emitter
+end
+
+-- "Stop Sounds At": silence the ambient emitters at a waypoint.
+RA2.StopAmbient = function(n)
+	Utils.Do(RA2.Emitters or { }, function(e)
+		if e.Waypoint == n and not e.Actor.IsDead then
+			e.Actor.Destroy()
+		end
+	end)
+end
+
+RA2.Neutral = function()
+	return Player.GetPlayer("Neutral")
+end
+
+-- "Play Anim At" pointer animations (bridge huts, airport, ...): a beacon for `seconds`.
+RA2.Marker = function(n, seconds)
+	if RA2.Player and RA2Data.Waypoints[n] then
+		Beacon.New(RA2.Player, RA2.WPos(n), DateTime.Seconds(seconds or 6), false)
+	end
+end
+
+-- A repeating marker until stop() returns true (the original re-triggers the animation every few seconds).
+RA2.RepeatMarker = function(n, every, stop)
+	if stop() then return end
+	RA2.Marker(n, every)
+	Trigger.AfterDelay(DateTime.Seconds(every), function() RA2.RepeatMarker(n, every, stop) end)
+end
+
+-- "Selected by player": fn(actor) once, when the local player selects any actor accepted by filter.
+RA2.OnSelected = function(filter, fn)
+	local check
+	check = function()
+		local selected = Utils.Where(Selection.Actors, function(a) return not a.IsDead and a.Owner == RA2.Player and filter(a) end)
+		if #selected > 0 then
+			fn(selected[1])
 			return
 		end
+		Trigger.AfterDelay(5, check)
+	end
+	check()
+end
 
-		local buildable = Utils.Where(types, function(t) return #owner.GetActorsByType(t.Factory) > 0 end)
-		if #buildable == 0 then
+-- "Build ... Type" / "Building exists": fn() once the player owns an actor of one of the types.
+RA2.OnOwned = function(types, fn, player)
+	local check
+	check = function()
+		if #(player or RA2.Player).GetActorsByTypes(types) > 0 then
+			fn()
 			return
 		end
+		Trigger.AfterDelay(DateTime.Seconds(1), check)
+	end
+	check()
+end
 
-		local t = Utils.Random(buildable)
-		owner.Build({ t.Unit }, function(units)
-			Utils.Do(units, function(u) group[#group + 1] = u end)
-			if #group >= groupSize then
+-- fn() once the player owns any actor accepted by filter (e.g. a garrisoned civilian building).
+RA2.OnOwnedWhere = function(filter, fn, player)
+	local check
+	check = function()
+		if #Utils.Where((player or RA2.Player).GetActors(), function(a) return not a.IsDead and filter(a) end) > 0 then
+			fn()
+			return
+		end
+		Trigger.AfterDelay(DateTime.Seconds(2), check)
+	end
+	check()
+end
+
+-- A unit that drives/flies along waypoints and leaves (civilian traffic, cargo plane fly-overs).
+RA2.Traffic = function(owner, type, waypoints, fromEdge)
+	local first = RA2.WP(waypoints[1])
+	local path = { fromEdge and Map.ClosestEdgeCell(first) or first }
+	for i = 2, #waypoints do
+		path[#path + 1] = RA2.WP(waypoints[i])
+	end
+
+	local unit = Reinforcements.Reinforce(owner, { type }, { path[1] })[1]
+	for i = 2, #path do
+		unit.Move(path[i], 2)
+	end
+	unit.Move(Map.ClosestEdgeCell(path[#path]))
+	unit.Destroy()
+	return unit
+end
+
+-- The original's AI teams for a computer player, built one unit at a time from one factory type:
+--   attack groups of `AttackSize` that hunt once complete, and up to `DefenseSize` guards near `DefendCell`.
+-- spec = { Factory, Unit, AttackSize, DefenseSize, DefendCell, Delay (ticks between units), Active() }
+RA2.AIProduction = function(owner, spec)
+	local group, guards = { }, { }
+	local step
+	step = function()
+		local again = function(t) Trigger.AfterDelay(t or spec.Delay or DateTime.Seconds(3), step) end
+		if spec.Active and not spec.Active() then return again(DateTime.Seconds(5)) end
+		if #owner.GetActorsByType(spec.Factory) == 0 then return again(DateTime.Seconds(10)) end
+
+		guards = RA2.Alive(guards)
+		local defend = (spec.DefenseSize or 0) > #guards
+		if not defend and (spec.AttackSize or 0) == 0 then return again(DateTime.Seconds(10)) end
+
+		local started = owner.Build({ spec.Unit }, function(units)
+			Utils.Do(units, function(u)
+				if defend then
+					guards[#guards + 1] = u
+					u.AttackMove(spec.DefendCell, 3)
+				else
+					group[#group + 1] = u
+				end
+			end)
+			if #group >= (spec.AttackSize or 0) and #group > 0 then
 				Utils.Do(group, IdleHunt)
 				group = { }
 			end
-			Trigger.AfterDelay(delay, produce)
+			again()
 		end)
+		if not started then again(DateTime.Seconds(2)) end
 	end
+	step()
+end
 
-	produce()
+-- Repeats fn every `seconds` (RA2 "repeat" triggers) until stop() returns true.
+RA2.Every = function(seconds, fn, stop)
+	Trigger.AfterDelay(DateTime.Seconds(seconds), function()
+		if stop and stop() then return end
+		fn()
+		RA2.Every(seconds, fn, stop)
+	end)
 end
 
 -- Labels shared by both missions (scanned by the importer).

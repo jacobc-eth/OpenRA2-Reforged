@@ -38,3 +38,15 @@ Tests can read the mission's globals (`Tanya`, `FortObjective`, `PentagonDestroy
 - `allied-01-defeat`, `soviet-01-defeat`: the loss conditions end the mission.
 - `allied-01-balance`: the Dreadnoughts take at least 150 s to destroy the Statue of Liberty and
   Tanya can sink a Dreadnought alone within 90 s (the mission's timer and its intended solution).
+- `soviet-01-bridges`: high bridges carry traffic; the one broken at the start blocks a tank until its
+  sections are restored.
+
+Screenshots: `RVTest.Screenshot(name, pos)` grabs the offscreen screen into `RV_TEST_SHOTS` (default:
+the run's support dir). Use `RV_TEST_SPEED=default` or `slowest` so the scene is still there ~2 s later.
+
+## UI checks (`ui/`)
+
+Orders Lua can't issue are checked by clicking the real UI offscreen. `ui/hut-repair.sh` builds a small
+XTest clicker (`ui/xclick.c`, needs gcc and the libX11/libXtst headers), runs `ui/hut-repair`, selects
+the Engineer it spawns next to the Soviet 01 bridge hut and right-clicks the hut; the scenario passes
+when the bridge is repaired. Not part of `run.sh`'s default set.

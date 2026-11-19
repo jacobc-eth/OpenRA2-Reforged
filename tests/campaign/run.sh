@@ -61,16 +61,18 @@ for name in "$@"; do
 	sed -i "s/^\(Rules: .*\)$/\1, rvtest-rules.yaml/" "${mapdir}/map.yaml"
 
 	set -- Engine.SupportDir="${support}" Launch.Map="${mission}" \
-		Graphics.Mode=Windowed Graphics.WindowedSize=800,600 Sound.Mute=True \
-		Launch.GameSpeed="${speed}" Game.Mod=rv
+		Graphics.Mode=Windowed Graphics.WindowedSize=1024,768 Sound.Mute=True \
+		Launch.GameSpeed="${speed}" Game.ViewportEdgeScroll=False Game.Mod=rv
 
 	log="${support}/stdout.log"
+	# Fixed display number so screenshots can be grabbed (see RVTest.Screenshot).
+	display=$((90 + $$ % 9))
 	if [ "${RV_TEST_VISIBLE:-0}" = "1" ]; then
 		( cd "${ROOT}" && SDL_VIDEODRIVER="${SDL_VIDEODRIVER:-wayland}" ./launch-game.sh "$@" ) > "${log}" 2>&1 &
 	else
 		( cd "${ROOT}" && unset WAYLAND_DISPLAY && SDL_VIDEODRIVER=x11 EGL_PLATFORM=x11 LIBGL_ALWAYS_SOFTWARE=1 __GLX_VENDOR_LIBRARY_NAME=mesa \
 			__EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json \
-			xvfb-run -a -s "-screen 0 1024x768x24" ./launch-game.sh "$@" ) > "${log}" 2>&1 &
+			xvfb-run -n "${display}" -s "-screen 0 1024x768x24" ./launch-game.sh "$@" ) > "${log}" 2>&1 &
 	fi
 	pid=$!
 
@@ -79,6 +81,13 @@ for name in "$@"; do
 	while [ "${elapsed}" -lt "${TIMEOUT}" ]; do
 		sleep 2
 		elapsed=$((elapsed + 2))
+		# RVTest.Screenshot(name) prints "RVTEST SHOT name": grab the Xvfb screen once per name.
+		if [ "${RV_TEST_VISIBLE:-0}" != "1" ] && [ -f "${support}/Logs/lua.log" ]; then
+			for shot in $(grep -oE "RVTEST SHOT [A-Za-z0-9_-]+" "${support}/Logs/lua.log" | cut -d' ' -f3); do
+				out="${RV_TEST_SHOTS:-${support}}/${name}-${shot}.png"
+				[ -f "${out}" ] || ffmpeg -loglevel error -y -f x11grab -video_size 1024x768 -i ":${display}" -frames:v 1 "${out}"
+			done
+		fi
 		if [ -f "${support}/Logs/lua.log" ] && grep -qE "RVTEST (PASS|FAIL)|Fatal Lua Error" "${support}/Logs/lua.log"; then
 			verdict=$(grep -m1 -E "RVTEST (PASS|FAIL)|Fatal Lua Error" "${support}/Logs/lua.log")
 			case "${verdict}" in "Fatal Lua Error"*) verdict="RVTEST FAIL scenario script error: ${verdict}" ;; esac

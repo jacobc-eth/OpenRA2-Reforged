@@ -35,7 +35,9 @@ SovietBaseTypes = { "nacnst", "napowr", "nahand", "narefn", "naradr", "naweap", 
 -- Original labels used by this mission (the importer exports exactly the quoted names it finds):
 -- "MISSION:All01a" "MISSION:All01b" "MISSION:All01h" "MISSION:All01i" "MISSION:All01f" "MISSION:All01p"
 -- "MISSION:All01q" "MISSION:All01t" "MISSION:All01u" "MISSION:All01w" "MISSION:All01x" "MISSION:All05g"
--- "MISSION:All05k" "MISSION:All01n" "Mis_A1_EvaProtectStatue" "Mis_A1_EvaReachFort" "Mis_A1_EvaControlFort"
+-- "MISSION:All05k" "MISSION:All01n" "MISSION:All01o" "MISSION:All01s" "MISSION:Sov1b" "MISSION:Sov11e"
+-- "Unit_Eva_Engineer" "_Amb_OceanHeavy" "_Amb_OceanLight" "_Amb_BirdsHarbor" "_Amb_BirdsBeach" "_Amb_BirdsPark"
+-- "_Amb_BirdsTemperate1" "_Amb_UrbanMurmur1" "_Amb_UrbanMurmur2" "_Amb_WindCold" "Mis_A1_EvaProtectStatue" "Mis_A1_EvaReachFort" "Mis_A1_EvaControlFort"
 -- "Mis_A1_EvaBridgeDestroyed" "Mis_A1_EvaRepairBridge" "Mis_A1_EvaTanyaDeath" "Mis_A1_EvaBarrelWarning"
 -- "Mis_A1_EvaUrbanWarning" "Mis_A5_AllSoldier3" "EVA_CriticalStrucureLost" "TanyaAttackCommand"
 -- "IntruderAttackCommand" "IntruderTakeOff" "NavalUnitEmerge"
@@ -66,6 +68,8 @@ WorldLoaded = function()
 	SetupFortBradley()
 	SetupSovietBase()
 	SetupHints()
+	SetupAmbience()
+	SetupTraffic()
 
 	Trigger.OnKilled(Tanya, function()
 		RA2.Speech("Mis_A1_EvaTanyaDeath")
@@ -101,6 +105,9 @@ SetupIntro = function()
 			end)
 		end)
 	end)
+
+	-- [Unlock Input]: Tanya's briefing clip (movie 69).
+	Trigger.AfterDelay(DateTime.Seconds(14), function() RA2.RadarMovie("a01_p03e.bik") end)
 
 	Trigger.AfterDelay(DateTime.Seconds(20), function()
 		if Tanya.IsDead then return end
@@ -192,6 +199,8 @@ SetupStatue = function()
 
 		-- Scripted destruction by the V3 [Play Statue Movie, Create Harriers b, Enable Retreat, Enable Objective 2b]
 		Utils.Do(RA2.Alive(Dreadnoughts), function(d) d.Stop() end)
+		-- [Play Soviet Movie 2]: Romanov's broadcast over the fallen statue (movie 67).
+		Trigger.AfterDelay(DateTime.Seconds(5), function() RA2.RadarMovie("a01_p01e.bik") end)
 		Trigger.AfterDelay(DateTime.Seconds(6), SendHarriers)
 		Trigger.AfterDelay(DateTime.Seconds(68), AnnounceFortBradley)
 		Trigger.AfterDelay(DateTime.Seconds(120), DreadnoughtsRetreat)
@@ -215,11 +224,17 @@ SetupLibertyIsland = function()
 		-- The island garrison joins you.
 		local gis = IslandGIs.GetActors()
 		RA2.ChangeOwner(gis, Allies)
-		Trigger.AfterDelay(DateTime.Seconds(1), function()
-			RA2.Flash(gis)
-			RA2.Message("MISSION:All01u")
+		Trigger.AfterDelay(DateTime.Seconds(1), function() RA2.Flash(gis) end)
+
+		-- [Hint: GI], [Hint: GI 2-4]: the first time the player selects them.
+		Trigger.AfterDelay(DateTime.Seconds(2), function()
+			RA2.OnSelected(function(a) return a.Type == "e1" end, function()
+				RA2.Message("MISSION:All01u")
+				RA2.Ping(20)
+				RA2.Flash(RA2.Alive(gis))
+				Trigger.AfterDelay(DateTime.Seconds(8), function() RA2.Message("MISSION:All01t") end)
+			end)
 		end)
-		Trigger.AfterDelay(DateTime.Seconds(9), function() RA2.Message("MISSION:All01t") end)
 
 		Trigger.AfterDelay(DateTime.Seconds(7), function()
 			StatueCritical = false
@@ -289,6 +304,9 @@ SetupFortBradley = function()
 				Allies.MarkCompletedObjective(FortObjective)
 			end
 
+			-- [Change House 2b]: Eva confirms contact with Fort Bradley (movie 68).
+			RA2.RadarMovie("a01_p02e.bik")
+
 			Reinforcements.Reinforce(Allies, { "cmin" }, { Map.ClosestEdgeCell(RA2.WP(4)), RA2.WP(4) })
 			Trigger.AfterDelay(DateTime.Seconds(5), function() RA2.Message("MISSION:All01n") end)
 
@@ -337,7 +355,7 @@ SetupSovietBase = function()
 
 	Trigger.AfterDelay(1, function()
 		RA2.BreakBridge(80)
-		RA2.BreakBridge(79)
+		BrokenAt79 = RA2.BreakBridge(79)
 	end)
 
 	RA2.OnCellTag("Enemy Paratroopers", function()
@@ -359,13 +377,11 @@ SetupSovietBase = function()
 	-- The Soviets start producing once the bridge to their base is repaired (or the player gets there another way).
 	local waitForBridge
 	waitForBridge = function()
-		local bridge = Map.ActorsInCircle(RA2.WPos(79), WDist.FromCells(2), function(a)
-			return string.sub(a.Type, 1, 5) == "lobrd" and not a.IsDead
-		end)
-		local intruders = Map.ActorsInCircle(RA2.WPos(32), WDist.FromCells(16), function(a)
+		local repaired = #RA2.BridgeSections(79, 1) >= BrokenAt79
+		local intruders = RA2.ActorsNear(RA2.WP(32), 16, function(a)
 			return a.Owner == Allies and a.HasProperty("Move")
 		end)
-		if #bridge > 0 or #intruders > 0 then
+		if repaired or #intruders > 0 then
 			StartSovietProduction()
 		else
 			Trigger.AfterDelay(DateTime.Seconds(3), waitForBridge)
@@ -388,11 +404,13 @@ SetupSovietBase = function()
 	checkBase()
 end
 
+-- [Disable Bridge Destroyed] starts the AI: Conscript attack groups ([Conscript Attack (Medium/Hard)] AI
+-- triggers: 2/5/10 Conscripts) and the same-sized groups guarding the base ([Conscripts Defense ...]).
 StartSovietProduction = function()
 	if SovietProduction then return end
 	SovietProduction = true
-	local types = { { Factory = "nahand", Unit = "e2" }, { Factory = "nahand", Unit = "e2" }, { Factory = "naweap", Unit = "htnk" } }
-	RA2.AttackWaves(Soviets, types, AttackGroupSize[Difficulty], DateTime.Seconds(3), function() return true end)
+	RA2.AIProduction(Soviets, { Factory = "nahand", Unit = "e2", AttackSize = AttackGroupSize[Difficulty],
+		DefenseSize = AttackGroupSize[Difficulty], DefendCell = RA2.WP(32), Delay = DateTime.Seconds(3) })
 end
 
 Victory = function()
@@ -403,7 +421,9 @@ Victory = function()
 	end)
 end
 
--- [Hint: Explosive Barrels], [Reveal Bonus 1/2], [Change House 4/5], [Create Thugs], [Create Crates], [Bridge Destroyed]
+-- [Hint: Explosive Barrels], [Reveal Bonus 1/2], [Change House 4/5], [Create Thugs], [Create Crates],
+-- [Bridge Destroyed / BridgeDestroyedB], [Bridge Hut Anim], [Repair Bridge Hint], [Hint: Barracks], [Hint: Production],
+-- [Hint: Engineer 1-3], [Hint: Harvester], [Select Building 1/2], [Secret Hint], [Crate 1], [AllyUnderAttack 1-4]
 SetupHints = function()
 	RA2.OnCellTag("Hint: Explosive Barrels", function()
 		RA2.Speech("Mis_A1_EvaBarrelWarning")
@@ -431,26 +451,152 @@ SetupHints = function()
 		end)
 		RA2.Reveal(68)
 		RA2.Reveal(69)
+		RA2.Ping(63, HSLColor.Red)
 		local cops = RA2.Tagged("Change House 5")
 		RA2.ChangeOwner(cops, Allies)
 		RA2.Flash(cops)
-		RA2.Speech("Mis_A1_EvaUrbanWarning")
+		StartTraffic()
 	end)
 
 	Utils.Do({ 8, 5, 21, 7 }, function(n)
 		Actor.Create("crate", true, { Owner = Neutral, Location = RA2.WP(n) })
 	end)
 
+	RA2.OnCellTag("Secret Hint", function()
+		RA2.Sound("Bonus")
+		RA2.Message("MISSION:Sov11e")
+		Utils.Do({ 41, 62, 43, 38 }, function(n)
+			Actor.Create("crate", true, { Owner = Neutral, Location = RA2.WP(n) })
+		end)
+		RA2.Ping(62, HSLColor.Green)
+	end)
+
+	RA2.OnCellTag("Crate 1", function() RA2.Message("MISSION:Sov11g") end)
+
+	-- Bridge repair. Without a Barracks the hint says to build one (for Engineers); with one, to use the hut.
+	local bridgeFixed = function() return SovietProduction or #RA2.BridgeSections(79, 1) >= (BrokenAt79 or 1) end
+	local hutHintsStarted = false
+	local startHutHints = function()
+		if hutHintsStarted then return end
+		hutHintsStarted = true
+		RA2.RepeatMarker(56, 4, bridgeFixed)
+		RA2.RepeatMarker(59, 4, bridgeFixed)
+		RA2.Every(45, function()
+			RA2.Ping(56)
+			RA2.Message("MISSION:All01f")
+		end, bridgeFixed)
+	end
+
 	RA2.OnCellTag("BridgeDestroyedB", function()
+		if bridgeFixed() then return end
 		RA2.Speech("Mis_A1_EvaRepairBridge")
 		RA2.Ping(35)
-		RA2.Message("MISSION:All01f")
-		Trigger.AfterDelay(DateTime.Seconds(20), function()
-			if not SovietProduction then
-				RA2.Message("MISSION:All01p")
-				RA2.Ping(56)
-				RA2.Ping(59)
-			end
+		if #Allies.GetActorsByType("gapile") > 0 then
+			RA2.Message("MISSION:Sov1b")
+		else
+			RA2.Message("MISSION:All01f")
+		end
+		startHutHints()
+	end)
+
+	RA2.OnOwned({ "gapile" }, function()
+		Trigger.AfterDelay(DateTime.Seconds(3), function() RA2.Message("MISSION:All01o") end)
+	end)
+
+	RA2.OnOwned({ "engineer" }, function()
+		if bridgeFixed() then return end
+		Trigger.AfterDelay(DateTime.Seconds(3), function()
+			RA2.Flash(Allies.GetActorsByType("engineer"))
+			RA2.Speech("Unit_Eva_Engineer")
+		end)
+		Trigger.AfterDelay(DateTime.Seconds(14), function()
+			if bridgeFixed() then return end
+			RA2.Message("MISSION:All01p")
+			RA2.Ping(56)
+			RA2.Ping(59)
+			startHutHints()
+		end)
+	end)
+
+	RA2.OnSelected(function(a) return a.Type == "cmin" end, function(miner)
+		RA2.Message("MISSION:All01n")
+		Trigger.AfterDelay(DateTime.Seconds(1), function() RA2.Flash({ miner }) end)
+	end)
+
+	-- [Select Building 1/2]: a civilian building the player garrisons becomes the player's.
+	local garrisoned = function()
+		return #Utils.Where(Allies.GetActors(), function(a) return string.sub(a.Type, 1, 2) == "ca" end) > 0
+	end
+	local checkGarrison
+	checkGarrison = function()
+		if garrisoned() then
+			RA2.Message("MISSION:All01s")
+			RA2.Ping(51)
+			return
+		end
+		Trigger.AfterDelay(DateTime.Seconds(2), checkGarrison)
+	end
+	checkGarrison()
+
+	-- Allied buildings under fire get a radar ping (at most every 5 s each).
+	Utils.Do({ { "AllyUnderAttack", 96 }, { "AllyUnderAttack3", 52 } }, function(t)
+		local quiet = false
+		Utils.Do(RA2.Tagged(t[1]), function(b)
+			Trigger.OnDamaged(b, function()
+				if quiet then return end
+				quiet = true
+				RA2.Ping(t[2], HSLColor.Red)
+				Trigger.AfterDelay(DateTime.Seconds(5), function() quiet = false end)
+			end)
+		end)
+	end)
+end
+
+-- [Start Ambient Sounds 1/2], [Stop Soviet Sound]
+SetupAmbience = function()
+	local sounds = {
+		{ "_Amb_OceanHeavy", 1 }, { "_Amb_BirdsHarbor", 38 }, { "_Amb_BirdsHarbor", 39 }, { "_Amb_OceanHeavy", 40 },
+		{ "_Amb_OceanHeavy", 41 }, { "_Amb_BirdsHarbor", 42 }, { "_Amb_BirdsHarbor", 43 }, { "_Amb_OceanLight", 44 },
+		{ "_Amb_OceanHeavy", 45 }, { "_Amb_UrbanMurmur2", 42 }, { "_Amb_UrbanMurmur2", 91 }, { "_Amb_UrbanMurmur1", 21 },
+		{ "_Amb_UrbanMurmur2", 7 }, { "_Amb_BirdsHarbor", 36 },
+		{ "_Amb_BirdsHarbor", 41 }, { "_Amb_OceanHeavy", 22 }, { "_Amb_BirdsTemperate1", 33 }, { "_Amb_BirdsHarbor", 3 },
+		{ "_Amb_OceanLight", 51 }, { "_Amb_BirdsBeach", 52 }, { "_Amb_OceanHeavy", 93 }, { "_Amb_BirdsHarbor", 95 },
+		{ "_Amb_UrbanMurmur1", 32 }, { "_Amb_BirdsPark", 16 }, { "_Amb_WindCold", 40 }
+	}
+	Utils.Do(sounds, function(s) RA2.Ambient(s[1], s[2]) end)
+
+	local conyard = RA2.Tagged("Stop Soviet Sound")[1]
+	if conyard then
+		Trigger.OnKilled(conyard, function() RA2.StopAmbient(32) end)
+	end
+end
+
+-- [Enable Cargo 1-4], [Cargo Plane 1-4]: Soviet cargo planes cross the map.
+-- [Enable Traffic 1/2], [Traffic 1/2], [Create Cop Car]: police cars once the city fighting starts.
+SetupTraffic = function()
+	local flights = { { 30, 83, 84 }, { 55, 85, 86 }, { 80, 87, 86 }, { 100, 89, 88 } }
+	Utils.Do(flights, function(f)
+		local fly = function() RA2.Traffic(Soviets, "pdplane", { f[2], f[3] }, true) end
+		Trigger.AfterDelay(DateTime.Seconds(f[1]), function()
+			fly()
+			RA2.Every(125, fly, function() return SovietBaseDestroyed end)
+		end)
+	end)
+end
+
+StartTraffic = function()
+	local civilians = Player.GetPlayer("Civilian1")
+	Trigger.AfterDelay(DateTime.Seconds(2), function()
+		local cop = Reinforcements.Reinforce(FortBradley, { "cop" }, { RA2.WP(66) })[1]
+		cop.Move(RA2.WP(67))
+	end)
+
+	local routes = { { 30, 110, { 90, 91, 92, 83 } }, { 52, 130, { 97, 100, 73, 29, 44 } } }
+	Utils.Do(routes, function(r)
+		local drive = function() RA2.Traffic(civilians, "cop", r[3]) end
+		Trigger.AfterDelay(DateTime.Seconds(r[1]), function()
+			drive()
+			RA2.Every(r[2], drive)
 		end)
 	end)
 end
