@@ -82,6 +82,16 @@ ModContent:
 			Identifier: ra2-music
 			TestFiles: ^SupportDir|Content/ra2/theme.mix
 			Sources: ra2, origin, tfd, steam
+		ContentPackage@ra2-allied-campaign:
+			Title: modcontent-package-ra2alliedcampaign
+			Identifier: ra2-allied-campaign
+			TestFiles: ^SupportDir|Content/ra2/maps01.mix
+			Sources: ra2-allied
+		ContentPackage@ra2-soviet-campaign:
+			Title: modcontent-package-ra2sovietcampaign
+			Identifier: ra2-soviet-campaign
+			TestFiles: ^SupportDir|Content/ra2/maps02.mix
+			Sources: ra2-soviet
 		ContentPackage@yr:
 			Title: modcontent-package-yrfiles
 			Identifier: yr
@@ -95,6 +105,7 @@ ModContent:
 			Sources: yr, origin-yr, tfd-yr, steam
 	Sources:
 		rvcontent|installer/ra2.yaml
+		rvcontent|installer/ra2-campaign.yaml
 		rvcontent|installer/yr.yaml
 		rvcontent|installer/origin.yaml
 		rvcontent|installer/origin-yr.yaml

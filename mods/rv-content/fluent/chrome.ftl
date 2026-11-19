@@ -5,4 +5,6 @@ modcontent-header =
 modcontent-package-basefiles = Base Game Files
 modcontent-package-basemusic = Base Game Music
 modcontent-package-yrfiles = Yuri's Revenge Expansion Files
+modcontent-package-ra2alliedcampaign = Red Alert 2 Allied Campaign Maps
+modcontent-package-ra2sovietcampaign = Red Alert 2 Soviet Campaign Maps
 modcontent-package-yrmusic = Yuri's Revenge Expansion Music
