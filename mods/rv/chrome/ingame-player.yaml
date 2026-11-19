@@ -657,6 +657,8 @@ Container@PLAYER_WIDGETS:
 							Y: 49
 							Width: 202
 							Height: 157
+							# RA2/YR movies (Bink) have square pixels, unlike the 320x200 VQAs this default is for.
+							AspectRatio: 1
 							Skippable: false
 				Label@GAME_TIMER:
 					Logic: GameTimerLogic

@@ -92,6 +92,16 @@ ModContent:
 			Identifier: ra2-soviet-campaign
 			TestFiles: ^SupportDir|Content/ra2/maps02.mix
 			Sources: ra2-soviet
+		ContentPackage@ra2-allied-movies:
+			Title: modcontent-package-ra2alliedmovies
+			Identifier: ra2-allied-movies
+			TestFiles: ^SupportDir|Content/ra2/movies01.mix
+			Sources: ra2-allied
+		ContentPackage@ra2-soviet-movies:
+			Title: modcontent-package-ra2sovietmovies
+			Identifier: ra2-soviet-movies
+			TestFiles: ^SupportDir|Content/ra2/movies02.mix
+			Sources: ra2-soviet
 		ContentPackage@yr:
 			Title: modcontent-package-yrfiles
 			Identifier: yr

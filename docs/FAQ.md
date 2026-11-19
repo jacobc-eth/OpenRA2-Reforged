@@ -49,7 +49,10 @@ when the game starts; the mod only ships the mission scripts. You need:
   The First Decade) are not detected for these files yet and their install folders are untested.
 - The Missions button stays disabled until at least one of them is installed.
 
-Cutscenes are not played yet: RA2's movies are Bink videos, which OpenRA can't decode.
+Cutscenes play: the mission intro before each mission and the in-game clips in the radar window. They
+are Bink videos from `movies01.mix` (Allied disc) and `movies02.mix` (Soviet disc), offered as
+"Red Alert 2 Allied/Soviet Campaign Movies"; without them the missions simply skip the videos. The
+mod decodes Bink itself (a port of FFmpeg's decoder; `tests/bink/verify.sh` checks it against FFmpeg).
 
 ## Linux: the game crashes at start on a Wayland desktop
 

@@ -1,6 +1,6 @@
-# The original campaign maps are only on the matching disc: the Allied missions in maps01.mix on the
-# Allied disc, the Soviet missions in maps02.mix on the Soviet disc. Both discs share README.txt, so
-# each is told apart by the first 4 KiB of its maps mix.
+# The original campaign maps and movies are only on the matching disc: the Allied missions and movies
+# (maps01.mix, movies01.mix) on the Allied disc, the Soviet ones (maps02.mix, movies02.mix) on the Soviet
+# disc. Both discs share README.txt, so each is told apart by the first 4 KiB of its maps mix.
 ra2-allied: Red Alert 2 (Allied Disc, English)
 	Type: Disc
 	IDFiles:
@@ -13,6 +13,11 @@ ra2-allied: Red Alert 2 (Allied Disc, English)
 			Actions:
 				Copy: .
 					^SupportDir|Content/ra2/maps01.mix: maps01.mix
+		ContentPackage@ra2-allied-movies:
+			Name: ra2-allied-movies
+			Actions:
+				Copy: .
+					^SupportDir|Content/ra2/movies01.mix: movies01.mix
 
 ra2-soviet: Red Alert 2 (Soviet Disc, English)
 	Type: Disc
@@ -26,3 +31,8 @@ ra2-soviet: Red Alert 2 (Soviet Disc, English)
 			Actions:
 				Copy: .
 					^SupportDir|Content/ra2/maps02.mix: maps02.mix
+		ContentPackage@ra2-soviet-movies:
+			Name: ra2-soviet-movies
+			Actions:
+				Copy: .
+					^SupportDir|Content/ra2/movies02.mix: movies02.mix

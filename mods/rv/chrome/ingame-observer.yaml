@@ -77,6 +77,8 @@ Container@OBSERVER_WIDGETS:
 					Y: 10
 					Width: PARENT_WIDTH - 20
 					Height: PARENT_HEIGHT - 20
+					# RA2/YR movies (Bink) have square pixels, unlike the 320x200 VQAs this default is for.
+					AspectRatio: 1
 					Skippable: false
 		Background@OBSERVER_CONTROL_BG:
 			X: WINDOW_WIDTH - 255
