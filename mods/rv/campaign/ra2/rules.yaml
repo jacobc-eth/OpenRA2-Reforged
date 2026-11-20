@@ -1,6 +1,8 @@
 # Rules shared by the converted original RA2 missions (see missions.yaml).
 
 World:
+	# Trigger.OnAnyProduction needs the world's script triggers.
+	ScriptTriggers:
 	# Mission dialogue: one line at a time, louder than effects, music ducked (Lua: Dialogue.Play).
 	DialogueQueue:
 
@@ -203,3 +205,42 @@ bridgb2.dead:
 cabhut:
 	BridgeHut:
 		NeighbourOffsets: -3,-3, -3,-2, -3,-1, -3,0, -3,1, -3,2, -3,3, -2,-3, -2,-2, -2,-1, -2,0, -2,1, -2,2, -2,3, -1,-3, -1,-2, -1,-1, -1,0, -1,1, -1,2, -1,3, 0,-3, 0,-2, 0,-1, 0,1, 0,2, 0,3, 1,-3, 1,-2, 1,-1, 1,0, 1,1, 1,2, 1,3, 2,-3, 2,-2, 2,-1, 2,0, 2,1, 2,2, 2,3, 3,-3, 3,-2, 3,-1, 3,0, 3,1, 3,2, 3,3
+
+# RA2's Psychic Beacon (cut from Yuri's Revenge, so RV has no actor for it). Built by the player in Soviet 03
+# and owned by the enemy in Allied 03. Art from ra2.mix (napsyb*.shp), sequences in sequences.yaml.
+napsyb:
+	Inherits: ^BaseBuilding
+	Inherits@EMPULSE: ^DisabledByEMP
+	Inherits@LOWPOWER: ^DisableOnLowPowerOrPowerDown
+	Inherits@SHAPE: ^2x2Shape
+	Buildable:
+		Queue: Building.Shared, Building.Soviets
+		BuildPaletteOrder: 900
+		Prerequisites: natech, ~techlevel.1
+		BuildDuration: 1500
+		BuildDurationModifier: 100
+		Description: Broadcasts psychic control over everything within its range once complete.
+	Valued:
+		Cost: 1000
+	Tooltip:
+		Name: Psychic Beacon
+	Tooltip@NoRow:
+		Name: Psychic Beacon
+	Building:
+		Footprint: xx xx
+		Dimensions: 2,2
+	Health:
+		HP: 75000
+	Armor:
+		Type: Wood
+	RevealsShroud:
+		Range: 10c0
+	Power:
+		Amount: -100
+	Targetable:
+		TargetTypes: Ground, C4, DetonateAttack, Structure, NonGarrisonableStructure
+	WithIdleOverlay@beacon:
+		Sequence: active
+		RequiresCondition: !disabled
+	RenderSprites:
+		Image: napsyb

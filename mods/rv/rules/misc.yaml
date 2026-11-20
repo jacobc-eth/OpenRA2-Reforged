@@ -383,7 +383,7 @@ crate:
 		Sequence: speed
 		Sound: gcraspee.wav
 		Notification: SpeedUpgraded
-		Condition: crate-armor
+		Condition: crate-speed
 	GrantExternalConditionCrateAction@cloak:
 		SelectionShares: 10
 		Sequence: cloak

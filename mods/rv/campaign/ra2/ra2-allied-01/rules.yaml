@@ -17,7 +17,7 @@ World:
 # takes over the statue's destruction.
 canewy04:
 	DamageMultiplier@campaign:
-		Modifier: 2
+		Modifier: 5
 		RequiresCondition: !scripted-destruction
 	ExternalCondition@campaign:
 		Condition: scripted-destruction

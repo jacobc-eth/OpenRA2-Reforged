@@ -317,7 +317,116 @@ RA2.Traffic = function(owner, type, waypoints, fromEdge)
 	return unit
 end
 
--- The original's AI teams for a computer player, built one unit at a time from one factory type:
+-- Scripted production for computer players. Player/actor .Build() go through RV's production queues and
+-- built nothing (or one unit) for the computer players.
+-- Produce() builds directly at a factory (no cost, like RA2's AI teams in scripted missions) as soon as an exit
+-- is free. onBuilt(unit) is called for each finished unit.
+-- The production type to build at: RV's factories produce through per-side Production traits
+-- (verified: a GI is produced at an Allied Barracks only with "Infantry.Allies"; "Infantry",
+-- "Infantry.Shared" and "Soldier" wait forever).
+RA2.FactoryCategory = {
+	gapile = "Infantry.Allies", nahand = "Infantry.Soviets", yabrck = "Infantry.Yuri",
+	gaweap = "Vehicle.Allies", naweap = "Vehicle.Soviets", yaweap = "Vehicle.Yuri",
+	gayard = "Ship.Allies", nayard = "Ship.Soviets", yayard = "Ship.Yuri",
+	gaairc = "Aircraft.Shared", naheli = "Aircraft.Shared"
+}
+
+RA2.ProductionWaiters = { }
+
+RA2.Produce = function(factory, unitType, onBuilt)
+	if not factory or factory.IsDead then
+		return false
+	end
+
+	-- One OnProduction trigger per factory dispatching to waiting callbacks in order (Lua returns a new
+	-- wrapper per call for the same actor, so key by tostring, which includes the actor id).
+	local key = tostring(factory)
+	if not RA2.ProductionWaiters[key] then
+		RA2.ProductionWaiters[key] = { }
+		Trigger.OnProduction(factory, function(f, unit)
+			local waiters = RA2.ProductionWaiters[key]
+			for i, w in ipairs(waiters) do
+				if w.Type == unit.Type then
+					table.remove(waiters, i)
+					if w.Callback then w.Callback(unit) end
+					return
+				end
+			end
+		end)
+	end
+
+	table.insert(RA2.ProductionWaiters[key], { Type = unitType, Callback = onBuilt })
+	factory.Produce(unitType, nil, RA2.FactoryCategory[factory.Type])
+	return true
+end
+
+-- Builds a team (list of unit types) at the owner's factories: factoryFor(unitType) returns the factory actor
+-- type. Each factory builds its share one unit at a time, waiting RA2.BuildSeconds per unit (Produce() itself is
+-- instant), so teams take about as long as in the original. done(units) gets the survivors once all are built, or
+-- whatever exists after `timeout` seconds (default 180: a lost or blocked factory must not stall the AI).
+RA2.BuildSeconds = { Infantry = 5, Vehicle = 10, Ship = 15, Aircraft = 12 }
+
+RA2.BuildTeam = function(owner, unitTypes, factoryFor, done, timeout)
+	local built, pending, finished = { }, #unitTypes, false
+	local finish = function()
+		if finished then return end
+		finished = true
+		done(RA2.Alive(built))
+	end
+
+	if pending == 0 then
+		finish()
+		return
+	end
+
+	-- Group by factory type; each group is built sequentially.
+	local queues, order = { }, { }
+	Utils.Do(unitTypes, function(t)
+		local f = factoryFor(t)
+		if not queues[f] then
+			queues[f] = { }
+			order[#order + 1] = f
+		end
+		table.insert(queues[f], t)
+	end)
+
+	Utils.Do(order, function(factoryType)
+		local queue = queues[factoryType]
+		local category = string.match(RA2.FactoryCategory[factoryType] or "Infantry", "^[^.]+")
+		local delay = DateTime.Seconds(RA2.BuildSeconds[category] or 5)
+		local nextUnit
+		nextUnit = function(attempt)
+			if finished or #queue == 0 then return end
+			local factory = Utils.Where(owner.GetActorsByType(factoryType), function(f) return not f.IsDead and f.Owner == owner end)[1]
+			if not factory then
+				if attempt >= 10 then
+					-- Factory gone: give up on its share.
+					pending = pending - #queue
+					queue = { }
+					if pending <= 0 then finish() end
+					return
+				end
+				Trigger.AfterDelay(DateTime.Seconds(3), function() nextUnit(attempt + 1) end)
+				return
+			end
+
+			local t = table.remove(queue, 1)
+			Trigger.AfterDelay(delay, function()
+				if finished then return end
+				RA2.Produce(factory, t, function(u)
+					built[#built + 1] = u
+					pending = pending - 1
+					if pending <= 0 then finish() else nextUnit(0) end
+				end)
+			end)
+		end
+		nextUnit(0)
+	end)
+
+	Trigger.AfterDelay(DateTime.Seconds(timeout or 180), finish)
+end
+
+-- The original's AI teams for a computer player, built one unit at a time at one factory type:
 --   attack groups of `AttackSize` that hunt once complete, and up to `DefenseSize` guards near `DefendCell`.
 -- spec = { Factory, Unit, AttackSize, DefenseSize, DefendCell, Delay (ticks between units), Active() }
 RA2.AIProduction = function(owner, spec)
@@ -326,28 +435,37 @@ RA2.AIProduction = function(owner, spec)
 	step = function()
 		local again = function(t) Trigger.AfterDelay(t or spec.Delay or DateTime.Seconds(3), step) end
 		if spec.Active and not spec.Active() then return again(DateTime.Seconds(5)) end
-		if #owner.GetActorsByType(spec.Factory) == 0 then return again(DateTime.Seconds(10)) end
+
+		local factory = Utils.Where(owner.GetActorsByType(spec.Factory), function(f) return not f.IsDead and f.Owner == owner end)[1]
+		if not factory then return again(DateTime.Seconds(10)) end
 
 		guards = RA2.Alive(guards)
 		local defend = (spec.DefenseSize or 0) > #guards
 		if not defend and (spec.AttackSize or 0) == 0 then return again(DateTime.Seconds(10)) end
 
-		local started = owner.Build({ spec.Unit }, function(units)
-			Utils.Do(units, function(u)
-				if defend then
-					guards[#guards + 1] = u
-					u.AttackMove(spec.DefendCell, 3)
-				else
-					group[#group + 1] = u
+		local timeout = false
+		RA2.Produce(factory, spec.Unit, function(u)
+			if timeout then return end
+			timeout = true
+			if defend then
+				guards[#guards + 1] = u
+				u.AttackMove(spec.DefendCell, 3)
+			else
+				group[#group + 1] = u
+				if #group >= (spec.AttackSize or 0) then
+					Utils.Do(group, IdleHunt)
+					group = { }
 				end
-			end)
-			if #group >= (spec.AttackSize or 0) and #group > 0 then
-				Utils.Do(group, IdleHunt)
-				group = { }
 			end
 			again()
 		end)
-		if not started then again(DateTime.Seconds(2)) end
+
+		-- A blocked or destroyed factory must not stall the AI forever.
+		Trigger.AfterDelay(DateTime.Seconds(60), function()
+			if timeout then return end
+			timeout = true
+			again()
+		end)
 	end
 	step()
 end

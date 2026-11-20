@@ -50,7 +50,7 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 
 		/// <summary>Imports every mission whose source map is available. Returns the names of the written map folders.</summary>
 		// Bump when the conversion itself changes, so existing installs regenerate their missions.
-		const string ImporterVersion = "6";
+		const string ImporterVersion = "8";
 
 		public static List<string> ImportAll(ModData modData, string outputDir, Action<string> log = null, bool force = false)
 		{
@@ -103,11 +103,12 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 			Add(source);
 
 			// Regenerate when the movies get installed or removed.
-			var intro = new IniFile(new MemoryStream(source)).GetSection("Basic", true).GetValue("Intro", "<none>");
-			Add(Encoding.UTF8.GetBytes(fs.Exists(intro.ToLowerInvariant() + ".bik") ? "intro" : "no-intro"));
+			var basic = new IniFile(new MemoryStream(source)).GetSection("Basic", true);
+			foreach (var key in new[] { "Intro", "Brief", "Win", "Lose" })
+				Add(Encoding.UTF8.GetBytes(key + fs.Exists(basic.GetValue(key, "<none>").ToLowerInvariant() + ".bik")));
 			foreach (var f in info.GetValueOrDefault("Files")?.Value?.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries) ?? [])
 				Add(fs.Open(info["Template"].Value + "/" + f).ReadAllBytes());
-			foreach (var key in new[] { "SharedScripts", "SharedRules" })
+			foreach (var key in new[] { "SharedScripts", "SharedRules", "SharedSequences" })
 				foreach (var f in info.GetValueOrDefault(key)?.Value?.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries) ?? [])
 					Add(fs.Open(f).ReadAllBytes());
 
@@ -125,15 +126,32 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 			{ "Russians", "russia" }, { "Confederation", "cuba" }, { "Africans", "libya" }, { "Arabs", "iraq" },
 		};
 
+		// Overlays/objects the skirmish importer doesn't know: wooden high bridges (BRIDGEB1/2, overlay ids 237/238;
+		// e.g. SOV01T's west crossing) and the snow theater's night lamp.
+		Dictionary<byte, string> overlayToActor;
+		protected override Dictionary<byte, string> OverlayToActor => overlayToActor ??=
+			new(base.OverlayToActor) { [0xED] = "bridgb1", [0xEE] = "bridgb2" };
+
+		Dictionary<string, string> replaceActors;
+		protected override Dictionary<string, string> ReplaceActors => replaceActors ??=
+			new(base.ReplaceActors) { ["snonitlamp"] = "galite.white" };
+
+		string[] lampActors;
+		protected override string[] LampActors => lampActors ??= [.. base.LampActors, "SNONITLAMP"];
+
 		// The skirmish importer hides the bottom rows of LocalSize; campaign maps start the player's units
 		// there (Tanya in ALL01T, the MCV in SOV01T), which left them outside the playable area.
 		protected override int2 UninteractableMargin { get; } = new int2(0, 0);
 
 		readonly Dictionary<string, string> houseToPlayer = new(StringComparer.OrdinalIgnoreCase);
+		readonly Dictionary<string, string> countryToPlayer = new(StringComparer.OrdinalIgnoreCase);
 		readonly Dictionary<string, List<string>> tagToActors = [];
 		readonly List<(string Actor, string Mission)> actorMissions = [];
 		readonly List<(int Index, CPos Cell)> waypoints = [];
 		readonly StringBuilder ambientRules = new();
+
+		// Actors defined by the campaign's shared rules (e.g. RA2's Psychic Beacon) are valid map actors too.
+		readonly HashSet<string> campaignActors = [];
 		int2 size;
 
 		void Import(ModData modData, MiniYamlNode mission, CsfFile csf, string outputDir)
@@ -142,6 +160,10 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 			var fs = modData.DefaultFileSystem;
 			var info = mission.Value.ToDictionary();
 			string Get(string key, string def = null) => info.TryGetValue(key, out var v) ? v.Value : def;
+
+			foreach (var f in (Get("SharedRules") ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+				foreach (var node in MiniYaml.FromStream(fs.Open(f), f))
+					campaignActors.Add(node.Key);
 
 			var file = new IniFile(fs.Open(Get("Source")));
 			var rules = new IniFile(fs.Open("rules.ini"));
@@ -188,6 +210,9 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 			// column, where ALL01T starts Tanya. Widen by one column each side (MapSize has the room).
 			SetInteractableBounds(map, [iniBounds[0] - 1, iniBounds[1], iniBounds[2] + 2, iniBounds[3]]);
 
+			if (Get("SharedSequences") is string sequences)
+				map.SequenceDefinitions = new MiniYaml(sequences);
+
 			var sharedRules = Get("SharedRules") is string sr ? sr + ", " : "";
 			map.RuleDefinitions = new MiniYaml("rv|rules/campaign-rules.yaml, " + sharedRules + "rules.yaml, briefing.yaml, ambient.yaml",
 				map.RuleDefinitions?.Nodes ?? []);
@@ -216,10 +241,24 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 			var briefing = Text(Get("Briefing")) ?? "";
 			var missionData = "World:\n\tMissionData:\n\t\tBriefing: " + EscapeYaml(briefing) + "\n";
 
-			// [Basic] Intro is the full-screen movie played before the mission (Bink, from movies01/02.mix).
-			var intro = file.GetSection("Basic").GetValue("Intro", "<none>");
-			if (intro != "<none>" && fs.Exists(intro.ToLowerInvariant() + ".bik"))
-				missionData += "\t\tStartVideo: " + intro.ToLowerInvariant() + ".bik\n";
+			// [Basic] movies (Bink, from movies01/02.mix): Intro plays before the mission; Brief is the briefing movie,
+			// which RA2 also plays before the mission when there is no Intro; Win/Lose play at the end.
+			string Movie(string key)
+			{
+				var name = file.GetSection("Basic").GetValue(key, "<none>").ToLowerInvariant();
+				return name != "<none>" && fs.Exists(name + ".bik") ? name + ".bik" : null;
+			}
+
+			var introMovie = Movie("Intro");
+			var briefMovie = Movie("Brief");
+			if ((introMovie ?? briefMovie) is string start)
+				missionData += "\t\tStartVideo: " + start + "\n";
+			if (briefMovie != null)
+				missionData += "\t\tBriefingVideo: " + briefMovie + "\n";
+			if (Movie("Win") is string win)
+				missionData += "\t\tWinVideo: " + win + "\n";
+			if (Movie("Lose") is string lose)
+				missionData += "\t\tLossVideo: " + lose + "\n";
 
 			package.Update("briefing.yaml", Encoding.UTF8.GetBytes(missionData));
 
@@ -243,11 +282,20 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 			{
 				var hs = file.GetSection(house, true);
 				var country = hs.GetValue("Country", house.Replace(" House", ""));
+
+				// Maps either define their own countries (Player, BadGuy1, ... with ParentCountry/Side) or use the
+				// rules.ini countries directly as houses (Americans, Russians, Neutral, ...).
 				var cs = file.GetSection(country, true);
+				if (!cs.Contains("Side"))
+					cs = rules.GetSection(country, true);
 				var side = cs.GetValue("Side", "GDI");
-				var parent = cs.GetValue("ParentCountry", "");
+				var parent = cs.GetValue("ParentCountry", country);
 				var civilian = side == "Civilian" || parent == "Neutral" || parent == "Special";
-				houseToPlayer[house] = country;
+
+				// "Neutral" is OpenRA's world owner: rename the map's own Neutral/Special houses.
+				var name = country is "Neutral" or "Special" or "Creeps" ? country + "House" : country;
+				houseToPlayer[house] = name;
+				countryToPlayer[country] = name;
 
 				string faction;
 				if (civilian)
@@ -259,7 +307,7 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 
 				var pr = new PlayerReference
 				{
-					Name = country,
+					Name = name,
 					Faction = faction,
 					LockFaction = true,
 					LockColor = true,
@@ -276,7 +324,7 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 					pr.LockTeam = true;
 				}
 
-				players.Players.Add(country, pr);
+				players.Players.Add(name, pr);
 			}
 
 			// RA2 alliances are per house and may be asymmetric; OpenRA's are per player too.
@@ -288,9 +336,16 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 					.Where(h => h != house && houseToPlayer.ContainsKey(h))
 					.Select(h => houseToPlayer[h]).ToArray();
 
-				pr.Allies = allies;
+				// Civilian houses stay neutral to everyone: RA2 lists them as allies of every side, but in RV an
+				// allied building can't be garrisoned for its occupants' side (ChangeOwnerOnGarrisoner), so troops in
+				// civilian buildings never changed sides or fired.
 				if (pr.NonCombatant)
+				{
+					pr.Allies = [];
 					continue;
+				}
+
+				pr.Allies = allies.Where(a => !players.Players[a].NonCombatant).ToArray();
 
 				pr.Enemies = houses
 					.Select(h => players.Players[houseToPlayer[h]])
@@ -332,7 +387,7 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 				if (ReplaceActors.TryGetValue(name, out var replacement))
 					name = replacement;
 
-				if (!map.Rules.Actors.ContainsKey(name))
+				if (!map.Rules.Actors.ContainsKey(name) && !campaignActors.Contains(name))
 				{
 					Console.WriteLine($"Ignoring unknown actor type: `{name}`");
 					continue;

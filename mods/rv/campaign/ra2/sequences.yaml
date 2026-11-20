@@ -1,0 +1,24 @@
+# Sprite sequences for actors the original RA2 missions need but RV doesn't have (art from the player's ra2.mix).
+
+napsyb:
+	Defaults:
+		Offset: 0, -15
+	idle:
+		Filename: napsyb.shp
+		ShadowStart: 3
+	damaged-idle:
+		Filename: napsyb.shp
+		Start: 1
+		ShadowStart: 4
+	make:
+		Filename: napsybmk.shp
+		Length: 25
+		ShadowStart: 25
+	active:
+		Filename: napsyb_a.shp
+		Length: 30
+		ShadowStart: 30
+		Tick: 80
+	icon:
+		Filename: cameo|ntchicon.shp
+		Offset: 0, 0

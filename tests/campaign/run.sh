@@ -65,8 +65,10 @@ for name in "$@"; do
 		Launch.GameSpeed="${speed}" Game.ViewportEdgeScroll=False Game.Mod=rv
 
 	log="${support}/stdout.log"
-	# Fixed display number so screenshots can be grabbed (see RVTest.Screenshot).
-	display=$((90 + $$ % 9))
+	# A known display number so screenshots can be grabbed (see RVTest.Screenshot). Start at a per-process
+	# offset and skip displays in use, so parallel runs don't share (and kill) each other's Xvfb.
+	display=$((100 + $$ % 200))
+	while [ -e "/tmp/.X${display}-lock" ] || [ -e "/tmp/.X11-unix/X${display}" ]; do display=$((display + 1)); done
 	if [ "${RV_TEST_VISIBLE:-0}" = "1" ]; then
 		( cd "${ROOT}" && SDL_VIDEODRIVER="${SDL_VIDEODRIVER:-wayland}" ./launch-game.sh "$@" ) > "${log}" 2>&1 &
 	else
