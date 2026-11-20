@@ -1,0 +1,94 @@
+World:
+	LuaScript:
+		Scripts: campaign-global.lua, ra2-campaign.lua, mission-data.lua, ra2-allied-03.lua
+	ScriptLobbyDropdown@difficulty:
+		ID: difficulty
+		Label: Difficulty
+		Values:
+			easy: Easy
+			normal: Normal
+			hard: Hard
+		Default: normal
+	MapOptions:
+		TechLevel: low
+
+# The "armed hordes": mind-controlled Washingtonians the CivilianArmy throws at the player [CivAttack1-3,
+# ArmedHordes1-3]. The map arms its civilians with a pistol (its [Pistola]: Damage=7 instead of 2) and makes them
+# fight instead of panicking; RV's civilians are unarmed, so these are armed variants. CTECH (the Technician)
+# has no RV art, so he wears a civilian's.
+^RA2ArmedCivilian:
+	Armament@pistol:
+		Weapon: Pistola
+	FirepowerMultiplier@pistol:
+		Modifier: 350
+
+ctech:
+	Inherits: civ1
+	Inherits@ARMED: ^RA2ArmedCivilian
+	-ScaredyCat:
+	-Wanders:
+	RenderSprites:
+		Image: civ1
+
+civa.armed:
+	Inherits: civa
+	Inherits@ARMED: ^RA2ArmedCivilian
+	-ScaredyCat:
+	-Wanders:
+	RenderSprites:
+		Image: civa
+
+civc.armed:
+	Inherits: civc
+	Inherits@ARMED: ^RA2ArmedCivilian
+	-ScaredyCat:
+	-Wanders:
+	RenderSprites:
+		Image: civc
+
+civsfm.armed:
+	Inherits: civsfm
+	Inherits@ARMED: ^RA2ArmedCivilian
+	-ScaredyCat:
+	-Wanders:
+	RenderSprites:
+		Image: civsfm
+
+civstm.armed:
+	Inherits: civstm
+	Inherits@ARMED: ^RA2ArmedCivilian
+	-ScaredyCat:
+	-Wanders:
+	RenderSprites:
+		Image: civstm
+
+# "Create Crate" with a fixed power-up (the monuments' repair rewards): RA2 crate types 9 armor, 10 speed,
+# 14 veteran.
+crate.armor:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	GrantExternalConditionCrateAction@armor:
+		SelectionShares: 1
+		Sequence: armor
+		Sound: gcraarmo.wav
+		Notification: ArmorUpgraded
+		Condition: crate-armor
+
+crate.speed:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	GrantExternalConditionCrateAction@speed:
+		SelectionShares: 1
+		Sequence: speed
+		Sound: gcraspee.wav
+		Notification: SpeedUpgraded
+		Condition: crate-speed
+
+crate.veteran:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	LevelUpCrateAction:
+		SelectionShares: 1

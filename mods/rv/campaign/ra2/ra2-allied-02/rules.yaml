@@ -1,0 +1,47 @@
+World:
+	LuaScript:
+		Scripts: campaign-global.lua, ra2-campaign.lua, mission-data.lua, ra2-allied-02.lua
+	ScriptLobbyDropdown@difficulty:
+		ID: difficulty
+		Label: Difficulty
+		Values:
+			easy: Easy
+			normal: Normal
+			hard: Hard
+		Default: normal
+	MapOptions:
+		TechLevel: low
+	# Trigger.OnAnyProduction (the original's "Build ... Type" events) attaches to the world actor.
+	ScriptTriggers:
+
+# Objective 1 is to capture the Air Force Academy Chapel with an Engineer, as in RA2. RV's civilian
+# buildings can't be captured, so this mission's Chapel can.
+cacolo01:
+	Capturable:
+		Types: building
+	CaptureManager:
+	CaptureNotification:
+		TextNotification: notification-building-captured
+	CapturableProgressBar:
+	CapturableProgressBlink:
+		Interval: 25
+		Sound: ucapture.aud
+
+# The original's typed crates ("Create Crate" type 9 = Armor, 14 = Veteran).
+crate.armor:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	GrantExternalConditionCrateAction@armor:
+		SelectionShares: 1
+		Sequence: armor
+		Sound: gcraarmo.wav
+		Notification: ArmorUpgraded
+		Condition: crate-armor
+
+crate.veteran:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	LevelUpCrateAction:
+		SelectionShares: 1

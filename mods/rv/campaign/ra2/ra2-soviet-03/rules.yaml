@@ -1,0 +1,84 @@
+World:
+	LuaScript:
+		Scripts: campaign-global.lua, ra2-campaign.lua, mission-data.lua, ra2-soviet-03.lua
+	ScriptLobbyDropdown@difficulty:
+		ID: difficulty
+		Label: Difficulty
+		Values:
+			easy: Easy
+			normal: Normal
+			hard: Hard
+		Default: normal
+	MapOptions:
+		TechLevel: low
+
+# In the original the player's tech level (5) allows the V3 Launcher (the mission introduces it: [V3 New
+# Build Option]), the Tesla Coil and Crazy Ivan once a Radar Tower stands, as in RA2. RV puts them at a
+# higher tech level and behind the Battle Lab.
+v3:
+	Buildable:
+		Prerequisites: ~vehicle.soviets, naradr, ~techlevel.1
+
+tesla:
+	Buildable:
+		Prerequisites: ~building.soviets, naradr, ~techlevel.1
+
+ivan:
+	Buildable:
+		Prerequisites: ~infantry.sovietsorbaku, naradr, ~techlevel.1
+
+# The beacon is built by the script on the captured lab's site (the original's hidden comrade house builds
+# it there and hands it over), so the player can't build another one.
+# Balance: with RV's unit stats the minute-by-minute attack teams (IFVs, Grizzlies and Rocketeers above all)
+# and the final rush destroyed the stock beacon (75000 HP) within 4 minutes even with ~40 defenders engaging
+# them (soviet-03-balance); an RV GI squad alone levels it in seconds. The script grants the difficulty
+# condition below when it places the beacon, and also sends a smaller final rush (FinalRushScale).
+napsyb:
+	Buildable:
+		Prerequisites: ~disabled
+	ExternalCondition@difficulty-easy:
+		Condition: sov03-easy
+	ExternalCondition@difficulty-normal:
+		Condition: sov03-normal
+	ExternalCondition@difficulty-hard:
+		Condition: sov03-hard
+	DamageMultiplier@difficulty-easy:
+		Modifier: 20
+		RequiresCondition: sov03-easy
+	DamageMultiplier@difficulty-normal:
+		Modifier: 25
+		RequiresCondition: sov03-normal
+	DamageMultiplier@difficulty-hard:
+		Modifier: 35
+		RequiresCondition: sov03-hard
+
+# "Lightning Storm strike" when the beacon fires: one Weather Control bolt where this dummy is killed.
+sov03.lightning:
+	Inherits: CAMERA
+	-RevealsShroud:
+	Health:
+		HP: 100
+	HitShape:
+	FireWarheadsOnDeath:
+		Weapon: WeatherBolt
+		EmptyWeapon: WeatherBolt
+
+# "Particle Anim at": smoke over the wrecked truck and the crater.
+sov03.smoke:
+	Inherits: CAMERA
+	-RevealsShroud:
+	SmokeParticleEmitter:
+		Sequences: smallsmoke
+		Palette: effect
+		SpawnFrequency: 6, 20
+		Speed: 32
+		Gravity: 48
+		Offset: -256,-256,0, 256,256,0
+		Duration: 38
+
+# "Reveal all map" (garrisoning a World Trade Center tower, the Allied conversion).
+sov03.revealmap:
+	Inherits: CAMERA
+	-RevealsShroud:
+	RevealsMap:
+		RevealGeneratedShroud: false

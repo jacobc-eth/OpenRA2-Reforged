@@ -6,6 +6,7 @@
 #   Files: copied from Template into the generated map folder
 #   SharedScripts: scanned (with Files) for the string/speech/sound names to export to mission-data.lua
 #   SharedRules: rule files used by every mission, loaded before the mission's own rules.yaml
+#   SharedSequences: sprite sequences for actors the missions add (e.g. RA2's Psychic Beacon)
 
 ra2-allied-01:
 	Source: all01t.map
@@ -16,6 +17,7 @@ ra2-allied-01:
 	Files: rules.yaml, ra2-allied-01.lua
 	SharedScripts: rv|scripts/ra2-campaign.lua
 	SharedRules: rv|campaign/ra2/rules.yaml
+	SharedSequences: rv|campaign/ra2/sequences.yaml
 
 ra2-soviet-01:
 	Source: sov01t.map
@@ -26,3 +28,48 @@ ra2-soviet-01:
 	Files: rules.yaml, ra2-soviet-01.lua
 	SharedScripts: rv|scripts/ra2-campaign.lua
 	SharedRules: rv|campaign/ra2/rules.yaml
+	SharedSequences: rv|campaign/ra2/sequences.yaml
+
+ra2-allied-02:
+	Source: all02s.map
+	TitlePrefix: Allied 02
+	Title: Name:ALL02
+	Briefing: Brief:ALL02
+	Template: rv|campaign/ra2/ra2-allied-02
+	Files: rules.yaml, ra2-allied-02.lua
+	SharedScripts: rv|scripts/ra2-campaign.lua
+	SharedRules: rv|campaign/ra2/rules.yaml
+	SharedSequences: rv|campaign/ra2/sequences.yaml
+
+ra2-allied-03:
+	Source: all03u.map
+	TitlePrefix: Allied 03
+	Title: Name:ALL03
+	Briefing: Brief:ALL03
+	Template: rv|campaign/ra2/ra2-allied-03
+	Files: rules.yaml, ra2-allied-03.lua
+	SharedScripts: rv|scripts/ra2-campaign.lua
+	SharedRules: rv|campaign/ra2/rules.yaml
+	SharedSequences: rv|campaign/ra2/sequences.yaml
+
+ra2-soviet-02:
+	Source: sov02t.map
+	TitlePrefix: Soviet 02
+	Title: Name:Sov02
+	Briefing: Brief:Sov02
+	Template: rv|campaign/ra2/ra2-soviet-02
+	Files: rules.yaml, ra2-soviet-02.lua
+	SharedScripts: rv|scripts/ra2-campaign.lua
+	SharedRules: rv|campaign/ra2/rules.yaml
+	SharedSequences: rv|campaign/ra2/sequences.yaml
+
+ra2-soviet-03:
+	Source: sov03u.map
+	TitlePrefix: Soviet 03
+	Title: Name:Sov03
+	Briefing: Brief:Sov03
+	Template: rv|campaign/ra2/ra2-soviet-03
+	Files: rules.yaml, ra2-soviet-03.lua
+	SharedScripts: rv|scripts/ra2-campaign.lua
+	SharedRules: rv|campaign/ra2/rules.yaml
+	SharedSequences: rv|campaign/ra2/sequences.yaml

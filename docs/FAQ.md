@@ -39,8 +39,8 @@ content folder (`~/.config/openra/Content/ra2/` on Linux): `ra2.mix`, `language.
 
 ## Playing the original Red Alert 2 missions
 
-Singleplayer → Missions lists the original RA2 missions ported so far (Allied 01 "Lone Guardian",
-Soviet 01 "Red Dawn"). The maps, briefings and dialogue are converted from **your** game files
+Singleplayer → Missions lists the original RA2 missions ported so far: Allied 01-03 ("Lone Guardian",
+"Eagle Dawn", "Hail to the Chief") and Soviet 01-03 ("Red Dawn", "Hostile Shore", "Big Apple"). The maps, briefings and dialogue are converted from **your** game files
 when the game starts; the mod only ships the mission scripts. You need:
 
 - `maps01.mix` (Allied missions, Allied disc) and/or `maps02.mix` (Soviet missions, Soviet disc) in

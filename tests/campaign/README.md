@@ -38,6 +38,11 @@ Tests can read the mission's globals (`Tanya`, `FortObjective`, `PentagonDestroy
 - `allied-01-defeat`, `soviet-01-defeat`: the loss conditions end the mission.
 - `allied-01-balance`: the Dreadnoughts take at least 150 s to destroy the Statue of Liberty and
   Tanya can sink a Dreadnought alone within 90 s (the mission's timer and its intended solution).
+- `*-ai-production` (Allied/Soviet 01): the enemy AI really builds units at its factories.
+- Allied 02/03 and Soviet 02/03 each have `-win-path`, defeat scenarios (`-defeat`, `-defeat-chapel`,
+  `-defeat-wiped`, `-lab-destroyed`, `-all-lost`) and a `-balance` measurement of the fight the mission hinges on
+  (Tanya vs. the Academy flak, the opening Soviet waves in Washington, the Hostile Shore landing, the Psychic
+  Beacon defence).
 - `soviet-01-bridges`: high bridges carry traffic; the one broken at the start blocks a tank until its
   sections are restored.
 

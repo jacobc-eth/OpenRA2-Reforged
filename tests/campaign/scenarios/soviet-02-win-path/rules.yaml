@@ -1,0 +1,7 @@
+# Logic, not combat: Vladimir must survive to reach the ambush, and the base must not be overrun mid-test.
+vlad:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+nacnst:
+	DamageMultiplier@rvtest:
+		Modifier: 0
