@@ -575,7 +575,7 @@ StriderGunAutoE:
 	Inherits: ^LargeBullet
 	ReloadDelay: 70
 	Range: 6c0
-	Report: vdesatta.wav, vrdesattb.wav
+	Report: vdesatta.wav, vdesattb.wav
 	InvalidTargets: Underwater
 	Projectile: BulletAS
 		Blockable: true
