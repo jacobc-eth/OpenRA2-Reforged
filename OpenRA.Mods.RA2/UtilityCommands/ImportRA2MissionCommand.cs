@@ -19,6 +19,7 @@ using System.Text.RegularExpressions;
 using OpenRA.FileSystem;
 using OpenRA.Mods.Common;
 using OpenRA.Mods.Common.FileFormats;
+using OpenRA.Mods.Common.Terrain;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Mods.RA2.FileFormats;
 using OpenRA.Primitives;
@@ -50,7 +51,7 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 
 		/// <summary>Imports every mission whose source map is available. Returns the names of the written map folders.</summary>
 		// Bump when the conversion itself changes, so existing installs regenerate their missions.
-		const string ImporterVersion = "8";
+		const string ImporterVersion = "9";
 
 		public static List<string> ImportAll(ModData modData, string outputDir, Action<string> log = null, bool force = false)
 		{
@@ -203,6 +204,7 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 			ReadLighting(map, file);
 			ReadLamps(map, file);
 			AddElevatedBridges(map);
+			AddTerrainOverrides(map, fs);
 
 			map.PlayerDefinitions = players.ToMiniYaml();
 
@@ -545,6 +547,116 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 				return;
 
 			// Merge into the World node the lighting import may already have added (duplicate keys are invalid).
+			var rules = map.RuleDefinitions ?? new MiniYaml("");
+			var world = rules.Nodes.FirstOrDefault(n => n.Key == "World");
+			var others = rules.Nodes.Where(n => n != world);
+			var worldNodes = (world?.Value.Nodes ?? []).Concat(nodes).ToList();
+			map.RuleDefinitions = new MiniYaml(rules.Value, others.Append(new MiniYamlNode("World", new MiniYaml("", worldNodes))));
+		}
+
+		// RA2 terrain types from the TMP tile headers, as mapped by LegacyTilesetImporter.
+		static readonly string[] TmpTerrainTypes =
+		[
+			"Clear", "Clear", "Ice", "Ice", "Ice", "Road", "Rail", "Impassable", "Impassable",
+			"Water", "Water", "Road", "DirtRoad", "Clear", "Rough", "Cliff"
+		];
+
+		// The mod's tilesets make the tunnel tile sets impassable (no tunnels in multiplayer), but the campaign
+		// maps use RA2's passable tunnel *floor* tiles as pavement: e.g. the whole yard around the Soviet 01
+		// airport, so engineers could never reach it. Restore the original terrain type for any cell the mod
+		// blocks but RA2 let units walk on.
+		void AddTerrainOverrides(Map map, IReadOnlyFileSystem fs)
+		{
+			var terrainInfo = (ITemplatedTerrainInfo)Game.ModData.DefaultTerrainInfo[map.Tileset];
+
+			// Read RA2's own tiles: Yuri's Revenge mixes are mounted first and its copies of some tiles
+			// (e.g. dtunn01.urb) changed the land type to impassable.
+			IReadOnlyPackage theater = null;
+			var theaterMix = map.Tileset switch { "URBAN" => "isourb.mix", "TEMPERATE" => "isotemp.mix", "SNOW" => "isosnow.mix", _ => null };
+			if (theaterMix != null && fs is OpenRA.FileSystem.FileSystem mounted && fs.Exists("ra2|" + theaterMix))
+				theater = mounted.OpenPackage("ra2|" + theaterMix);
+			var tmpCache = new Dictionary<string, byte[]>();
+			var overrides = new Dictionary<string, List<CPos>>();
+			string[] blocked = ["Cliff", "Impassable"];
+
+			byte[] LandTypes(string image)
+			{
+				if (tmpCache.TryGetValue(image, out var cached))
+					return cached;
+
+				byte[] result = null;
+				var s = theater?.GetStream(image);
+				if (s != null || fs.TryOpen(image, out s))
+				{
+					using (s)
+					{
+						var width = s.ReadInt32();
+						var height = s.ReadInt32();
+						s.ReadInt32();
+						s.ReadInt32();
+						var offsets = new int[width * height];
+						for (var i = 0; i < offsets.Length; i++)
+							offsets[i] = s.ReadInt32();
+
+						result = new byte[offsets.Length];
+						for (var i = 0; i < offsets.Length; i++)
+						{
+							result[i] = byte.MaxValue;
+							if (offsets[i] == 0)
+								continue;
+
+							// TMP tile header: land type is byte 41.
+							s.Position = offsets[i] + 41;
+							result[i] = s.ReadUInt8();
+						}
+					}
+				}
+
+				tmpCache[image] = result;
+				return result;
+			}
+
+			foreach (var cell in map.AllCells)
+			{
+				var uv = cell.ToMPos(map);
+				if (!map.Tiles.Contains(uv))
+					continue;
+
+				var tile = map.Tiles[uv];
+				if (!terrainInfo.Templates.TryGetValue(tile.Type, out var template) || template is not DefaultTerrainTemplateInfo dt)
+					continue;
+
+				var tileInfo = template[tile.Index];
+				if (tileInfo == null || dt.Images == null || dt.Images.Length == 0)
+					continue;
+
+				var current = terrainInfo.TerrainTypes[tileInfo.TerrainType].Type;
+				if (!blocked.Contains(current))
+					continue;
+
+				var land = LandTypes(dt.Images[0]);
+				if (land == null || tile.Index >= land.Length || land[tile.Index] >= TmpTerrainTypes.Length)
+					continue;
+
+				var original = TmpTerrainTypes[land[tile.Index]];
+				if (blocked.Contains(original) || original == "Water" || !terrainInfo.TerrainTypes.Any(t => t.Type == original))
+					continue;
+
+				if (!overrides.TryGetValue(original, out var cells))
+					overrides[original] = cells = [];
+
+				cells.Add(cell);
+			}
+
+			if (overrides.Count == 0)
+				return;
+
+			var nodes = overrides.Select(o => new MiniYamlNode("TerrainOverride@" + o.Key, new MiniYaml("",
+			[
+				new("TerrainType", o.Key),
+				new("Cells", FieldSaver.FormatValue(o.Value.ToArray())),
+			]))).ToList();
+
 			var rules = map.RuleDefinitions ?? new MiniYaml("");
 			var world = rules.Nodes.FirstOrDefault(n => n.Key == "World");
 			var others = rules.Nodes.Where(n => n != world);
