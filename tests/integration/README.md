@@ -23,6 +23,8 @@ logs of passing runs. The exit status is the number of failed scenarios.
   `RVTest.OnTick(t)`.
 - `scenarios/<name>/test.lua`: the scenario. It must end with `RVTest.Pass` or `RVTest.Fail`.
 - `scenarios/<name>/rules.yaml` (optional): rule overrides for the scenario.
+- `scenarios/<name>/map-visibility` (optional): replaces the map's `Visibility` (e.g. `Lobby` to
+  play it as a skirmish map, where defeated players become spectators).
 
 A scenario passes only if it reports PASS **and** the engine logged no exception.
 

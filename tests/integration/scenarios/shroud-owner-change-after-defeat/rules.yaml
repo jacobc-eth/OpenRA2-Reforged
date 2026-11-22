@@ -1,0 +1,4 @@
+e1:
+	RevealsShroud@rvtest:
+		Range: 4c0
+		ValidRelationships: Neutral, Enemy

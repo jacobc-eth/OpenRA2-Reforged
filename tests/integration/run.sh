@@ -53,6 +53,11 @@ for name in "$@"; do
 		: > "${mapdir}/rules.yaml"
 	fi
 	sed -i "s/^Title: .*/Title: rvtest ${name}/" "${mapdir}/map.yaml"
+	# scenarios/<name>/map-visibility (optional): e.g. "Lobby" to play the base map as a skirmish map,
+	# where defeated players become spectators (mission maps never have spectators).
+	if [ -f "${scen}/map-visibility" ]; then
+		sed -i "s/^Visibility: .*/Visibility: $(cat "${scen}/map-visibility")/" "${mapdir}/map.yaml"
+	fi
 
 	set -- Engine.SupportDir="${support}" Launch.Map="rvtest-${name}" \
 		Graphics.Mode=Windowed Graphics.WindowedSize=800,600 Sound.Mute=True \
