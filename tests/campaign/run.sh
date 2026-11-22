@@ -10,7 +10,8 @@
 #
 # Environment: as tests/integration/run.sh (RV_CONTENT_DIR, RV_TEST_TIMEOUT, RV_TEST_VISIBLE,
 # RV_TEST_KEEP), plus RV_TEST_SPEED (lobby game speed, default "ludicrous") and
-# RV_TEST_DIFFICULTY (default "normal"). Exit status is the number of failed scenarios.
+# RV_TEST_DIFFICULTY (default "normal"), RV_TEST_AUDIO (record the sound mix to this .wav) and
+# RV_TEST_ARGS (extra launch arguments). Exit status is the number of failed scenarios.
 # Needs maps01.mix/maps02.mix installed (the "RA2 campaign" content package).
 
 set -u
@@ -63,6 +64,17 @@ for name in "$@"; do
 	set -- Engine.SupportDir="${support}" Launch.Map="${mission}" \
 		Graphics.Mode=Windowed Graphics.WindowedSize=1024,768 Sound.Mute=True \
 		Launch.GameSpeed="${speed}" Game.ViewportEdgeScroll=False Game.Mod=rv
+
+	# RV_TEST_AUDIO=out.wav: play sound and record the mix through OpenAL Soft's wave writer.
+	if [ -n "${RV_TEST_AUDIO:-}" ]; then
+		set -- "$@" Sound.Mute=False
+		printf '[general]\ndrivers=wave\n[wave]\nfile=%s\n' "${RV_TEST_AUDIO}" > "${support}/alsoft.conf"
+		export ALSOFT_CONF="${support}/alsoft.conf" ALSOFT_DRIVERS=wave
+	fi
+
+	# RV_TEST_ARGS: extra launch arguments (e.g. "Sound.MusicVolume=0").
+	# shellcheck disable=SC2086
+	[ -n "${RV_TEST_ARGS:-}" ] && set -- "$@" ${RV_TEST_ARGS}
 
 	log="${support}/stdout.log"
 	# A known display number so screenshots can be grabbed (see RVTest.Screenshot). Start at a per-process

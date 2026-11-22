@@ -45,6 +45,8 @@ Tests can read the mission's globals (`Tanya`, `FortObjective`, `PentagonDestroy
   Beacon defence).
 - `soviet-01-bridges`: high bridges carry traffic; the one broken at the start blocks a tank until its
   sections are restored.
+- `dialogue-ducking`: mission speech queues and finishes (runs without the mission script). Its sound
+  levels are measured by `audio/ducking.sh` (below).
 
 Screenshots: `RVTest.Screenshot(name, pos)` grabs the offscreen screen into `RV_TEST_SHOTS` (default:
 the run's support dir). Use `RV_TEST_SPEED=default` or `slowest` so the scene is still there ~2 s later.
@@ -54,4 +56,14 @@ the run's support dir). Use `RV_TEST_SPEED=default` or `slowest` so the scene is
 Orders Lua can't issue are checked by clicking the real UI offscreen. `ui/hut-repair.sh` builds a small
 XTest clicker (`ui/xclick.c`, needs gcc and the libX11/libXtst headers), runs `ui/hut-repair`, selects
 the Engineer it spawns next to the Soviet 01 bridge hut and right-clicks the hut; the scenario passes
-when the bridge is repaired. Not part of `run.sh`'s default set.
+when the bridge is repaired. `ui/airport-capture.sh` does the same for the Soviet 01 airport, whose yard
+uses RA2 tunnel-floor tiles the mod's tileset marks impassable (the importer's `TerrainOverride` restores
+them). Not part of `run.sh`'s default set. `xclick X Y 0` only moves the pointer (for cursor screenshots).
+
+## Audio checks (`audio/`)
+
+`audio/ducking.sh` plays `dialogue-ducking` with sound on, records the mix through OpenAL Soft's wave
+writer (`RV_TEST_AUDIO=out.wav`, see `run.sh`) and measures it: a dialogue line must be at least 3 dB
+louder than the same file played as a plain sound, the other sounds must drop by at least 10 dB while it
+plays, and the line must end up at least 6 dB above the combat noise (plain speech sits ~15 dB below it).
+Needs ffmpeg and numpy. `RV_TEST_ARGS` passes extra launch arguments (it uses `Sound.MusicVolume=0`).

@@ -9,21 +9,29 @@
  */
 #endregion
 
+using System;
 using System.Collections.Generic;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.RA2.Traits
 {
 	[TraitLocation(SystemActors.World)]
-	[Desc("Plays scripted mission dialogue (EVA/advisor lines) one line at a time, louder than effects, and",
-		"ducks the music while a line plays, like the original campaign. Used by the Lua global Dialogue.")]
+	[Desc("Plays scripted mission dialogue (EVA/advisor lines) one line at a time and turns the music and all other",
+		"sounds down while a line or a radar movie plays, so instructions stay audible over combat. Used by the Lua",
+		"global Dialogue.")]
 	public class DialogueQueueInfo : TraitInfo
 	{
-		[Desc("Volume multiplier for dialogue relative to the sound volume setting.")]
-		public readonly float Volume = 1.8f;
+		[Desc("Dialogue volume relative to the sound volume setting (the result is capped at full volume).")]
+		public readonly float Volume = 2.0f;
 
 		[Desc("Music volume multiplier while dialogue plays.")]
-		public readonly float MusicDuck = 0.35f;
+		public readonly float MusicDuck = 0.2f;
+
+		[Desc("Volume multiplier for all other sounds (effects, unit voices, ambience) while dialogue plays.")]
+		public readonly float SoundDuck = 0.15f;
+
+		[Desc("Keep the other sounds down for this many ticks after a line ends, so back-to-back lines don't pump.")]
+		public readonly int ReleaseDelay = 15;
 
 		public override object Create(ActorInitializer init) { return new DialogueQueue(this); }
 	}
@@ -34,6 +42,7 @@ namespace OpenRA.Mods.RA2.Traits
 		readonly Queue<(string File, float Volume)> queue = new();
 		ISound current;
 		bool ducked;
+		int release;
 
 		public DialogueQueue(DialogueQueueInfo info)
 		{
@@ -49,17 +58,29 @@ namespace OpenRA.Mods.RA2.Traits
 
 		void ITick.Tick(Actor self)
 		{
-			if (current != null && !current.Complete)
-				return;
+			if (current != null && current.Complete)
+				current = null;
 
-			current = null;
-			while (current == null && queue.Count > 0)
+			if (current == null && queue.Count > 0)
 			{
-				var (file, volume) = queue.Dequeue();
-				current = Game.Sound.Play(SoundType.UI, file, info.Volume * volume);
+				// Duck first: ducking rescales every playing sound, and the line itself must stay at full level.
+				SetDucked(true);
+				while (current == null && queue.Count > 0)
+				{
+					var (file, volume) = queue.Dequeue();
+					current = Game.Sound.Play(SoundType.UI, file);
+					if (current != null)
+						current.Volume = Math.Min(1f, Game.Sound.SoundVolume * info.Volume * volume);
+				}
 			}
 
-			SetDucked(current != null);
+			if (current != null || Game.Sound.VideoPlaying)
+			{
+				release = info.ReleaseDelay;
+				SetDucked(true);
+			}
+			else if (ducked && --release <= 0)
+				SetDucked(false);
 		}
 
 		void SetDucked(bool value)
@@ -69,11 +90,12 @@ namespace OpenRA.Mods.RA2.Traits
 
 			ducked = value;
 			Game.Sound.MusicVolumeModifier = value ? info.MusicDuck : 1f;
+			Game.Sound.DuckSounds(value ? info.SoundDuck : 1f, current);
 		}
 
 		void INotifyActorDisposing.Disposing(Actor self)
 		{
-			// Never leave the music ducked after the game ends.
+			// Never leave the music or sounds ducked after the game ends.
 			SetDucked(false);
 		}
 	}

@@ -75,7 +75,7 @@ local missionWorldLoaded = WorldLoaded
 local missionTick = Tick
 
 WorldLoaded = function()
-	missionWorldLoaded()
+	if missionWorldLoaded then missionWorldLoaded() end
 	print("RVTEST START")
 	if RVTest.Setup then
 		local ok, err = pcall(RVTest.Setup)
