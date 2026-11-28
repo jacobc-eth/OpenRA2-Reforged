@@ -7,6 +7,7 @@
 #   SharedScripts: scanned (with Files) for the string/speech/sound names to export to mission-data.lua
 #   SharedRules: rule files used by every mission, loaded before the mission's own rules.yaml
 #   SharedSequences: sprite sequences for actors the missions add (e.g. RA2's Psychic Beacon)
+#   Next: mission started automatically after this one is won (leave out to return to the menu)
 
 ra2-allied-01:
 	Source: all01t.map
@@ -18,6 +19,7 @@ ra2-allied-01:
 	SharedScripts: rv|scripts/ra2-campaign.lua
 	SharedRules: rv|campaign/ra2/rules.yaml
 	SharedSequences: rv|campaign/ra2/sequences.yaml
+	Next: ra2-allied-02
 
 ra2-soviet-01:
 	Source: sov01t.map
@@ -29,6 +31,7 @@ ra2-soviet-01:
 	SharedScripts: rv|scripts/ra2-campaign.lua
 	SharedRules: rv|campaign/ra2/rules.yaml
 	SharedSequences: rv|campaign/ra2/sequences.yaml
+	Next: ra2-soviet-02
 
 ra2-allied-02:
 	Source: all02s.map
@@ -40,6 +43,7 @@ ra2-allied-02:
 	SharedScripts: rv|scripts/ra2-campaign.lua
 	SharedRules: rv|campaign/ra2/rules.yaml
 	SharedSequences: rv|campaign/ra2/sequences.yaml
+	Next: ra2-allied-03
 
 ra2-allied-03:
 	Source: all03u.map
@@ -62,6 +66,7 @@ ra2-soviet-02:
 	SharedScripts: rv|scripts/ra2-campaign.lua
 	SharedRules: rv|campaign/ra2/rules.yaml
 	SharedSequences: rv|campaign/ra2/sequences.yaml
+	Next: ra2-soviet-03
 
 ra2-soviet-03:
 	Source: sov03u.map

@@ -51,7 +51,7 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 
 		/// <summary>Imports every mission whose source map is available. Returns the names of the written map folders.</summary>
 		// Bump when the conversion itself changes, so existing installs regenerate their missions.
-		const string ImporterVersion = "9";
+		const string ImporterVersion = "10";
 
 		public static List<string> ImportAll(ModData modData, string outputDir, Action<string> log = null, bool force = false)
 		{
@@ -203,6 +203,7 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 			ReadOverlay(map, file, size);
 			ReadLighting(map, file);
 			ReadLamps(map, file);
+			ApplyOccupancyOverrides(map, file);
 			AddElevatedBridges(map);
 			AddTerrainOverrides(map, fs);
 
@@ -261,6 +262,10 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 				missionData += "\t\tWinVideo: " + win + "\n";
 			if (Movie("Lose") is string lose)
 				missionData += "\t\tLossVideo: " + lose + "\n";
+
+			// Next: the mission that starts automatically after this one is won (folder name).
+			if (Get("Next") is string next)
+				missionData += "\t\tNextMission: " + next + "\n";
 
 			package.Update("briefing.yaml", Encoding.UTF8.GetBytes(missionData));
 
@@ -435,6 +440,67 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 			}
 
 			map.ActorDefinitions = map.ActorDefinitions.Concat(nodes).ToArray();
+		}
+
+		// Trait types that make an RV building garrisonable (see ^GarrisonableBuilding). AutoTarget and its
+		// priorities only exist to let the garrison shoot, and AutoTarget requires the attack trait.
+		static readonly string[] GarrisonTraits =
+		[
+			"Garrisonable", "ChangeOwnerOnGarrisoner", "WithGarrisonPipsDecoration", "AttackOpenTopped",
+			"AutoTarget", "AutoTargetPriority"
+		];
+
+		// Maps override rules per type. RV makes most civilian buildings garrisonable, but missions turn that
+		// off for buildings that are objectives (CanBeOccupied=no): in SOV01T the Pentagon wings, which Soviet
+		// infantry then tried to garrison instead of attacking. Apply that override by removing the garrison.
+		void ApplyOccupancyOverrides(Map map, IniFile file)
+		{
+			var nodes = new List<MiniYamlNode>();
+			foreach (var section in file.Sections)
+			{
+				var value = section.GetValue("CanBeOccupied", null);
+				if (value == null || !value.Trim().Equals("no", StringComparison.OrdinalIgnoreCase))
+					continue;
+
+				var name = section.Name.ToLowerInvariant();
+				if (!Game.ModData.DefaultRules.Actors.TryGetValue(name, out var actor) || !actor.HasTraitInfo<OpenRA.Mods.AS.Traits.GarrisonableInfo>())
+					continue;
+
+				// Traits that only apply while garrisoned go too; "not garrisoned" traits become unconditional.
+				var loaded = actor.TraitInfo<OpenRA.Mods.AS.Traits.GarrisonableInfo>().LoadedCondition;
+				var removals = new List<MiniYamlNode>();
+				foreach (var t in actor.TraitInfos<TraitInfo>())
+				{
+					var type = t.GetType().Name;
+					type = type.EndsWith("Info", StringComparison.Ordinal) ? type[..^4] : type;
+					var key = type + (t.InstanceName != null ? "@" + t.InstanceName : "");
+					var condition = (t as ConditionalTraitInfo)?.RequiresCondition?.Expression?.Replace(" ", "");
+					if (GarrisonTraits.Contains(type) || (loaded != null && condition == loaded))
+						removals.Add(new MiniYamlNode("-" + key, ""));
+					else if (loaded != null && condition == "!" + loaded)
+						removals.Add(new MiniYamlNode(key, new MiniYaml("", [new("RequiresCondition", "true")])));
+				}
+
+				if (removals.Count > 0)
+					nodes.Add(new MiniYamlNode(name, new MiniYaml("", removals)));
+			}
+
+			if (nodes.Count == 0)
+				return;
+
+			// Merge with nodes an earlier step may have written for the same actor (duplicate keys are invalid).
+			var rules = map.RuleDefinitions ?? new MiniYaml("");
+			var merged = rules.Nodes.ToList();
+			foreach (var n in nodes)
+			{
+				var i = merged.FindIndex(m => m.Key == n.Key);
+				if (i < 0)
+					merged.Add(n);
+				else
+					merged[i] = new MiniYamlNode(n.Key, new MiniYaml(merged[i].Value.Value, merged[i].Value.Nodes.Concat(n.Value.Nodes)));
+			}
+
+			map.RuleDefinitions = new MiniYaml(rules.Value, merged);
 		}
 
 		// The base importer writes a map's lamp overrides ([INYELWLAMP] etc.) under the RA2 name, but the lamps
