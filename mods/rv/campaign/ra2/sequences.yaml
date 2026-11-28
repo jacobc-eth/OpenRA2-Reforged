@@ -22,3 +22,26 @@ napsyb:
 	icon:
 		Filename: cameo|ntchicon.shp
 		Offset: 0, 0
+
+napsya:
+	Defaults:
+		Filename: ntpsya.shp
+		TilesetFilenames:
+			SNOW: napsya.shp
+			URBAN: nupsya.shp
+		Offset: 0, -30
+	idle:
+		ShadowStart: 3
+	damaged-idle:
+		Start: 1
+		ShadowStart: 4
+	active:
+		Filename: ntpsya_a.shp
+		TilesetFilenames:
+			SNOW: napsya_a.shp
+			URBAN: nupsya_a.shp
+		Length: *
+
+napsya.icon:
+	icon:
+		Filename: cameo|ntchicon.shp

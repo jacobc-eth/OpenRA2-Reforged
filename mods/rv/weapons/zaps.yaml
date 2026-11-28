@@ -1513,3 +1513,12 @@ MaterialBack:
 		AffectsParent: true
 		ValidTargets: Air
 		AirThreshold: 9c0
+
+# Campaign only: the Mayan Prism Pyramid of RA2's ALL09T (mods/rv/campaign/ra2/rules.yaml, actor mayan).
+# RA2 MayanPrism: Damage 1000, ROF 20, Range 12 against the Prism Tower's 120/60/8.
+MayanPrism:
+	Inherits: PrismShot
+	ReloadDelay: 20
+	Range: 12c0
+	Warhead@1Dam: SpreadDamage
+		Damage: 125000

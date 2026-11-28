@@ -51,7 +51,7 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 
 		/// <summary>Imports every mission whose source map is available. Returns the names of the written map folders.</summary>
 		// Bump when the conversion itself changes, so existing installs regenerate their missions.
-		const string ImporterVersion = "10";
+		const string ImporterVersion = "11";
 
 		public static List<string> ImportAll(ModData modData, string outputDir, Action<string> log = null, bool force = false)
 		{
@@ -135,7 +135,13 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 
 		Dictionary<string, string> replaceActors;
 		protected override Dictionary<string, string> ReplaceActors => replaceActors ??=
-			new(base.ReplaceActors) { ["snonitlamp"] = "galite.white" };
+			new(base.ReplaceActors)
+			{
+				["snonitlamp"] = "galite.white",
+
+				// RA2's urban "Stop!" casino signs (SOV03U, SOV09U) have no art in the player's files: use RV's casino props.
+				["casin01w"] = "casin03e", ["casin01e"] = "casin03e", ["casin01s"] = "casin03s",
+			};
 
 		string[] lampActors;
 		protected override string[] LampActors => lampActors ??= [.. base.LampActors, "SNONITLAMP"];
@@ -162,9 +168,15 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 			var info = mission.Value.ToDictionary();
 			string Get(string key, string def = null) => info.TryGetValue(key, out var v) ? v.Value : def;
 
-			foreach (var f in (Get("SharedRules") ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
-				foreach (var node in MiniYaml.FromStream(fs.Open(f), f))
-					campaignActors.Add(node.Key);
+			// Actors defined by the campaign's shared rules or the mission's own rules files may be placed even
+			// though the mod doesn't have them (e.g. RA2's Psychic Amplifier, a mission-only unit variant).
+			var missionRules = (Get("Files") ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+				.Where(f => f.EndsWith(".yaml", StringComparison.Ordinal))
+				.Select(f => Get("Template") + "/" + f);
+			foreach (var f in (Get("SharedRules") ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Concat(missionRules))
+				if (fs.Exists(f))
+					foreach (var node in MiniYaml.FromStream(fs.Open(f), f))
+						campaignActors.Add(node.Key.ToLowerInvariant());
 
 			var file = new IniFile(fs.Open(Get("Source")));
 			var rules = new IniFile(fs.Open("rules.ini"));
