@@ -55,6 +55,7 @@ ra2-allied-03:
 	SharedScripts: rv|scripts/ra2-campaign.lua
 	SharedRules: rv|campaign/ra2/rules.yaml
 	SharedSequences: rv|campaign/ra2/sequences.yaml
+	Next: ra2-allied-04
 
 ra2-soviet-02:
 	Source: sov02t.map
@@ -75,6 +76,221 @@ ra2-soviet-03:
 	Briefing: Brief:Sov03
 	Template: rv|campaign/ra2/ra2-soviet-03
 	Files: rules.yaml, ra2-soviet-03.lua
+	SharedScripts: rv|scripts/ra2-campaign.lua
+	SharedRules: rv|campaign/ra2/rules.yaml
+	SharedSequences: rv|campaign/ra2/sequences.yaml
+	Next: ra2-soviet-04
+
+ra2-allied-04:
+	Source: all04u.map
+	TitlePrefix: Allied 04
+	Title: Name:ALL04
+	Briefing: Brief:ALL04
+	Template: rv|campaign/ra2/ra2-allied-04
+	Files: rules.yaml, ra2-allied-04.lua
+	SharedScripts: rv|scripts/ra2-campaign.lua
+	SharedRules: rv|campaign/ra2/rules.yaml
+	SharedSequences: rv|campaign/ra2/sequences.yaml
+	Next: ra2-allied-05
+
+ra2-allied-05:
+	Source: all05s.map
+	TitlePrefix: Allied 05
+	Title: Name:ALL05
+	Briefing: Brief:ALL05
+	Template: rv|campaign/ra2/ra2-allied-05
+	Files: rules.yaml, ra2-allied-05.lua
+	SharedScripts: rv|scripts/ra2-campaign.lua
+	SharedRules: rv|campaign/ra2/rules.yaml
+	SharedSequences: rv|campaign/ra2/sequences.yaml
+	Next: ra2-allied-06
+
+ra2-allied-06:
+	Source: all06u.map
+	TitlePrefix: Allied 06
+	Title: Name:ALL06
+	Briefing: Brief:ALL06
+	Template: rv|campaign/ra2/ra2-allied-06
+	Files: rules.yaml, ra2-allied-06.lua
+	SharedScripts: rv|scripts/ra2-campaign.lua
+	SharedRules: rv|campaign/ra2/rules.yaml
+	SharedSequences: rv|campaign/ra2/sequences.yaml
+	Next: ra2-allied-07
+
+ra2-allied-07:
+	Source: all07t.map
+	TitlePrefix: Allied 07
+	Title: Name:ALL07
+	Briefing: Brief:ALL07
+	Template: rv|campaign/ra2/ra2-allied-07
+	Files: rules.yaml, ra2-allied-07.lua
+	SharedScripts: rv|scripts/ra2-campaign.lua
+	SharedRules: rv|campaign/ra2/rules.yaml
+	SharedSequences: rv|campaign/ra2/sequences.yaml
+	Next: ra2-allied-08
+
+ra2-allied-08:
+	Source: all08u.map
+	TitlePrefix: Allied 08
+	Title: Name:ALL08
+	Briefing: Brief:ALL08
+	Template: rv|campaign/ra2/ra2-allied-08
+	Files: rules.yaml, ra2-allied-08.lua
+	SharedScripts: rv|scripts/ra2-campaign.lua
+	SharedRules: rv|campaign/ra2/rules.yaml
+	SharedSequences: rv|campaign/ra2/sequences.yaml
+	Next: ra2-allied-09
+
+ra2-allied-09:
+	Source: all09t.map
+	TitlePrefix: Allied 09
+	Title: Name:ALL09
+	Briefing: Brief:ALL09
+	Template: rv|campaign/ra2/ra2-allied-09
+	Files: rules.yaml, ra2-allied-09.lua
+	SharedScripts: rv|scripts/ra2-campaign.lua
+	SharedRules: rv|campaign/ra2/rules.yaml
+	SharedSequences: rv|campaign/ra2/sequences.yaml
+	Next: ra2-allied-10
+
+ra2-allied-10:
+	Source: all10s.map
+	TitlePrefix: Allied 10
+	Title: Name:ALL10
+	Briefing: Brief:ALL10
+	Template: rv|campaign/ra2/ra2-allied-10
+	Files: rules.yaml, ra2-allied-10.lua
+	SharedScripts: rv|scripts/ra2-campaign.lua
+	SharedRules: rv|campaign/ra2/rules.yaml
+	SharedSequences: rv|campaign/ra2/sequences.yaml
+	Next: ra2-allied-11
+
+ra2-allied-11:
+	Source: all11t.map
+	TitlePrefix: Allied 11
+	Title: Name:ALL11
+	Briefing: Brief:ALL11
+	Template: rv|campaign/ra2/ra2-allied-11
+	Files: rules.yaml, ra2-allied-11.lua
+	SharedScripts: rv|scripts/ra2-campaign.lua
+	SharedRules: rv|campaign/ra2/rules.yaml
+	SharedSequences: rv|campaign/ra2/sequences.yaml
+	Next: ra2-allied-12
+
+ra2-allied-12:
+	Source: all12s.map
+	TitlePrefix: Allied 12
+	Title: Name:ALL12
+	Briefing: Brief:ALL12
+	Template: rv|campaign/ra2/ra2-allied-12
+	Files: rules.yaml, ra2-allied-12.lua
+	SharedScripts: rv|scripts/ra2-campaign.lua
+	SharedRules: rv|campaign/ra2/rules.yaml
+	SharedSequences: rv|campaign/ra2/sequences.yaml
+
+ra2-soviet-04:
+	Source: sov04s.map
+	TitlePrefix: Soviet 04
+	Title: Name:Sov04
+	Briefing: Brief:SOV04
+	Template: rv|campaign/ra2/ra2-soviet-04
+	Files: rules.yaml, ra2-soviet-04.lua
+	SharedScripts: rv|scripts/ra2-campaign.lua
+	SharedRules: rv|campaign/ra2/rules.yaml
+	SharedSequences: rv|campaign/ra2/sequences.yaml
+	Next: ra2-soviet-05
+
+ra2-soviet-05:
+	Source: sov05u.map
+	TitlePrefix: Soviet 05
+	Title: Name:Sov05
+	Briefing: Brief:SOV05
+	Template: rv|campaign/ra2/ra2-soviet-05
+	Files: rules.yaml, ra2-soviet-05.lua
+	SharedScripts: rv|scripts/ra2-campaign.lua
+	SharedRules: rv|campaign/ra2/rules.yaml
+	SharedSequences: rv|campaign/ra2/sequences.yaml
+	Next: ra2-soviet-06
+
+ra2-soviet-06:
+	Source: sov06t.map
+	TitlePrefix: Soviet 06
+	Title: Name:Sov06
+	Briefing: Brief:SOV06
+	Template: rv|campaign/ra2/ra2-soviet-06
+	Files: rules.yaml, ra2-soviet-06.lua
+	SharedScripts: rv|scripts/ra2-campaign.lua
+	SharedRules: rv|campaign/ra2/rules.yaml
+	SharedSequences: rv|campaign/ra2/sequences.yaml
+	Next: ra2-soviet-07
+
+ra2-soviet-07:
+	Source: sov07s.map
+	TitlePrefix: Soviet 07
+	Title: Name:Sov07
+	Briefing: Brief:SOV07
+	Template: rv|campaign/ra2/ra2-soviet-07
+	Files: rules.yaml, ra2-soviet-07.lua
+	SharedScripts: rv|scripts/ra2-campaign.lua
+	SharedRules: rv|campaign/ra2/rules.yaml
+	SharedSequences: rv|campaign/ra2/sequences.yaml
+	Next: ra2-soviet-08
+
+ra2-soviet-08:
+	Source: sov08u.map
+	TitlePrefix: Soviet 08
+	Title: Name:Sov08
+	Briefing: Brief:SOV08
+	Template: rv|campaign/ra2/ra2-soviet-08
+	Files: rules.yaml, ra2-soviet-08.lua
+	SharedScripts: rv|scripts/ra2-campaign.lua
+	SharedRules: rv|campaign/ra2/rules.yaml
+	SharedSequences: rv|campaign/ra2/sequences.yaml
+	Next: ra2-soviet-09
+
+ra2-soviet-09:
+	Source: sov09u.map
+	TitlePrefix: Soviet 09
+	Title: Name:Sov09
+	Briefing: Brief:SOV09
+	Template: rv|campaign/ra2/ra2-soviet-09
+	Files: rules.yaml, ra2-soviet-09.lua
+	SharedScripts: rv|scripts/ra2-campaign.lua
+	SharedRules: rv|campaign/ra2/rules.yaml
+	SharedSequences: rv|campaign/ra2/sequences.yaml
+	Next: ra2-soviet-10
+
+ra2-soviet-10:
+	Source: sov10t.map
+	TitlePrefix: Soviet 10
+	Title: Name:Sov10
+	Briefing: Brief:SOV10
+	Template: rv|campaign/ra2/ra2-soviet-10
+	Files: rules.yaml, ra2-soviet-10.lua
+	SharedScripts: rv|scripts/ra2-campaign.lua
+	SharedRules: rv|campaign/ra2/rules.yaml
+	SharedSequences: rv|campaign/ra2/sequences.yaml
+	Next: ra2-soviet-11
+
+ra2-soviet-11:
+	Source: sov11s.map
+	TitlePrefix: Soviet 11
+	Title: Name:Sov11
+	Briefing: Brief:SOV11
+	Template: rv|campaign/ra2/ra2-soviet-11
+	Files: rules.yaml, ra2-soviet-11.lua
+	SharedScripts: rv|scripts/ra2-campaign.lua
+	SharedRules: rv|campaign/ra2/rules.yaml
+	SharedSequences: rv|campaign/ra2/sequences.yaml
+	Next: ra2-soviet-12
+
+ra2-soviet-12:
+	Source: sov12s.map
+	TitlePrefix: Soviet 12
+	Title: Name:Sov12
+	Briefing: Brief:SOV12
+	Template: rv|campaign/ra2/ra2-soviet-12
+	Files: rules.yaml, ra2-soviet-12.lua
 	SharedScripts: rv|scripts/ra2-campaign.lua
 	SharedRules: rv|campaign/ra2/rules.yaml
 	SharedSequences: rv|campaign/ra2/sequences.yaml
