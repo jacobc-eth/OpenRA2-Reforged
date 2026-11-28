@@ -28,6 +28,9 @@ if [ "$#" -eq 0 ]; then
 	set -- $(ls "${HERE}/scenarios")
 fi
 
+# At most RV_TEST_SLOTS (default 2) test games at once machine-wide, at low priority.
+. "${ROOT}/tests/lib/slots.sh"
+
 failures=0
 for name in "$@"; do
 	scen="${HERE}/scenarios/${name}"
@@ -76,17 +79,18 @@ for name in "$@"; do
 	# shellcheck disable=SC2086
 	[ -n "${RV_TEST_ARGS:-}" ] && set -- "$@" ${RV_TEST_ARGS}
 
+	rv_acquire_slot
 	log="${support}/stdout.log"
 	# A known display number so screenshots can be grabbed (see RVTest.Screenshot). Start at a per-process
 	# offset and skip displays in use, so parallel runs don't share (and kill) each other's Xvfb.
 	display=$((100 + $$ % 200))
 	while [ -e "/tmp/.X${display}-lock" ] || [ -e "/tmp/.X11-unix/X${display}" ]; do display=$((display + 1)); done
 	if [ "${RV_TEST_VISIBLE:-0}" = "1" ]; then
-		( cd "${ROOT}" && SDL_VIDEODRIVER="${SDL_VIDEODRIVER:-wayland}" ./launch-game.sh "$@" ) > "${log}" 2>&1 &
+		( cd "${ROOT}" && SDL_VIDEODRIVER="${SDL_VIDEODRIVER:-wayland}" ${RV_LOWPRIO} ./launch-game.sh "$@" ) > "${log}" 2>&1 &
 	else
 		( cd "${ROOT}" && unset WAYLAND_DISPLAY && SDL_VIDEODRIVER=x11 EGL_PLATFORM=x11 LIBGL_ALWAYS_SOFTWARE=1 __GLX_VENDOR_LIBRARY_NAME=mesa \
 			__EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json \
-			xvfb-run -n "${display}" -s "-screen 0 1024x768x24" ./launch-game.sh "$@" ) > "${log}" 2>&1 &
+			${RV_LOWPRIO} xvfb-run -n "${display}" -s "-screen 0 1024x768x24" ./launch-game.sh "$@" ) > "${log}" 2>&1 &
 	fi
 	pid=$!
 
@@ -129,6 +133,7 @@ for name in "$@"; do
 	pkill -f "Engine.SupportDir=${support}" 2>/dev/null
 	kill "${pid}" 2>/dev/null
 	wait "${pid}" 2>/dev/null
+	rv_release_slot
 
 	# Crashes land in Logs/exception-*.log and/or on stdout (server-side ones only on stdout).
 	exception=$(cat "${support}"/Logs/exception*.log "${log}" 2>/dev/null | grep -m1 "Exception of type")
