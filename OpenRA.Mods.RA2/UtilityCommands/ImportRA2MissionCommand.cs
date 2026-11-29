@@ -51,7 +51,7 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 
 		/// <summary>Imports every mission whose source map is available. Returns the names of the written map folders.</summary>
 		// Bump when the conversion itself changes, so existing installs regenerate their missions.
-		const string ImporterVersion = "11";
+		const string ImporterVersion = "12";
 
 		public static List<string> ImportAll(ModData modData, string outputDir, Action<string> log = null, bool force = false)
 		{
@@ -223,7 +223,8 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 
 			// LocalSize.X counts half-diamonds from the left: the skirmish importer's bounds cut the leftmost
 			// column, where ALL01T starts Tanya. Widen by one column each side (MapSize has the room).
-			SetInteractableBounds(map, [iniBounds[0] - 1, iniBounds[1], iniBounds[2] + 2, iniBounds[3]]);
+			var view = PlayerViewBounds(file, iniBounds);
+			SetInteractableBounds(map, [view[0] - 1, view[1], view[2] + 2, view[3]]);
 
 			if (Get("SharedSequences") is string sequences)
 				map.SequenceDefinitions = new MiniYaml(sequences);
@@ -286,6 +287,37 @@ namespace OpenRA.Mods.RA2.UtilityCommands
 			package.Update("mission-data.lua", Encoding.UTF8.GetBytes(
 				GenerateLua(fs, file, csf, isSoviet, luaSources.ToString(), map)));
 			package.Update("ambient.yaml", Encoding.UTF8.GetBytes(ambientRules.ToString()));
+		}
+
+		// "Resize Player View" (trigger action 40: x, y, w, h in params 2-5, same units as [Map] LocalSize)
+		// widens the playable area during the mission (ALL05S, ALL11T, SOV10T put their objectives there).
+		// OpenRA can't change the bounds at runtime, so the map gets the union of LocalSize and every
+		// resize rectangle; the shroud still hides the extra area until it is revealed.
+		static int[] PlayerViewBounds(IniFile file, int[] localSize)
+		{
+			int left = localSize[0], top = localSize[1];
+			int right = left + localSize[2], bottom = top + localSize[3];
+			foreach (var kv in file.GetSection("Actions", true))
+			{
+				var f = kv.Value.Split(',');
+				if (f.Length == 0 || !int.TryParse(f[0], out var count))
+					continue;
+
+				for (var i = 0; i < count && 1 + i * 8 + 7 < f.Length; i++)
+				{
+					var a = f.Skip(1 + i * 8).Take(8).ToArray();
+					if (a[0].Trim() != "40")
+						continue;
+
+					var r = a.Skip(3).Take(4).Select(v => Exts.ParseInt32Invariant(v.Trim())).ToArray();
+					left = Math.Min(left, r[0]);
+					top = Math.Min(top, r[1]);
+					right = Math.Max(right, r[0] + r[2]);
+					bottom = Math.Max(bottom, r[1] + r[3]);
+				}
+			}
+
+			return [left, top, right - left, bottom - top];
 		}
 
 		MapPlayers ReadPlayers(IniFile file, IniFile rules)
