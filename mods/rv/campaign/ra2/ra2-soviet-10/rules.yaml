@@ -10,4 +10,164 @@ World:
 			hard: Hard
 		Default: normal
 	MapOptions:
-		TechLevel: low
+		TechLevel: nosuperweapons
+
+# Build list (player house TechLevel 8 with the map's overrides): Power Plant, Ore Refinery, Barracks, War
+# Factory, Radar, Naval Yard, Battle Lab, walls, Sentry Gun, Flak Cannon, Tesla Coil, and the Nuclear Missile
+# Silo ([NAMISL] TechLevel=8); Conscripts, Engineers, Attack Dogs, Flak Troopers, Tesla Troopers, Crazy
+# Ivans; War Miner, Rhino, Flak Track, Terror Drone, V3, Apocalypse, MCV ([SMCV] TechLevel=8), Amphibious
+# Transport, Typhoon Sub, Sea Scorpion, Dreadnought and the Giant Squid ([SQD] TechLevel=8, NAYARD+NATECH).
+# Off: [YURI], [NAIRON], [NAPSIS], [NACLON], [ZEP] TechLevel=-1; the Nuclear Reactor (9) and Tesla Tank (10) are
+# above TechLevel 8; RV-only or Yuri's Revenge types (helipad and helicopters, Siege Chopper, Industrial Plant,
+# Flame Tank, Hijacker, Boris, Stingray, gate, Tesla fence, ore silo, Propaganda Tower
+# and the Radar Tower/Battle Lab upgrades) have no place in the original's list.
+namisl:
+	Buildable:
+		Prerequisites: ~building.soviets, natech, !enoughnuke
+
+sqd:
+	Buildable:
+		Prerequisites: ~ship.sovietsorbaku, natech, ~techlevel.3
+
+zep:
+	Buildable:
+		Prerequisites: ~disabled
+
+nanrct:
+	Buildable:
+		Prerequisites: ~disabled
+
+naindp:
+	Buildable:
+		Prerequisites: ~disabled
+
+naheli:
+	Buildable:
+		Prerequisites: ~disabled
+
+hind:
+	Buildable:
+		Prerequisites: ~disabled
+
+schp:
+	Buildable:
+		Prerequisites: ~disabled
+
+havoc:
+	Buildable:
+		Prerequisites: ~disabled
+
+ttnk:
+	Buildable:
+		Prerequisites: ~disabled
+
+ftnk:
+	Buildable:
+		Prerequisites: ~disabled
+
+deva:
+	Buildable:
+		Prerequisites: ~disabled
+
+boris:
+	Buildable:
+		Prerequisites: ~disabled
+
+hjck:
+	Buildable:
+		Prerequisites: ~disabled
+
+itrp:
+	Buildable:
+		Prerequisites: ~disabled
+
+sray:
+	Buildable:
+		Prerequisites: ~disabled
+
+nagatea:
+	Buildable:
+		Prerequisites: ~disabled
+
+napost:
+	Buildable:
+		Prerequisites: ~disabled
+
+nasilo:
+	Buildable:
+		Prerequisites: ~disabled
+
+naprop:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.ap_bullets:
+	Buildable:
+		Prerequisites: ~disabled
+	Buildable@Shared:
+		Prerequisites: ~disabled
+
+upgrade.bullet_proof_coats:
+	Buildable:
+		Prerequisites: ~disabled
+	Buildable@Shared:
+		Prerequisites: ~disabled
+
+upgrade.molotov_cocktails:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.nuclear_engines:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.uranium_shells:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.overcharge:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.radioactive_bombs:
+	Buildable:
+		Prerequisites: ~disabled
+
+# [GAWEAT] Strength=200 (RA2 default 1000; scaled from RV's 120000), Armor=wood. [GATECH] Power=0.
+gaweat:
+	Health:
+		HP: 24000
+	Armor:
+		Type: Wood
+
+gatech:
+	Power:
+		Amount: 0
+
+# [Riparius]/[Vinifera]/[Aboreus] Value=50, [Cruentus] Value=100 (RA2: 25/50), [HARV] Storage=20 (RA2: 40) and
+# [CMIN] Storage=10 (RA2: 20): ore is worth twice as much, the miners carry half as much (RV: 40 and 20).
+Player:
+	PlayerResources:
+		ResourceValues:
+			Ore: 50
+			Gems: 100
+
+harv:
+	StoresResources:
+		Capacity: 20
+
+cmin:
+	StoresResources:
+		Capacity: 10
+
+# "Lightning Storm strike" / "Lightning strike at": one Weather Control bolt where this dummy is killed.
+sov10.lightning:
+	Inherits: CAMERA
+	-RevealsShroud:
+	Health:
+		HP: 100
+	HitShape:
+	FireWarheadsOnDeath:
+		Weapon: WeatherBolt
+		EmptyWeapon: WeatherBolt
+
