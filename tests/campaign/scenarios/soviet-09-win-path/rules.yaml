@@ -1,0 +1,4 @@
+# Logic test: the Psi-Corps must survive the patrols while the test drives the triggers.
+yuri:
+	DamageMultiplier@rvtest:
+		Modifier: 0
