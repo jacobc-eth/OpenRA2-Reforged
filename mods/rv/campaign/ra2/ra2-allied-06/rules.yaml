@@ -9,5 +9,146 @@ World:
 			normal: Normal
 			hard: Hard
 		Default: normal
+	# The player house's TechLevel=9 is RA2's everything-but-superweapons level.
 	MapOptions:
-		TechLevel: low
+		TechLevel: nosuperweapons
+
+# Build list. RA2 at TechLevel 9 with the map's overrides ([TANY] [CLEG] [GHOST] [SREF] [MGTK] [GAYARD]
+# [GASPYSAT] [GAGAP] [GAOREP] ... TechLevel=12, [AMCV] TechLevel=5) lets the Allied player build: Power Plant,
+# Ore Refinery, Barracks, War Factory, Service Depot, Air Force Command, Battle Lab, Pillbox, Patriot Missile,
+# Prism Tower, Wall; GI, Engineer, Attack Dog, Rocketeer, Spy; Grizzly, IFV, Chrono Miner, MCV, Nighthawk;
+# Harrier. No Shipyard (so no navy), Spy Satellite, Gap Generator, Ore Purifier, Tanya, SEAL, Chrono Legionnaire,
+# Prism Tank or Mirage Tank, and the superweapons are TechLevel 10.
+tany:
+	Buildable:
+		Prerequisites: ~disabled
+cleg:
+	Buildable:
+		Prerequisites: ~disabled
+ghost:
+	Buildable:
+		Prerequisites: ~disabled
+sref:
+	Buildable:
+		Prerequisites: ~disabled
+mgtk:
+	Buildable:
+		Prerequisites: ~disabled
+gayard:
+	Buildable:
+		Prerequisites: ~disabled
+gaspysat:
+	Buildable:
+		Prerequisites: ~disabled
+gagap:
+	Buildable:
+		Prerequisites: ~disabled
+gaorep:
+	Buildable:
+		Prerequisites: ~disabled
+
+# RV-only Allied units, structures and upgrades with no RA2 counterpart.
+ggi:
+	Buildable:
+		Prerequisites: ~disabled
+gren:
+	Buildable:
+		Prerequisites: ~disabled
+ccomand:
+	Buildable:
+		Prerequisites: ~disabled
+ptroop:
+	Buildable:
+		Prerequisites: ~disabled
+bfrt:
+	Buildable:
+		Prerequisites: ~disabled
+robo:
+	Buildable:
+		Prerequisites: ~disabled
+hwtz:
+	Buildable:
+		Prerequisites: ~disabled
+ctnk:
+	Buildable:
+		Prerequisites: ~disabled
+fortress:
+	Buildable:
+		Prerequisites: ~disabled
+gapowrup:
+	Buildable:
+		Prerequisites: ~disabled
+gasilo:
+	Buildable:
+		Prerequisites: ~disabled
+gagun:
+	Buildable:
+		Prerequisites: ~disabled
+gagatea:
+	Buildable:
+		Prerequisites: ~disabled
+upgrade.gi_fortifications:
+	Buildable:
+		Prerequisites: ~disabled
+upgrade.a2a_missiles:
+	Buildable:
+		Prerequisites: ~disabled
+upgrade.advanced_coolants:
+	Buildable:
+		Prerequisites: ~disabled
+upgrade.advanced_training:
+	Buildable:
+		Prerequisites: ~disabled
+upgrade.predator_missiles:
+	Buildable:
+		Prerequisites: ~disabled
+upgrade.composite_armor:
+	Buildable:
+		Prerequisites: ~disabled
+upgrade.boost_gliding_systems:
+	Buildable:
+		Prerequisites: ~disabled
+
+# The Service Depot (RA2 TechLevel 6) is in the original build list, and the mission's hint tells the player to
+# use it against Terror Drones [Service Depot Hint]. RV keeps it out of its build menus; bring it back here.
+gadept:
+	Buildable:
+		Queue: Building.Shared, Building.Allies
+
+# [SpecialFlags] DestroyableBridges=no: the city's bridges can't be destroyed in this mission.
+bridge1:
+	DamageMultiplier@campaign:
+		Modifier: 0
+bridge2:
+	DamageMultiplier@campaign:
+		Modifier: 0
+
+# [HARV] Storage=20, [CMIN] Storage=10 (RA2: 40 / 20) and [Riparius] Value=50, [Cruentus] Value=100 (RA2: 25 / 50):
+# half-size loads of double-value ore.
+harv:
+	StoresResources:
+		Capacity: 20
+cmin:
+	StoresResources:
+		Capacity: 10
+Player:
+	PlayerResources:
+		ResourceValues:
+			Ore: 50
+			Gems: 100
+
+# [CrateRules] SoloCrateMoney=2000: a money crate (the monuments' crates) is worth 2000.
+crate:
+	GiveCashCrateAction@500:
+		Amount: 2000
+	GiveCashCrateAction@1000:
+		Amount: 2000
+	GiveCashCrateAction@1500:
+		Amount: 2000
+
+# Balance (allied-06-balance): in the original Einstein's eight Prism Towers shred the Soviet probes
+# [Prism Fodder5, Prism Fodder Demo1/2, Prism Fodder 2 Go] - a demonstration. Against RV's Rhinos three of them
+# fell in the first two minutes (5/8 left after 7 min on Normal); they take half damage in this mission.
+atesla:
+	DamageMultiplier@a06:
+		Modifier: 50
