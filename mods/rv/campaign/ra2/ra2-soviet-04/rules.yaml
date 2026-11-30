@@ -10,4 +10,101 @@ World:
 			hard: Hard
 		Default: normal
 	MapOptions:
-		TechLevel: low
+		TechLevel: medium
+
+# Build list: the player house has TechLevel=6 and the map raises [TESLA], [NATECH], [IVAN], [DRED] and [YURI] to
+# TechLevel=12 while lowering [SHK] to 5 and [SMCV] to 6. That leaves: Tesla Reactor, Barracks, Ore Refinery,
+# Radar Tower, War Factory, Naval Yard, Flak Cannon, Sentry Gun, Wall; Conscript, Shock Trooper, Attack Dog,
+# Flak Trooper, Engineer; Rhino Tank, Flak Track, V3 Launcher, Terror Drone, War Miner, MCV; Typhoon Attack Sub,
+# Sea Scorpion, Amphibious Transport (V3 unlocked without the Battle Lab RV asks for). No Tesla Coils, Battle Lab or anything it unlocks. RV-only units,
+# structures and upgrades with no RA2 counterpart are switched off.
+tesla:
+	Buildable:
+		Prerequisites: ~disabled
+
+natech:
+	Buildable:
+		Prerequisites: ~disabled
+
+ivan:
+	Buildable:
+		Prerequisites: ~disabled
+
+hjck:
+	Buildable:
+		Prerequisites: ~disabled
+
+ftnk:
+	Buildable:
+		Prerequisites: ~disabled
+
+ttnk:
+	Buildable:
+		Prerequisites: ~disabled
+
+schp:
+	Buildable:
+		Prerequisites: ~disabled
+
+hind:
+	Buildable:
+		Prerequisites: ~disabled
+
+naheli:
+	Buildable:
+		Prerequisites: ~disabled
+
+nagatea:
+	Buildable:
+		Prerequisites: ~disabled
+
+nasilo:
+	Buildable:
+		Prerequisites: ~disabled
+
+sray:
+	Buildable:
+		Prerequisites: ~disabled
+
+sqd:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.ap_bullets:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.bullet_proof_coats:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.molotov_cocktails:
+	Buildable:
+		Prerequisites: ~disabled
+
+# RV's V3 needs a Battle Lab; RA2's V3 (TechLevel 3) needs only the War Factory and Radar Tower.
+v3:
+	Buildable:
+		Prerequisites: ~vehicle.soviets, naradr, ~techlevel.3
+
+# The map's ore economy ([HARV] Storage=20, [CMIN] Storage=10, [Riparius] Value=50, [Cruentus] Value=100; RA2 and
+# RV: 40/20/25/50): half the load per trip, each bale worth twice as much.
+harv:
+	StoresResources:
+		Capacity: 20
+
+cmin:
+	StoresResources:
+		Capacity: 10
+
+Player:
+	PlayerResources:
+		ResourceValues:
+			Ore: 50
+			Gems: 100
+
+# The map's own rule overrides: [155mm] Range=10 (RA2 default 8), the Allied destroyers' guns reach a
+# quarter further.
+dest:
+	RangeMultiplier@SOV04:
+		Modifier: 125
