@@ -11,3 +11,210 @@ World:
 		Default: normal
 	MapOptions:
 		TechLevel: low
+
+# Build list. The player starts without a base and the map takes [E1], [ENGINEER], [ADOG] and [CMIN] away
+# (TechLevel=-1), so there is nothing to build unless an Engineer captures a factory; RV's additions and the
+# later RA2 types RV's "low" tech level would add are disabled as in Allied 04.
+# AnnounceOnSeen (silent) on e1, engineer and tesla: "Discovered by player" triggers ([Tesla Coil Spotted 1-13],
+# [Rebels 1b/2b]) need it, Lua's Trigger.OnDiscovered only fires for actors with that trait (no RV actor has it).
+e1:
+	Buildable:
+		Prerequisites: ~disabled
+	AnnounceOnSeen@discovered:
+
+engineer:
+	Buildable:
+		Prerequisites: ~disabled
+	AnnounceOnSeen@discovered:
+
+dog:
+	Buildable:
+		Prerequisites: ~disabled
+
+# A captured Soviet Barracks: the player house's TechLevel=4 is below the Shock Trooper's 5.
+shk:
+	Buildable:
+		Prerequisites: ~disabled
+
+cmin:
+	Buildable:
+		Prerequisites: ~disabled
+	StoresResources:
+		Capacity: 10
+
+gadept:
+	Buildable:
+		Prerequisites: ~disabled
+
+amcv:
+	Buildable:
+		Prerequisites: ~disabled
+
+shad:
+	Buildable:
+		Prerequisites: ~disabled
+
+dlph:
+	Buildable:
+		Prerequisites: ~disabled
+
+ggi:
+	Buildable:
+		Prerequisites: ~disabled
+
+gren:
+	Buildable:
+		Prerequisites: ~disabled
+
+robo:
+	Buildable:
+		Prerequisites: ~disabled
+
+gagatea:
+	Buildable:
+		Prerequisites: ~disabled
+
+gasilo:
+	Buildable:
+		Prerequisites: ~disabled
+
+gapowrup:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.gi_fortifications:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.a2a_missiles:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.advanced_coolants:
+	Buildable:
+		Prerequisites: ~disabled
+
+# [TANY] Strength=250 (RA2 125), Armor=flak, Speed=6 (5): a sturdier, faster Tanya for this commando mission.
+# The map doubles her so that she lives through one Tesla Coil hit: RA2 [CoilBolt] (Electric warhead, 100% vs flak)
+# deals 200 = 80% of 250. RV's CoilBolt deals 7500 at 1000% vs infantry, in a burst of 3 (AttackTesla MaxCharges),
+# 225000 per volley, which kills even the doubled Tanya (30000) seven times over. Every other weapon in her fights
+# is close to RA2 at its base damage, so her armour class here is one no RV weapon lists (every weapon hits at
+# 100%, as RA2's warheads hit flak): a coil volley 3 x 7500 = 22500 = 75% of her HP (RA2 80%), Conscript 1500 = 5%
+# (RA2 M1Carbine 15 x SA 80% = 12 = 4.8%), Shock Trooper 5000 = 17% (RA2 50 x Shock 100% = 20%), dog bite 100000
+# kills (RA2: the dog's ParasiteDog bite kills any infantry outright). Two coils or two volleys still kill her.
+tany:
+	Health:
+		HP: 30000
+	Armor:
+		Type: All05Commando
+	SpeedMultiplier@all05:
+		Modifier: 120
+
+# Dogs keep RV's bite (DogJaw 100000, kills any infantry) as RA2's does: Tanya's answer is her range, as in RA2
+# (DoublePistols 5 cells, 25000 vs a dog's 10500 HP, one shot every 10 ticks; RA2 6 cells, 250 vs 100). Dogs see
+# through disguises in both games ([DOG] DetectDisguise=yes, RV IgnoresDisguise), so she must clear the dogs
+# before the Spies go in.
+
+# [TESLA] Strength=250 (600) and [CoilBolt] ROF=100 (120), Range=6 (7): fragile coils that fire faster at a
+# shorter range. RV coils fire volleys (AttackTesla: 3 charges, ReloadDelay 80 between volleys): 80 x 100/120 = 67.
+tesla:
+	Health:
+		HP: 25000
+	AttackTesla:
+		ReloadDelay: 67
+	RangeMultiplier@all05:
+		Modifier: 86
+	AnnounceOnSeen@discovered:
+
+# rules.ini [General] SpyPowerBlackout=1000 frames (900 = 1 minute): a Spy in a Tesla Reactor blacks out the
+# house's power for 67 s (RV default 500 ticks = 20 s). The outage switches off every coil of that house; this is
+# the mission's intended way past them ([Hint: Power Plant 1/2]).
+napowr:
+	InfiltrateForPowerOutage:
+		Duration: 1667
+
+nanrct:
+	InfiltrateForPowerOutage:
+		Duration: 1667
+
+# [CAMISC01]/[CAMISC02] Strength=1 (5): barrels go up at the first shot (the prisoners' and the cows' pens).
+camisc01:
+	Health:
+		HP: 100
+
+camisc02:
+	Health:
+		HP: 100
+
+# [NAWALL] Strength=20 (300), Armor=wood.
+nawall:
+	Health:
+		HP: 2000
+	Armor:
+		Type: Wood
+
+# [NAMISL] Capturable=true, Power=0 and [MultiSpecial] RechargeTime=5 (10): an Engineer can take a silo and
+# fire its missile at the other one every 5 minutes.
+namisl:
+	Power:
+		Amount: 0
+	NukePower:
+		ChargeInterval: 7500
+
+# "Create Crate" with a fixed power-up: RA2 crate types 9 armor, 10 speed, 2 heal.
+crate.armor:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	GrantExternalConditionCrateAction@armor:
+		SelectionShares: 1
+		Sequence: armor
+		Sound: gcraarmo.wav
+		Notification: ArmorUpgraded
+		Condition: crate-armor
+
+crate.speed:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	GrantExternalConditionCrateAction@speed:
+		SelectionShares: 1
+		Sequence: speed
+		Sound: gcraspee.wav
+		Notification: SpeedUpgraded
+		Condition: crate-speed
+
+crate.heal:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	HealActorsCrateAction:
+		Sound: gcraheal.aud
+		SelectionShares: 1
+		Sequence: heal
+
+# "Particle Anim at" (the signal flares by Tanya and the second group of survivors).
+all05.flare:
+	Inherits: CAMERA
+	-RevealsShroud:
+	SmokeParticleEmitter:
+		Sequences: smallsmoke
+		Palette: effect
+		SpawnFrequency: 4, 10
+		Speed: 48
+		Gravity: 64
+		Offset: -128,-128,0, 128,128,0
+		Duration: 50
+
+
+# [HARV] Storage=20 (RA2 40), [CMIN] Storage=10 (20), [Riparius] Value=50 (25), [Cruentus] Value=100 (50):
+# half-size loads of double-value ore (the War Miners and the Red base's HORV variant, which inherits harv; cmin: above).
+harv:
+	StoresResources:
+		Capacity: 20
+
+Player:
+	PlayerResources:
+		ResourceValues:
+			Ore: 50
+			Gems: 100
