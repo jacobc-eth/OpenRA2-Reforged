@@ -10,4 +10,130 @@ World:
 			hard: Hard
 		Default: normal
 	MapOptions:
-		TechLevel: low
+		TechLevel: medium
+
+# Build list. The player's tech level is 7 and the map locks the Battle Lab ([NATECH] TechLevel=-1), Crazy
+# Ivan ([IVAN] TechLevel=-1) and the Allied Engineer/Dog ([ENGINEER]/[ADOG]; RV's are shared and stay), and
+# moves the MCV down to tech level 6 ([SMCV]). What RA2 then offers: Tesla Reactor, Barracks, Refinery, War
+# Factory, Radar Tower, Shipyard, Wall, Sentry Gun, Flak Cannon, Tesla Coil; Conscript, Tesla Trooper, Flak
+# Trooper, Engineer, Attack Dog; War Miner, Rhino, Flak Track, Terror Drone, V3 (Radar Tower), MCV; Typhoon
+# Sub, Sea Scorpion, Amphibious Transport. No Battle Lab means no Apocalypse, Dreadnought, Kirov, Nuclear
+# Reactor or superweapons. RV's medium level is close; the differences are fixed below.
+natech:
+	Buildable:
+		Prerequisites: ~disabled
+
+ivan:
+	Buildable:
+		Prerequisites: ~disabled
+
+# RA2 prerequisites: Flak Trooper needs the Radar Tower, the Flak Cannon only a Barracks, the Typhoon only a
+# Shipyard, the V3 the Radar Tower (RV: Battle Lab).
+flakt:
+	Buildable:
+		Prerequisites: ~infantry.soviets, naradr, ~techlevel.1
+
+naflak:
+	Buildable:
+		Prerequisites: ~building.sovietsorbaku, nahand, ~techlevel.1
+
+sub:
+	Buildable:
+		Prerequisites: ~ship.sovietsorbaku, ~techlevel.1
+	# Balance for RV's stats (measured in soviet-06-balance): RV's Typhoons never submerge, so the six
+	# carriers' Hornets sink them (29 of 30 Typhoons lost to Hornets, the fleet unharmed). In RA2 a submerged
+	# Typhoon is only hit by anti-submarine weapons (Ospreys, other subs): mirror that.
+	Targetable:
+		TargetTypes: Underwater
+
+v3:
+	Buildable:
+		Prerequisites: ~vehicle.soviets, naradr, ~techlevel.1
+
+# RV additions with no RA2 Soviet counterpart at this point: helipad and helicopters, Siege Chopper,
+# hijacker, flame tank, Tesla Tank (RA2 tech level 10), Giant Squid, Stingray, Tesla fence, gate, ore silo
+# and the Radar Tower upgrades.
+naheli:
+	Buildable:
+		Prerequisites: ~disabled
+
+hind:
+	Buildable:
+		Prerequisites: ~disabled
+
+havoc:
+	Buildable:
+		Prerequisites: ~disabled
+
+schp:
+	Buildable:
+		Prerequisites: ~disabled
+
+hjck:
+	Buildable:
+		Prerequisites: ~disabled
+
+ftnk:
+	Buildable:
+		Prerequisites: ~disabled
+
+ttnk:
+	Buildable:
+		Prerequisites: ~disabled
+
+sqd:
+	Buildable:
+		Prerequisites: ~disabled
+
+sray:
+	Buildable:
+		Prerequisites: ~disabled
+
+napost:
+	Buildable:
+		Prerequisites: ~disabled
+
+nagatea:
+	Buildable:
+		Prerequisites: ~disabled
+
+nasilo:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.ap_bullets:
+	Buildable:
+		Prerequisites: ~disabled
+	Buildable@Baku:
+		Prerequisites: ~disabled
+	Buildable@Shared:
+		Prerequisites: ~disabled
+
+upgrade.bullet_proof_coats:
+	Buildable:
+		Prerequisites: ~disabled
+	Buildable@Baku:
+		Prerequisites: ~disabled
+	Buildable@Shared:
+		Prerequisites: ~disabled
+
+upgrade.molotov_cocktails:
+	Buildable:
+		Prerequisites: ~disabled
+
+# [CrateRules] SoloCrateMoney=5000: money crates hold 5000 credits.
+crate:
+	GiveCashCrateAction@500:
+		Amount: 5000
+	GiveCashCrateAction@1000:
+		Amount: 5000
+	GiveCashCrateAction@1500:
+		Amount: 5000
+
+# "Create Crate" type 14 ([WilliamsHouse]): a veteran promotion.
+crate.veteran:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	LevelUpCrateAction:
+		SelectionShares: 1
