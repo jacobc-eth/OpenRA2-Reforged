@@ -10,4 +10,264 @@ World:
 			hard: Hard
 		Default: normal
 	MapOptions:
-		TechLevel: low
+		TechLevel: medium
+
+# Build list. The player's house has TechLevel=8 in the original: Conscripts, Tesla Troopers, Crazy Ivans, Attack
+# Dogs, Flak Troopers, Engineers; War Miners, Rhinos, Flak Tracks, Terror Drones, V3 Launchers and Apocalypse
+# tanks (thanks to the Battle Lab); power, barracks, refinery, radar, war factory, walls, sentry guns, flak
+# cannons and Tesla coils. The map takes away the Battle Lab and the Shipyard ([NATECH] and [NAYARD]
+# TechLevel=-1). RV's "medium" tech level is the closest; below, the RV units the original couldn't build are
+# taken away and the V3 and the Apocalypse are unlocked as in RA2.
+v3:
+	Buildable:
+		Prerequisites: ~vehicle.soviets, naradr, ~techlevel.1
+
+apoc:
+	Buildable:
+		Prerequisites: ~vehicle.sovietsorbaku, natech, ~techlevel.1
+
+nayard:
+	Buildable:
+		Prerequisites: ~disabled
+
+# Tech level 9-10 in RA2 (the MCV also needs a Service Depot there).
+smcv:
+	Buildable:
+		Prerequisites: ~disabled
+
+ttnk:
+	Buildable:
+		Prerequisites: ~disabled
+
+nanrct:
+	Buildable:
+		Prerequisites: ~disabled
+
+# RV additions the original Soviets don't have.
+hjck:
+	Buildable:
+		Prerequisites: ~disabled
+
+ftnk:
+	Buildable:
+		Prerequisites: ~disabled
+
+naheli:
+	Buildable:
+		Prerequisites: ~disabled
+
+hind:
+	Buildable:
+		Prerequisites: ~disabled
+
+schp:
+	Buildable:
+		Prerequisites: ~disabled
+
+havoc:
+	Buildable:
+		Prerequisites: ~disabled
+
+nagatea:
+	Buildable:
+		Prerequisites: ~disabled
+
+napost:
+	Buildable:
+		Prerequisites: ~disabled
+
+nasilo:
+	Buildable:
+		Prerequisites: ~disabled
+
+# The map's [NATECH]: TechLevel=-1, Strength=750 (RA2's 500, so 1.5x RV's 75000 HP), concrete armour, Unsellable.
+natech:
+	Buildable:
+		Prerequisites: ~disabled
+	Health:
+		HP: 112500
+	Armor:
+		Type: Concrete
+	-Sellable:
+	# Balance (soviet-07-balance): the final wave's six Harriers go straight for the lab and took 41-74% of it (strikes
+	# plus crashing wrecks) through two Flak Cannons and 40 Flak Troopers on every difficulty. On Easy the lab takes
+	# less damage (the script grants the condition).
+	ExternalCondition@easy:
+		Condition: sov07-easy
+	DamageMultiplier@easy:
+		Modifier: 60
+		RequiresCondition: sov07-easy
+
+# The map's ore economy ([HARV] Storage=20, [CMIN] Storage=10, [Riparius] Value=50, [Cruentus] Value=100): half
+# the load per trip, each bale worth twice as much.
+harv:
+	StoresResources:
+		Capacity: 20
+
+cmin:
+	StoresResources:
+		Capacity: 10
+
+Player:
+	PlayerResources:
+		ResourceValues:
+			Ore: 50
+			Gems: 100
+
+# The map arms its villagers and Technicians with a pistol ([Pistola] Damage=8 instead of RA2's 2) and makes them
+# fight: the propaganda truck's converts and the traitors from the Allied camp. RV's civilians are unarmed, so
+# these are armed variants (CTECH has no RV art and wears a civilian's, see campaign/ra2/rules.yaml).
+^RA2ArmedCivilian:
+	Armament@pistol:
+		Weapon: Pistola
+	FirepowerMultiplier@pistol:
+		Modifier: 400
+
+ctech:
+	Inherits@ARMED: ^RA2ArmedCivilian
+	-ScaredyCat:
+	-Wanders:
+
+civsf.armed:
+	Inherits: civsf
+	Inherits@ARMED: ^RA2ArmedCivilian
+	-ScaredyCat:
+	-Wanders:
+	RenderSprites:
+		Image: civsf
+
+civsfm.armed:
+	Inherits: civsfm
+	Inherits@ARMED: ^RA2ArmedCivilian
+	-ScaredyCat:
+	-Wanders:
+	RenderSprites:
+		Image: civsfm
+
+civstm.armed:
+	Inherits: civstm
+	Inherits@ARMED: ^RA2ArmedCivilian
+	-ScaredyCat:
+	-Wanders:
+	RenderSprites:
+		Image: civstm
+
+# The map's crates. "Create Crate" type 9 (the farmhouse) is an armour power-up; untyped "Create Crate" and the
+# trucks' CarriesCrate drops are picked by the mission script with the map's [Powerups] weights (Armor 20,
+# Firepower 20, Money 100, Speed 20, Veteran 10); money crates hold [CrateRules] SoloCrateMoney=5000.
+crate.armor:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	GrantExternalConditionCrateAction@armor:
+		SelectionShares: 1
+		Sequence: armor
+		Sound: gcraarmo.wav
+		Notification: ArmorUpgraded
+		Condition: crate-armor
+
+crate.money:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	GiveCashCrateAction:
+		Amount: 5000
+		SelectionShares: 1
+		UseCashTick: true
+
+crate.firepower:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	GrantExternalConditionCrateAction@fpower:
+		SelectionShares: 1
+		Sequence: fpower
+		Notification: FirepowerUpgraded
+		Sound: gcrafire.wav
+		Condition: crate-firepower
+
+crate.speed:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	GrantExternalConditionCrateAction@speed:
+		SelectionShares: 1
+		Sequence: speed
+		Sound: gcraspee.wav
+		Notification: SpeedUpgraded
+		Condition: crate-speed
+
+crate.veteran:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	LevelUpCrateAction:
+		SelectionShares: 1
+
+# "Reinforcement by Chrono": the warp-in flash and sound where a chrono team arrives.
+sov07.warpin:
+	Inherits: CAMERA
+	-RevealsShroud:
+	Health:
+		HP: 100
+	HitShape:
+	FireWarheadsOnDeath:
+		Weapon: ChronoMinerTeleportImpact
+		EmptyWeapon: ChronoMinerTeleportImpact
+
+# "Reveal all map" (the propaganda truck's spy-satellite maps); also gives the Allied houses the original AI's
+# full view of the map.
+sov07.revealmap:
+	Inherits: CAMERA
+	-RevealsShroud:
+	RevealsMap:
+		RevealGeneratedShroud: false
+
+# RV upgrades have no RA2 counterpart (as in Soviet 04/06).
+upgrade.ap_bullets:
+	Buildable:
+		Prerequisites: ~disabled
+	Buildable@Baku:
+		Prerequisites: ~disabled
+	Buildable@Shared:
+		Prerequisites: ~disabled
+
+upgrade.bullet_proof_coats:
+	Buildable:
+		Prerequisites: ~disabled
+	Buildable@Baku:
+		Prerequisites: ~disabled
+	Buildable@Shared:
+		Prerequisites: ~disabled
+
+upgrade.molotov_cocktails:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.nuclear_engines:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.uranium_shells:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.overcharge:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.advanced_irradiators:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.black_napalm:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.targeted_explosives:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.high_explosive_bombs:
+	Buildable:
+		Prerequisites: ~disabled
