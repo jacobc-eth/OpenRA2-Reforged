@@ -66,7 +66,7 @@ for name in "$@"; do
 
 	set -- Engine.SupportDir="${support}" Launch.Map="${mission}" \
 		Graphics.Mode=Windowed Graphics.WindowedSize=1024,768 Sound.Mute=True \
-		Launch.GameSpeed="${speed}" Game.ViewportEdgeScroll=False Game.Mod=rv
+		Launch.GameSpeed="${speed}" Game.ViewportEdgeScroll=False Game.Mod=rv Launch.SkipCampaignImport=True
 
 	# RV_TEST_AUDIO=out.wav: play sound and record the mix through OpenAL Soft's wave writer.
 	if [ -n "${RV_TEST_AUDIO:-}" ]; then

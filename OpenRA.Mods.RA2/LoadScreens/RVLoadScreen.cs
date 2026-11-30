@@ -41,6 +41,14 @@ namespace OpenRA.Mods.RA2.LoadScreens
 
 		public void StartGame(Arguments args)
 		{
+			// Test runners convert and patch the missions themselves (tests/campaign/run.sh); a re-import at
+			// startup would wipe the patched folder if a mission file changed in the meantime.
+			if (args.GetValue("Launch.SkipCampaignImport", "") == "True")
+			{
+				inner.StartGame(args);
+				return;
+			}
+
 			try
 			{
 				var output = Platform.ResolvePath(campaignFolder);
@@ -51,8 +59,19 @@ namespace OpenRA.Mods.RA2.LoadScreens
 					var package = modData.MapCache.MapLocations.Keys
 						.FirstOrDefault(p => Path.GetFullPath(p.Name) == Path.GetFullPath(output));
 					if (package != null)
+					{
 						foreach (var m in written)
+						{
+							// The folder was rebuilt: retire the previews scanned from the old contents, or the
+							// same folder would be listed twice (Launch.Map then fails with "more than one").
+							var path = Path.GetFullPath(Path.Combine(package.Name, m));
+							foreach (var stale in modData.MapCache.Where(p => p.Status == MapStatus.Available
+								&& p.Path != null && Path.GetFullPath(p.Path) == path).ToList())
+								stale.Invalidate();
+
 							modData.MapCache.LoadMap(m, package, MapClassification.System, null);
+						}
+					}
 				}
 			}
 			catch (Exception e)
