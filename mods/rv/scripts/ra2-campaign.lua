@@ -328,7 +328,9 @@ RA2.FactoryCategory = {
 	gapile = "Infantry.Allies", nahand = "Infantry.Soviets", yabrck = "Infantry.Yuri",
 	gaweap = "Vehicle.Allies", naweap = "Vehicle.Soviets", yaweap = "Vehicle.Yuri",
 	gayard = "Ship.Allies", nayard = "Ship.Soviets", yayard = "Ship.Yuri",
-	gaairc = "Aircraft.Shared", naheli = "Aircraft.Shared"
+	-- Airfields: "Aircraft.Shared" is only enabled with the shared-queue lobby option; with it the AI never
+	-- built a Harrier (found in Soviet 12).
+	gaairc = "Aircraft.Allies", naheli = "Aircraft.Soviets"
 }
 
 RA2.ProductionWaiters = { }

@@ -70,11 +70,6 @@ WorldLoaded = function()
 	RA2.InitPlayer(USSR)
 	Difficulty = Difficulty or "normal"
 
-	-- RV's Allied airfield produces through "Aircraft.Allies" (its "Aircraft.Shared" production is switched off
-	-- by the multi-queue default), so the shared table's entry never built a Harrier. (Could be fixed in
-	-- ra2-campaign.lua.)
-	RA2.FactoryCategory.gaairc = "Aircraft.Allies"
-
 	Chronosphere = RA2.Tagged("Win Condition_Timer")[1]
 	CapturedKirovs = RA2.Tagged("Kirovs Gained")
 	InvadeObjective = USSR.AddPrimaryObjective(RA2.Text("MISSION:Sov12a"))
