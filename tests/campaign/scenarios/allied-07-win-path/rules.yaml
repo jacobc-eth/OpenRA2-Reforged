@@ -1,0 +1,51 @@
+e1:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+engineer:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+mtnk:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+fv:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+cmin:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+aegis:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+carrier:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+dest:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+gacnst:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+gapile:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+gapowr:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+garefn:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+gaweap:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+gayard:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+gaairc:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+nasam:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+gapill:
+	DamageMultiplier@rvtest:
+		Modifier: 0
