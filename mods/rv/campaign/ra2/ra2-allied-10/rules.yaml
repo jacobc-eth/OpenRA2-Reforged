@@ -9,5 +9,235 @@ World:
 			normal: Normal
 			hard: Hard
 		Default: normal
+	# The player's house has TechLevel=9 (Americans): RA2's everything-but-superweapons level.
 	MapOptions:
-		TechLevel: low
+		TechLevel: nosuperweapons
+
+# Build list. RA2 at TechLevel 9 with the map's overrides ([GAYARD] [GAGAP] [TANY] [CLEG] [GACSPH] [GAWEAT]
+# TechLevel=12, [GHOST] TechLevel=3, [GAOREP] TechLevel=9, [AMCV] TechLevel=5) lets the Allied player build:
+# Power Plant, Ore Refinery, Barracks, War Factory, Service Depot, Air Force Command, Battle Lab, Ore Purifier,
+# Spy Satellite, Pillbox, Patriot Missile, Prism Tower, Wall; GI, Engineer, Attack Dog, Rocketeer, Spy, SEAL;
+# Grizzly, IFV, Prism Tank, Mirage Tank, Chrono Miner, MCV, Nighthawk; Harrier. No Shipyard (so no navy), Gap
+# Generator, Tanya, Chrono Legionnaire or superweapons. RV's "nosuperweapons" level covers that; the rest is
+# locked one by one.
+gayard:
+	Buildable:
+		Prerequisites: ~disabled
+gagap:
+	Buildable:
+		Prerequisites: ~disabled
+tany:
+	Buildable:
+		Prerequisites: ~disabled
+cleg:
+	Buildable:
+		Prerequisites: ~disabled
+
+# RV-only Allied units, structures and upgrades with no RA2 counterpart.
+ggi:
+	Buildable:
+		Prerequisites: ~disabled
+gren:
+	Buildable:
+		Prerequisites: ~disabled
+ccomand:
+	Buildable:
+		Prerequisites: ~disabled
+ptroop:
+	Buildable:
+		Prerequisites: ~disabled
+bfrt:
+	Buildable:
+		Prerequisites: ~disabled
+robo:
+	Buildable:
+		Prerequisites: ~disabled
+hwtz:
+	Buildable:
+		Prerequisites: ~disabled
+ctnk:
+	Buildable:
+		Prerequisites: ~disabled
+fortress:
+	Buildable:
+		Prerequisites: ~disabled
+gapowrup:
+	Buildable:
+		Prerequisites: ~disabled
+gasilo:
+	Buildable:
+		Prerequisites: ~disabled
+gagun:
+	Buildable:
+		Prerequisites: ~disabled
+gagatea:
+	Buildable:
+		Prerequisites: ~disabled
+upgrade.gi_fortifications:
+	Buildable:
+		Prerequisites: ~disabled
+upgrade.a2a_missiles:
+	Buildable:
+		Prerequisites: ~disabled
+upgrade.advanced_coolants:
+	Buildable:
+		Prerequisites: ~disabled
+upgrade.advanced_training:
+	Buildable:
+		Prerequisites: ~disabled
+upgrade.predator_missiles:
+	Buildable:
+		Prerequisites: ~disabled
+upgrade.composite_armor:
+	Buildable:
+		Prerequisites: ~disabled
+upgrade.boost_gliding_systems:
+	Buildable:
+		Prerequisites: ~disabled
+
+# The Service Depot (RA2 TechLevel 6) is in the original build list; RV keeps it out of its build menus.
+gadept:
+	Buildable:
+		Queue: Building.Shared, Building.Allies
+
+# [HARV] Storage=20, [CMIN] Storage=10 (RA2: 40/20) and [Riparius]/[Cruentus] Value=50/100 (RA2: 25/50): half
+# the load per trip, each bale worth twice as much.
+harv:
+	StoresResources:
+		Capacity: 20
+
+cmin:
+	StoresResources:
+		Capacity: 10
+
+Player:
+	PlayerResources:
+		ResourceValues:
+			Ore: 50
+			Gems: 100
+
+# [CrateRules] SoloCrateMoney=1500: a money crate gives 1500.
+crate:
+	GiveCashCrateAction@500:
+		Amount: 1500
+	GiveCashCrateAction@1000:
+		Amount: 1500
+
+# [CALAB] Insignificant=no, ClickRepairable=yes, CanBeOccupied=no: Einstein's laboratory is the mission's
+# critical structure (the script tracks it; the converter removes the garrison) and the player can repair it
+# (RV's civilian buildings can't be repaired). RV's civilian buildings can't be captured, so the Soviet
+# Engineers' capture is scripted.
+calab:
+	Inherits@all10defence: ^All10Defence
+	RepairableBuilding:
+		RepairStep: 700
+		RepairingNotification: Repairing
+	WithBuildingRepairDecoration:
+		Image: allyrepair
+		Sequence: repair
+		Position: Center
+		Palette: mouse
+
+# "Do Explosion At": an explosion where this dummy is killed.
+all10.explosion:
+	Inherits: CAMERA
+	-RevealsShroud:
+	Health:
+		HP: 100
+	HitShape:
+	FireWarheadsOnDeath:
+		Weapon: LargeBarrelExplode
+		EmptyWeapon: LargeBarrelExplode
+
+# "Create Crate" type 1 (unit crate): the map's [CrateRules] UnitCrateType=CMIN gives a Chrono Miner.
+crate.unit:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	GiveUnitCrateAction:
+		SelectionShares: 1
+		Units: cmin
+
+# Balance (measured in allied-10-balance, a player who defends, repairs and adds a Grizzly, two GIs and a Prism
+# Tower every few minutes): at full damage the Soviet V3s and Rhinos destroyed the player's Construction Yard or
+# Einstein's laboratory between minutes 7 and 14 on every difficulty, and still did at 55% (Normal). The player's
+# and Einstein's structures take less damage: Easy 30%, Normal 40%, Hard 55%. The script gives the player and Einstein the hidden actor that switches it on.
+all10.difficulty.easy:
+	Inherits: CAMERA
+	-RevealsShroud:
+	ProvidesPrerequisite:
+		Prerequisite: all10.easy
+
+all10.difficulty.normal:
+	Inherits: CAMERA
+	-RevealsShroud:
+	ProvidesPrerequisite:
+		Prerequisite: all10.normal
+
+all10.difficulty.hard:
+	Inherits: CAMERA
+	-RevealsShroud:
+	ProvidesPrerequisite:
+		Prerequisite: all10.hard
+
+^All10Defence:
+	GrantConditionOnPrerequisite@all10easy:
+		Condition: all10-easy
+		Prerequisites: all10.easy
+	GrantConditionOnPrerequisite@all10normal:
+		Condition: all10-normal
+		Prerequisites: all10.normal
+	GrantConditionOnPrerequisite@all10hard:
+		Condition: all10-hard
+		Prerequisites: all10.hard
+	DamageMultiplier@all10easy:
+		Modifier: 30
+		RequiresCondition: all10-easy
+	DamageMultiplier@all10normal:
+		Modifier: 40
+		RequiresCondition: all10-normal
+	DamageMultiplier@all10hard:
+		Modifier: 55
+		RequiresCondition: all10-hard
+
+gacnst:
+	Inherits@all10defence: ^All10Defence
+
+gapowr:
+	Inherits@all10defence: ^All10Defence
+
+garefn:
+	Inherits@all10defence: ^All10Defence
+
+gapile:
+	Inherits@all10defence: ^All10Defence
+
+gaweap:
+	Inherits@all10defence: ^All10Defence
+
+gadept:
+	Inherits@all10defence: ^All10Defence
+
+gaairc:
+	Inherits@all10defence: ^All10Defence
+
+gatech:
+	Inherits@all10defence: ^All10Defence
+
+gaorep:
+	Inherits@all10defence: ^All10Defence
+
+gaspysat:
+	Inherits@all10defence: ^All10Defence
+
+gapill:
+	Inherits@all10defence: ^All10Defence
+
+nasam:
+	Inherits@all10defence: ^All10Defence
+
+atesla:
+	Inherits@all10defence: ^All10Defence
+
+gawall:
+	Inherits@all10defence: ^All10Defence
