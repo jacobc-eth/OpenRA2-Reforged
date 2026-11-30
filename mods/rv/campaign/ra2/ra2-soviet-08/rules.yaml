@@ -10,4 +10,234 @@ World:
 			hard: Hard
 		Default: normal
 	MapOptions:
-		TechLevel: low
+		TechLevel: medium
+
+# Build list. The player's house has TechLevel=8 in the original: Conscripts, Tesla Troopers, Crazy Ivans, Attack
+# Dogs, Flak Troopers, Engineers and, through the map's [DESO] override (RequiredHouses=Player), Desolators; War
+# Miners, Rhinos, Flak Tracks, Terror Drones, V3 Launchers and Apocalypse tanks; power, barracks, refinery, radar,
+# war factory, Battle Lab, walls, sentry guns, flak cannons and Tesla coils. The map takes away the Shipyard and the
+# Nuclear Reactor ([NAYARD], [NANRCT] TechLevel=-1). RV's "medium" tech level is the closest; below, the RV units
+# the original couldn't build are taken away and the Desolator, the V3 and the Apocalypse are unlocked as in RA2.
+deso:
+	Buildable:
+		Queue: Infantry.Shared, Infantry.Soviets, Infantry.Iraq
+		Prerequisites: ~infantry.soviets, naradr, ~techlevel.1
+	# [RadBeamWeapon] Damage=200 (RA2's 125).
+	Armament@primary:
+		Damage: 200
+	FirepowerMultiplier@sov08:
+		Modifier: 160
+		RequiresCondition: !rank-elite && !advirrad
+
+v3:
+	Buildable:
+		Prerequisites: ~vehicle.soviets, naradr, ~techlevel.1
+
+apoc:
+	Buildable:
+		Prerequisites: ~vehicle.sovietsorbaku, natech, ~techlevel.1
+
+nayard:
+	Buildable:
+		Prerequisites: ~disabled
+
+nanrct:
+	Buildable:
+		Prerequisites: ~disabled
+
+# Tech level 10 in RA2 (the MCV also needs a Service Depot there).
+smcv:
+	Buildable:
+		Prerequisites: ~disabled
+
+ttnk:
+	Buildable:
+		Prerequisites: ~disabled
+
+# RV additions the original Soviets don't have.
+hjck:
+	Buildable:
+		Prerequisites: ~disabled
+
+ftnk:
+	Buildable:
+		Prerequisites: ~disabled
+
+naheli:
+	Buildable:
+		Prerequisites: ~disabled
+
+hind:
+	Buildable:
+		Prerequisites: ~disabled
+
+schp:
+	Buildable:
+		Prerequisites: ~disabled
+
+havoc:
+	Buildable:
+		Prerequisites: ~disabled
+
+nagatea:
+	Buildable:
+		Prerequisites: ~disabled
+
+napost:
+	Buildable:
+		Prerequisites: ~disabled
+
+nasilo:
+	Buildable:
+		Prerequisites: ~disabled
+
+# The map's [CAWASH01]: Capturable=true (the objective; the converter already applies CanBeOccupied=no).
+cawash01:
+	Capturable:
+		Types: building
+	CaptureNotification:
+		TextNotification: notification-building-captured
+	CapturableProgressBar:
+	CapturableProgressBlink:
+		Interval: 25
+		Sound: ucapture.aud
+
+# The map's [NAPSYB]: Capturable=false.
+napsyb:
+	-Capturable:
+	-CaptureNotification:
+	-CapturableProgressBar:
+	-CapturableProgressBlink:
+	-GrantConditionOnPrerequisite@INSTANTCAPTURE:
+
+# The map's ore economy ([HARV] Storage=20, [CMIN] Storage=10, [Riparius] Value=50, [Cruentus] Value=100): half
+# the load per trip, each bale worth twice as much.
+harv:
+	StoresResources:
+		Capacity: 20
+
+cmin:
+	StoresResources:
+		Capacity: 10
+
+Player:
+	PlayerResources:
+		ResourceValues:
+			Ore: 50
+			Gems: 100
+
+# The monuments' crates: "Create Crate" types 10 (speed) and 14 (veteran); untyped ones are picked by the mission
+# script with the map's [Powerups] weights (Armor 20, Firepower 20, Money 100, Reveal 5, Speed 20, Veteran 30); money
+# crates hold [CrateRules] SoloCrateMoney=8000.
+crate.armor:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	GrantExternalConditionCrateAction@armor:
+		SelectionShares: 1
+		Sequence: armor
+		Sound: gcraarmo.wav
+		Notification: ArmorUpgraded
+		Condition: crate-armor
+
+crate.money:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	GiveCashCrateAction:
+		Amount: 8000
+		SelectionShares: 1
+		UseCashTick: true
+
+crate.firepower:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	GrantExternalConditionCrateAction@fpower:
+		SelectionShares: 1
+		Sequence: fpower
+		Notification: FirepowerUpgraded
+		Sound: gcrafire.wav
+		Condition: crate-firepower
+
+crate.reveal:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	RevealMapCrateAction:
+		SelectionShares: 1
+		Sequence: reveal-map
+
+crate.speed:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	GrantExternalConditionCrateAction@speed:
+		SelectionShares: 1
+		Sequence: speed
+		Sound: gcraspee.wav
+		Notification: SpeedUpgraded
+		Condition: crate-speed
+
+crate.veteran:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	LevelUpCrateAction:
+		SelectionShares: 1
+
+# Gives Vladimir's houses the original AI's full view of the map.
+sov08.revealmap:
+	Inherits: CAMERA
+	-RevealsShroud:
+	RevealsMap:
+		RevealGeneratedShroud: false
+
+# RV upgrades have no RA2 counterpart (as in Soviet 04/06).
+upgrade.ap_bullets:
+	Buildable:
+		Prerequisites: ~disabled
+	Buildable@Baku:
+		Prerequisites: ~disabled
+	Buildable@Shared:
+		Prerequisites: ~disabled
+
+upgrade.bullet_proof_coats:
+	Buildable:
+		Prerequisites: ~disabled
+	Buildable@Baku:
+		Prerequisites: ~disabled
+	Buildable@Shared:
+		Prerequisites: ~disabled
+
+upgrade.molotov_cocktails:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.nuclear_engines:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.uranium_shells:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.overcharge:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.advanced_irradiators:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.black_napalm:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.targeted_explosives:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.high_explosive_bombs:
+	Buildable:
+		Prerequisites: ~disabled
