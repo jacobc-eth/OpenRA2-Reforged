@@ -1,0 +1,7 @@
+# Logic test: the tower must not decide the outcome here (see soviet-05-balance).
+capars01:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+shk:
+	DamageMultiplier@rvtest:
+		Modifier: 0

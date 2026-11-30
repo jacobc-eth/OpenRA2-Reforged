@@ -11,3 +11,122 @@ World:
 		Default: normal
 	MapOptions:
 		TechLevel: low
+
+# Build list. The player (tech level 10) only has a Barracks and no Construction Yard, so the original
+# offers Conscripts, Tesla Troopers, Engineers, Attack Dogs and (map override [IVAN] Prerequisite=NAHAND)
+# Crazy Ivans. The map disables the Allied Engineer/Dog ([ENGINEER]/[ADOG] TechLevel=-1); RV's are shared
+# by both sides and stay. Flak Troopers need a Radar Tower in the original.
+ivan:
+	Buildable:
+		Prerequisites: ~infantry.sovietsorbaku, ~techlevel.1
+
+flakt:
+	Buildable:
+		Prerequisites: ~disabled
+
+# [TESLA] Power=0: the comrades' Tesla Coil (handed to the player here) runs without power plants.
+# ([NAHAND] Power=0 needs nothing: RV's Barracks use no power.)
+tesla:
+	Power:
+		Amount: 0
+
+# [CAMISC01] Strength=2, [CAMISC02] Strength=1 (RA2 default 5, RV 500): barrels go up at the first shot.
+# [BarrelExplosion] Damage=50 (RA2 default 200): a quarter of a barrel blast, 40% of a Conscript's health.
+# Weapons can't be redefined per mission and RV's barrel blasts (45000, x1.5 against infantry) and its
+# Chrono bomb variants (20000) both kill any infantryman, so the barrels use RV's smallest blast weapon,
+# the Apocalypse wreck explosion (4000 = 31% of a Tesla Trooper; still enough to chain the barrels).
+camisc01:
+	Health:
+		HP: 200
+	FireWarheadsOnDeath:
+		Weapon: ApocExplode
+
+camisc02:
+	Health:
+		HP: 100
+	FireWarheadsOnDeath:
+		Weapon: ApocExplode
+	AnnounceOnSeen@discovered:
+
+# [CAPARS01]: the Paris Tower. Strength=30000 (RA2 default 3000, RV 300000) and Primary=EiffelBolt (Damage
+# 2000, ROF 20, Range 20; the Tesla Coil's CoilBolt is 200/120/7). It fires only once the Tesla Troopers
+# have energized it (the script grants `energized` and hands it to the player, like the original hands it
+# to the player-controlled comrades' house). RV has no EiffelBolt weapon: the fully charged Tesla Coil bolt
+# (OPestCoilBolt, 9c512, 15000) scaled to the original's range, damage and rate of fire.
+# The original's Power=-100 is met by the troopers' charge; here it needs no power at all.
+capars01:
+	Inherits@AUTOTARGET: ^AutoTargetGround
+	Health:
+		HP: 3000000
+	-Power:
+	ExternalCondition@energized:
+		Condition: energized
+	Armament:
+		Weapon: OPestCoilBolt
+		LocalOffset: 0,0,6144
+		RequiresCondition: energized
+	AttackOmni:
+		RequiresCondition: energized
+	RangeMultiplier@eiffel:
+		Modifier: 210
+	FirepowerMultiplier@eiffel:
+		Modifier: 500
+	ReloadDelayMultiplier@eiffel:
+		Modifier: 800
+	RevealsShroud@energized:
+		Range: 20c0
+		RequiresCondition: energized
+
+# "Discovered by player" triggers ([Reveal Way ...], [Flak Trak 2 Discovered], [Transport Discovered],
+# [Full Trak Discovered]): Lua's Trigger.OnDiscovered only fires for actors with AnnounceOnSeen, which no RV
+# actor has. Silent (no notification) on the types this map attaches those triggers to (and camisc02 above).
+htk:
+	AnnounceOnSeen@discovered:
+
+cawash07:
+	AnnounceOnSeen@discovered:
+
+capars10:
+	AnnounceOnSeen@discovered:
+
+capars14:
+	AnnounceOnSeen@discovered:
+
+# Balance for RV's stats: the Allied pillbox against the strike team's infantry, mirrored from RA2.
+# RA2 [GAPILL] fires Vulcan2 (50 per shot, warhead SA: 80% vs Conscripts' flak, 70% vs Tesla Troopers'
+# plate, 100% vs Crazy Ivans' none) at range 5.5: a shot takes 32% of a Conscript (125 HP), 27% of a Tesla
+# Trooper (130) and 40% of a Crazy Ivan (125). RV's vulcan2 (6500, 120% vs None, 100% vs Plate, range 6)
+# takes 62%, 50% and 62% of the same units (12500/13000/12500 HP): RV infantry die in 2 shots, RA2's in
+# 3-4, and an Ivan can't walk from 6 cells to his 1.5-cell bomb range alive. Firepower x0.52 puts a shot
+# at 32% of a Conscript and 26% of a Tesla Trooper like RA2 (4 shots each; an Ivan, whose RV armour is
+# a Conscript's, also takes 4 instead of 3), and range x0.92 gives RA2's 5.5 cells. RV's reload (35 ticks
+# vs RA2's 26) is RV's own pacing and stays. Measured in soviet-05-balance-approach.
+gapill:
+	AnnounceOnSeen@discovered:
+	FirepowerMultiplier@ra2:
+		Modifier: 52
+	RangeMultiplier@ra2:
+		Modifier: 92
+	WithRangeCircle:
+		Range: 5c512
+
+capars05:
+	AnnounceOnSeen@discovered:
+
+pick:
+	AnnounceOnSeen@discovered:
+
+capars06:
+	AnnounceOnSeen@discovered:
+
+camisc03:
+	AnnounceOnSeen@discovered:
+
+e1:
+	AnnounceOnSeen@discovered:
+
+mtnk:
+	AnnounceOnSeen@discovered:
+
+capars04:
+	AnnounceOnSeen@discovered:
