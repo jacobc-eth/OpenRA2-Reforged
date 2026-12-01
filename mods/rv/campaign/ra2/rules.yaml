@@ -1,5 +1,11 @@
 # Rules shared by the converted original RA2 missions (see missions.yaml).
 
+# The original campaign plays with the classic Red Alert 2 unit list and balance (rules/rulesets.yaml).
+Player:
+	LobbyPrerequisiteDropdown@RULESET:
+		Default: classic-ra2
+		Locked: True
+
 World:
 	# Trigger.OnAnyProduction needs the world's script triggers.
 	ScriptTriggers:
