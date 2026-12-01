@@ -39,8 +39,12 @@ BeaconCountdown = 300
 
 -- Balance for RV's unit stats: share of each final-rush team that is sent [Final Attack Teams]. The full
 -- 74-unit rush overran a 40-unit defence and the beacon within a minute on every difficulty
--- (soviet-03-balance); see also the beacon's damage multipliers in rules.yaml.
-FinalRushScale = { easy = 0.34, normal = 0.5, hard = 0.67 }
+-- (soviet-03-balance); see also the beacon's damage multipliers in rules.yaml. Hard was 0.67 (50 units): in
+-- 4 of 5 Hard runs of a defence of ~20 units plus Tesla Coils and Flak Cannons at the beacon it overran the
+-- defenders and levelled the beacon 10-15 s before the timer ran out (the GI squads deploy next to it). 0.55 sends 39 units (teams of six: 3,
+-- of ten: 6) against Normal's 37 (3 and 5); Hard stays harder by the beacon's damage multiplier and the faster
+-- AI teams (AITeamDelay).
+FinalRushScale = { easy = 0.34, normal = 0.5, hard = 0.55 }
 
 -- Original labels used by this mission (the importer exports exactly the quoted names it finds):
 -- "MISSION:Sov03a" "MISSION:Sov03b" "MISSION:Sov03c" "MISSION:Sov03d" "MISSION:Sov03e" "MISSION:Sov03aa"
