@@ -80,6 +80,8 @@ Container@OBSERVER_WIDGETS:
 					# RA2/YR movies (Bink) have square pixels, unlike the 320x200 VQAs this default is for.
 					AspectRatio: 1
 					Skippable: false
+					# Radar movies carry mission speech over the (ducked) game: louder than the video volume setting.
+					VolumeModifier: 1.6
 		Background@OBSERVER_CONTROL_BG:
 			X: WINDOW_WIDTH - 255
 			Y: 321
