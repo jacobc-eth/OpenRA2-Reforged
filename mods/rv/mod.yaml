@@ -1,12 +1,12 @@
 Metadata:
 	Title: mod-title
 	Version: {DEV_VERSION}
-	Website: https://github.com/MustaphaTR/Romanovs-Vengeance
+	Website: https://github.com/jacobc-eth/Romanovs-Vengeance
 	WebIcon32: https://raw.githubusercontent.com/MustaphaTR/Romanovs-Vengeance/master/packaging/artwork/icon_32x32.png
 	WindowTitle: mod-windowtitle
 
 ModCredits:
-	ModTabTitle: Romanov's Vengeance
+	ModTabTitle: OpenRA2 Reforged
 	ModCreditsFile: rv|AUTHORS.RV
 
 PackageFormats: Mix, AudioBag
@@ -421,5 +421,5 @@ GameSpeeds:
 			Timestep: 5
 			OrderLatency: 27
 
-DiscordService:
-	ApplicationId: 734703512952242257
+# DiscordService removed: the application id belonged to upstream Romanov's Vengeance and would show its
+# name in Discord. Re-add with an OpenRA2 Reforged application id if one is registered.

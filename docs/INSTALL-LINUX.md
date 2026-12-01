@@ -1,4 +1,4 @@
-# Installing Romanov's Vengeance (jacobc-eth build) on Linux
+# Installing OpenRA2 Reforged on Linux
 
 This build is a self-contained AppImage: OpenRA engine, .NET runtime and the mod in one file. It does not
 replace or modify an OpenRA you already have installed; it runs next to it and shares the usual OpenRA
@@ -8,20 +8,20 @@ settings folder (`~/.config/openra`), so game files you installed for another Op
 
 From the latest release on GitHub (Releases → newest `stable-...`), download:
 
-- `Romanovs.Vengeance-<version>-x86_64.AppImage`
+- `OpenRA2-Reforged-<version>-x86_64.AppImage`
 - `SHA256SUMS`
 
 Check and make it executable:
 
 ```sh
 sha256sum -c SHA256SUMS
-chmod +x Romanovs.Vengeance-*-x86_64.AppImage
+chmod +x OpenRA2-Reforged-*-x86_64.AppImage
 ```
 
 ## 2. Run
 
 ```sh
-./Romanovs.Vengeance-*-x86_64.AppImage
+./OpenRA2-Reforged-*-x86_64.AppImage
 ```
 
 - AppImages need FUSE 2. If it fails with a FUSE/`libfuse.so.2` error, install your distro's `fuse2`/`libfuse2`
@@ -30,7 +30,7 @@ chmod +x Romanovs.Vengeance-*-x86_64.AppImage
 
 ## 3. Game files (required, one time)
 
-Romanov's Vengeance needs **Red Alert 2 and Yuri's Revenge** files, which can't be distributed. On first start
+OpenRA2 Reforged needs **Red Alert 2 and Yuri's Revenge** files, which can't be distributed. On first start
 the game opens its content installer. Use **one** of:
 
 - Your RA2 discs (Allied or Soviet) and the Yuri's Revenge disc: mount/insert them and choose "Install from Disc".

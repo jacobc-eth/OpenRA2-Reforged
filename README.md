@@ -1,22 +1,21 @@
 **Playing this build on Linux:** see [docs/INSTALL-LINUX.md](docs/INSTALL-LINUX.md).
 
-# Red Alert 2: Romanov's Vengeance
+# OpenRA2 Reforged
 
-Romanov's Vengeance is a 3rd party [OpenRA](http://www.openra.net) mod based on OpenRA [Red Alert 2](http://www.github.com/OpenRA/ra2) mod. It aims to create a Red Alert 2 with balanced multiplayer experience, improvements that comes from OpenRA and other improvements from more modern Command & Conquer games. A custom campaign is also being planned, but not much of a work is done on it yet.
+OpenRA2 Reforged is a fork of [Romanov's Vengeance](https://github.com/MustaphaTR/Romanovs-Vengeance) by MustaphaTR
+and contributors, a 3rd party [OpenRA](http://www.openra.net) mod based on OpenRA's
+[Red Alert 2](http://www.github.com/OpenRA/ra2) mod. It keeps Romanov's Vengeance's gameplay, fixes crashes and desyncs
+against a matching engine fork, and adds the original Red Alert 2 campaign (Allied and Soviet missions 1-12),
+converted at startup from the player's own game files. No EA game data is distributed; you need Red Alert 2 and
+Yuri's Revenge.
 
-Please note that mod is still under developement, even the playtest versions are susceptible to bugs. There are still a few features from the original game that are still missing, there are seveal placeholder artwork and new stuff and balancing are always subject to change.
-
-Installing the mod is done the same way as another [OpenRAModSDK](http://www.github.com/OpenRA/OpenRAModSDK) mod.
-
-You can join our Discord server [here](https://discord.gg/SrvArjQ).
-
-You can also follow the developement on [our ModDB Page](https://www.moddb.com/mods/romanovs-vengeance).
+It is a beta: expect bugs, balance changes and missing features.
 
 ## About this fork
 
-This is a stabilization fork of [MustaphaTR/Romanovs-Vengeance](https://github.com/MustaphaTR/Romanovs-Vengeance)
+OpenRA2 Reforged started as a stabilization fork of [MustaphaTR/Romanovs-Vengeance](https://github.com/MustaphaTR/Romanovs-Vengeance)
 (GPLv3). It fixes crashes, desyncs and other open issues of the upstream project and builds against a matching
-engine fork. Fixes are also offered upstream. See [docs/FAQ.md](docs/FAQ.md) for common questions (default lobby
+engine fork. The internal mod id stays `rv`, so settings, maps and replays carry over. See [docs/FAQ.md](docs/FAQ.md) for common questions (default lobby
 settings, installing from discs, keyboard layouts, Linux/macOS display problems).
 
 Development:
