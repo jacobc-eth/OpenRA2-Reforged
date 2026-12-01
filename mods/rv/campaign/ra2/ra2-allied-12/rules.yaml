@@ -114,6 +114,17 @@ tesla:
 	RangeMultiplier@ALL12:
 		Modifier: 87
 
+# The Soviet AI's Kirovs [AITriggerTypes Kirov Medium/Hard]: RV's Kirov has 200x RA2's Strength (2000 -> 400000)
+# and its BlimpBomb 300x RA2's damage (250 -> 75000), against 100x for the tanks it fights (Rhino 400 -> 40000,
+# Grizzly 300 -> 30000). The original's Kirovs are mirrored at the tanks' ratio: 200000 HP, bombs at 33%
+# (25000). With RV's, one Kirov killed 21 units before IFVs and Patriots brought it down, or 58
+# units when it outlived the Patriots, and the siege stalled on Normal and Hard (allied-12-balance-guard).
+zep:
+	Health:
+		HP: 200000
+	FirepowerMultiplier@ra2:
+		Modifier: 33
+
 # [MP5] Range=8 (RA2 default 6): the SEALs' submachine guns reach a third further.
 ghost:
 	RangeMultiplier@ALL12:
