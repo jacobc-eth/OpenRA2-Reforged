@@ -153,6 +153,7 @@ Rules:
 	rv|rules/upgrades.yaml
 	rv|rules/debug-structures.yaml
 	rv|rules/ai-only-units.yaml
+	rv|rules/rulesets.yaml
 
 Sequences:
 	rv|sequences/misc.yaml
@@ -277,6 +278,7 @@ Weapons:
 	rv|weapons/misc.yaml
 	rv|weapons/missiles.yaml
 	rv|weapons/zaps.yaml
+	rv|weapons/classic.yaml
 
 Voices:
 	rv|audio/voices.yaml
