@@ -39,6 +39,28 @@ SIDE_TOKENS = {
 # INI ids of side variants that RV models as one actor.
 INI_ALIASES = {"adog": "dog", "sengineer": "engineer", "yengineer": "engineer", "ydog": "dog", "yadog": "dog"}
 
+# RV support powers that are the classic game's power under another key.
+POWER_ALIASES = {"DetonateWeaponPower@WeatherStorm": "WeatherControlSupportPower@LightningStorm",
+	"RA2ChronoshiftPower@chronoshift": "ChronoshiftPower@chronoshift",
+	"DetonateWeaponPower@chronoAI": "ChronoshiftPower@chronoshift"}
+# RV powers on RA2 buildings that the classic games had too (the official mod lacks them): keep RV's version.
+POWER_KEEP = {"ParatroopersPower@paratroopers", "ProduceActorPower@SatelliteScan"}
+POWER_SKIP = ("GrantConditionOnPowerState", "PowerMultiplier", "InfiltrateForSupportPower", "SupportPowerChargeBar",
+	"WithSupportPower")
+
+# Actors RV keeps but doesn't let players build that the classic games did (Queue/Prerequisites for classic;
+# the gates are granted by LobbyOptionFactionPrerequisite in rules/player.yaml).
+CLASSIC_UNLOCKS = {
+	"dest": ("Ship.Shared, Ship.Allies", "~ship.allies, ~classic.hidden, ~techlevel.3"),
+	"gadept": ("Building.Shared, Building.Allies", "~building.allies, gaweap, ~classic.hidden, ~techlevel.1"),
+	"nadept": ("Building.Shared, Building.Soviets", "~building.sovietsorbaku, naweap, ~classic.hidden, ~techlevel.1"),
+	"naclon": ("Building.Shared, Building.Soviets", "~building.sovietsorbaku, natech, ~classic.hidden.ra2, ~techlevel.4"),
+	"napsis": ("Support.Shared, Support.Soviets", "~building.sovietsorbaku, natech, ~classic.hidden.ra2, ~techlevel.4"),
+	"yuri": ("Infantry.Shared, Infantry.Soviets", "~infantry.sovietsorbaku, natech, ~classic.hidden.ra2, ~techlevel.4"),
+	"garobo": ("Building.Shared, Building.Allies", "~building.allies, gaweap, ~classic.shown.yr, ~techlevel.3"),
+	"nabnkr": ("Support.Shared, Support.Soviets", "~building.sovietsorbaku, nahand, ~classic.shown.yr, ~techlevel.1"),
+}
+
 C_ANY = "ruleset-classic"
 C_YR = "ruleset-classic-yr"
 C_RA2 = "ruleset-classic && !ruleset-classic-yr"
@@ -225,7 +247,11 @@ class Gen:
 		rv_hp, c_hp = rv.get("Health/HP"), src.get("Health/HP")
 		if rv_hp and c_hp and int(c_hp) > 0:
 			m = pct(int(rv_hp), int(c_hp) * SCALE)
-			if m != 100:
+			if m < 20 or m > 500:
+				# RV models this actor on another scale or with a special mechanic (e.g. FLAMEGUY burns down
+				# through its own small HP): a multiplier this far from 100% would break it.
+				self.log(f"{n}: classic HP multiplier {m}% skipped")
+			elif m != 100:
 				self.add(n, f"DamageMultiplier@{tag}-hp", [f"\t\tModifier: {m}", f"\t\tRequiresCondition: {cond}"])
 		for t in ("Mobile", "Aircraft"):
 			rs, cs = rv.get(t + "/Speed"), src.get(t + "/Speed")
@@ -241,13 +267,17 @@ class Gen:
 		ra = [(k, v.get("Type")) for k, v in miniyaml.traits(rv, "Armor")]
 		ca = [v.get("Type") for k, v in miniyaml.traits(src, "Armor")]
 		if ra and ca and ca[0] and all(t != ca[0] for _, t in ra):
-			self.add(n, f"Armor@{tag}", [f"\t\tType: {ca[0]}", f"\t\tRequiresCondition: {cond}"])
+			req = miniyaml.traits(rv, "Armor")[0][1].get("RequiresCondition")
+			self.add(n, f"Armor@{tag}", [f"\t\tType: {ca[0]}",
+				f"\t\tRequiresCondition: ({cond}) && ({req})" if req else f"\t\tRequiresCondition: {cond}"])
 			for k, _ in ra:
 				self.off.setdefault(n, {}).setdefault(k, []).append(cond)
 		rp = [(k, v.get("Amount")) for k, v in miniyaml.traits(rv, "Power")]
 		cp = [v.get("Amount") for k, v in miniyaml.traits(src, "Power")]
 		if len(rp) == 1 and cp and rp[0][1] and cp[0] and int(rp[0][1]) != int(cp[0]):
-			self.add(n, f"Power@{tag}", [f"\t\tAmount: {cp[0]}", f"\t\tRequiresCondition: {cond}"])
+			req = rv.children[rp[0][0]].get("RequiresCondition")
+			self.add(n, f"Power@{tag}", [f"\t\tAmount: {cp[0]}",
+				f"\t\tRequiresCondition: ({cond}) && ({req})" if req else f"\t\tRequiresCondition: {cond}"])
 			self.off.setdefault(n, {}).setdefault(rp[0][0], []).append(cond)
 		for k, v in miniyaml.traits(rv, "Armament"):
 			w = v.get("Weapon")
@@ -274,6 +304,53 @@ class Gen:
 			key = f"{k}-{tag}" if "@" in k else f"{k}@{tag}"
 			self.add(n, key, lines)
 
+	@staticmethod
+	def node_lines(node, depth):
+		out = []
+		for k, v in node.children.items():
+			out.append("\t" * depth + f"{k}: {v.value}".rstrip())
+			out += Gen.node_lines(v, depth + 1)
+		return out
+
+	def powers(self, n, src, cond, tag, prefix, weapon_of):
+		"""Support powers: classic charge times (and the nuke's classic payload); RV-only powers off."""
+		rv = self.RV[n]
+		for k, v in list(rv.children.items()):
+			cls = k.split("@")[0]
+			if not (cls.endswith("Power") or cls.endswith("PowerRV")) or cls == "Power" or cls.startswith(POWER_SKIP):
+				continue
+			ck = k if k in src.children else POWER_ALIASES.get(k)
+			cv = src.children.get(ck) if ck else None
+			if cv is None:
+				if k in POWER_KEEP or n.lower() == "player":
+					continue
+				self.off.setdefault(n, {}).setdefault(k, []).append(cond)
+				self.log(f"{n}/{k}: RV-only support power, off in classic")
+				continue
+			charge = cv.get("ChargeInterval")
+			weapons = v.children.get("MissileWeapons")
+			if (charge is None or charge == v.get("ChargeInterval")) and weapons is None:
+				continue
+			copy = v.copy()
+			if charge is not None:
+				copy.children["ChargeInterval"] = miniyaml.Node(charge)
+			if weapons is not None:
+				for wk, wv in weapons.children.items():
+					cw = self.classic_weapon(wv.value, weapon_of(wv.value), prefix)
+					if cw:
+						wv.value = cw
+						copy.children["MissileWeapons"].children[wk] = miniyaml.Node(cw)
+			req = v.get("RequiresCondition")
+			copy.children.pop("RequiresCondition", None)
+			lines = self.node_lines(copy, 2)
+			lines.append(f"\t\tRequiresCondition: ({cond}) && ({req})" if req else f"\t\tRequiresCondition: {cond}")
+			key = f"{k}-{tag}" if "@" in k else f"{k}@{tag}"
+			# Keep the original order name so hotkeys, AI and the power's UI behave the same.
+			if v.get("OrderName") is None:
+				lines.append(f"\t\tOrderName: {k}")
+			self.add(n, key, lines)
+			self.off.setdefault(n, {}).setdefault(k, []).append(cond)
+
 	def cost(self, n, src, prereq, tag):
 		rc, cc = self.RV[n].get("Valued/Cost"), src.get("Valued/Cost")
 		if self.is_buildable(self.RV[n]) and rc and cc and int(rc) > 0 and int(rc) != int(cc):
@@ -283,6 +360,10 @@ class Gen:
 
 	def is_buildable(self, a):
 		return a.children.get("Buildable") is not None and bool(a.get("Buildable/Queue"))
+
+	def is_buildable_for_player(self, a):
+		sides, q = self.side_of(a)
+		return bool(sides) and not any(t in q for t in ("Unused", "Civilian", "Debug"))
 
 	def side_of(self, a):
 		q = a.get("Buildable/Queue") or ""
@@ -319,6 +400,8 @@ class Gen:
 				arms = self.ini_arms(self.INI, n, self.ini_name(self.INI, n))
 				self.log(f"{n}: classic RA2 stats from rules.ini (not in the official mod)")
 			self.overlay(n, src, cond, "classic", "ClassicRA2", self.ra2_weapon, arms)
+			if origin == "official":
+				self.powers(n, src, C_ANY, "classic", "ClassicRA2", self.ra2_weapon)
 			self.cost(n, src, "ruleset.classic, !classic.yr-rules" if n in yr_overlaid else "ruleset.classic", "classic")
 		for n in sorted(yr_overlaid):
 			arms = self.ini_arms(self.MD, n, self.ini_name(self.MD, n))
@@ -363,6 +446,11 @@ class Gen:
 			prereq = a.get("Buildable/Prerequisites") or ""
 			self.add(n, "Buildable", [f"\t\tPrerequisites: {prereq + ', ' if prereq else ''}!{gate}"])
 			hidden[gate].append(n)
+
+		for n, (queue, prereq) in CLASSIC_UNLOCKS.items():
+			if n in self.RV and not self.is_buildable_for_player(self.RV[n]):
+				self.add(n, "Buildable", [f"\t\tQueue: {queue}", f"\t\tPrerequisites: {prereq}"])
+				self.log(f"{n}: buildable in classic ({prereq})")
 
 		self.fix_inheritance()
 		for gname, lst in hidden.items():

@@ -18,14 +18,6 @@ amcv.colorpicker:
 	-ProductionCostMultiplier@classic:
 	-ProductionTimeMultiplier@classic:
 
-FLAMEGUY:
-	GrantConditionOnPrerequisite@ruleset-classic:
-		Condition: ruleset-classic
-		Prerequisites: ruleset.classic
-	DamageMultiplier@classic-hp:
-		Modifier: 1
-		RequiresCondition: ruleset-classic
-
 engineer:
 	GrantConditionOnPrerequisite@ruleset-classic:
 		Condition: ruleset-classic
@@ -1101,6 +1093,9 @@ yuri:
 		RequiresCondition: !(ruleset-classic && !ruleset-classic-yr) && !ruleset-classic-yr && (!rank-elite)
 	Armament@elite:
 		RequiresCondition: !(ruleset-classic && !ruleset-classic-yr) && !ruleset-classic-yr && (rank-elite)
+	Buildable:
+		Queue: Infantry.Shared, Infantry.Soviets
+		Prerequisites: ~infantry.sovietsorbaku, natech, ~classic.hidden.ra2, ~techlevel.4
 
 yuripr:
 	GrantConditionOnPrerequisite@ruleset-classic:
@@ -1445,7 +1440,7 @@ gapile:
 		RequiresCondition: ruleset-classic
 	Power@classic:
 		Amount: -10
-		RequiresCondition: ruleset-classic
+		RequiresCondition: (ruleset-classic) && (!chronodisable)
 	Armor:
 		RequiresCondition: !ruleset-classic
 	Power:
@@ -1479,7 +1474,7 @@ gaairc:
 		RequiresCondition: ruleset-classic
 	Power@classic:
 		Amount: -50
-		RequiresCondition: ruleset-classic
+		RequiresCondition: (ruleset-classic) && (!chronodisable)
 	ProductionCostMultiplier@classic:
 		Multiplier: 67
 		Prerequisites: ruleset.classic
@@ -1490,6 +1485,20 @@ gaairc:
 		RequiresCondition: !ruleset-classic
 	Power:
 		RequiresCondition: !ruleset-classic && (!chronodisable)
+	AirstrikePower@leafletdrop:
+		RequiresCondition: !ruleset-classic
+	AirstrikePowerRV@carpetbombing:
+		RequiresCondition: !ruleset-classic
+	DetonateWeaponPower@chronogrizzly:
+		RequiresCondition: !ruleset-classic
+	ParatroopersPower@paratanks:
+		RequiresCondition: !ruleset-classic
+	GrantExternalConditionPower@forceshield:
+		RequiresCondition: !ruleset-classic
+	AirstrikePowerRV@empulse:
+		RequiresCondition: !ruleset-classic
+	DetonateWeaponPower@chronobomb:
+		RequiresCondition: !ruleset-classic
 
 gaweap:
 	GrantConditionOnPrerequisite@ruleset-classic:
@@ -1503,7 +1512,7 @@ gaweap:
 		RequiresCondition: ruleset-classic
 	Power@classic:
 		Amount: -25
-		RequiresCondition: ruleset-classic
+		RequiresCondition: (ruleset-classic) && (!chronodisable)
 	Power:
 		RequiresCondition: !ruleset-classic && (!chronodisable)
 
@@ -1513,9 +1522,11 @@ gayard:
 		Prerequisites: ruleset.classic
 	Power@classic:
 		Amount: -20
-		RequiresCondition: ruleset-classic
+		RequiresCondition: (ruleset-classic) && (!chronodisable)
 	Power:
 		RequiresCondition: !ruleset-classic && (!chronodisable)
+	SpawnActorPower@sonar:
+		RequiresCondition: !ruleset-classic
 
 gadept:
 	GrantConditionOnPrerequisite@ruleset-classic:
@@ -1529,7 +1540,7 @@ gadept:
 		RequiresCondition: ruleset-classic
 	Power@classic:
 		Amount: -25
-		RequiresCondition: ruleset-classic
+		RequiresCondition: (ruleset-classic) && (!chronodisable)
 	ProductionCostMultiplier@classic:
 		Multiplier: 160
 		Prerequisites: ruleset.classic
@@ -1538,6 +1549,9 @@ gadept:
 		Prerequisites: ruleset.classic
 	Power:
 		RequiresCondition: !ruleset-classic && (!chronodisable)
+	Buildable:
+		Queue: Building.Shared, Building.Allies
+		Prerequisites: ~building.allies, gaweap, ~classic.hidden, ~techlevel.1
 
 gatech:
 	GrantConditionOnPrerequisite@ruleset-classic:
@@ -1548,7 +1562,7 @@ gatech:
 		RequiresCondition: ruleset-classic
 	Power@classic:
 		Amount: -100
-		RequiresCondition: ruleset-classic
+		RequiresCondition: (ruleset-classic) && (!chronodisable)
 	ProductionCostMultiplier@classic:
 		Multiplier: 67
 		Prerequisites: ruleset.classic
@@ -1590,7 +1604,7 @@ nasam:
 		RequiresCondition: ruleset-classic
 	Power@classic:
 		Amount: -50
-		RequiresCondition: ruleset-classic
+		RequiresCondition: (ruleset-classic) && (!chronodisable)
 	Armament@classic:
 		Damage: 60
 		LocalOffset: 500,200,900, 500,-200,900
@@ -1659,7 +1673,7 @@ gagap:
 		RequiresCondition: ruleset-classic
 	Power@classic:
 		Amount: -100
-		RequiresCondition: ruleset-classic
+		RequiresCondition: (ruleset-classic) && (!chronodisable)
 	ProductionCostMultiplier@classic:
 		Multiplier: 200
 		Prerequisites: ruleset.classic
@@ -1681,6 +1695,44 @@ gaweat:
 	RevealsShroudMultiplier@classic:
 		Modifier: 83
 		RequiresCondition: ruleset-classic
+	DetonateWeaponPower@WeatherStorm-classic:
+		OrderName: WeatherStormInfoOrder
+		Prerequisites:
+			1: gaweat
+		Icons:
+			1: bolticon
+		Cursor: weatherstorm
+		BlockedCursor: ability-blocked
+		ChargeInterval: 15000
+		Names:
+			1: actor-gaweat.power-name
+		Descriptions:
+			1: actor-gaweat.power-description
+		Weapons:
+			1: WeatherStormInit
+		ActivationSequence:
+		AirburstAltitude: 4c512
+		AllowMultiple: true
+		CameraRange: 10c0
+		CameraRemoveDelay: 375
+		SpawnCameraAtGround: true
+		EndChargeSound: swearead.wav
+		SelectTargetSpeechNotification: SelectTarget
+		SelectTargetTextNotification: notification-select-target
+		EndChargeSpeechNotification: LightningStormReady
+		EndChargeTextNotification: notification-lightning-storm-ready
+		LaunchSpeechNotification: LightningStormCreated
+		LaunchTextNotification: notification-lightning-storm-created
+		IncomingSpeechNotification: LightningStormCreated
+		IncomingTextNotification: notification-lightning-storm-created
+		DisplayTimerRelationships: Ally, Neutral, Enemy
+		PauseOnCondition: disabled || chronodisable
+		DisplayRadarPing: True
+		TargetCircleRanges:
+			1: 10c0
+		RequiresCondition: ruleset-classic
+	DetonateWeaponPower@WeatherStorm:
+		RequiresCondition: !ruleset-classic
 
 gacsph:
 	GrantConditionOnPrerequisite@ruleset-classic:
@@ -1692,6 +1744,81 @@ gacsph:
 	RevealsShroudMultiplier@classic:
 		Modifier: 83
 		RequiresCondition: ruleset-classic
+	RA2ChronoshiftPower@chronoshift-classic:
+		OrderName: Chronoshift
+		Prerequisites:
+			1: gacsph
+		Icons:
+			1: chrono
+		ChargeInterval: 7500
+		Names:
+			1: actor-gacsph.power-name
+		Descriptions:
+			1: actor-gacsph.power-description
+		Dimensions:
+			1: 3,3
+		Footprints:
+			1: xxx xxx xxx
+		AllowMultiple: true
+		SelectTargetSpeechNotification: SelectTarget
+		SelectTargetTextNotification: notification-select-target
+		EndChargeSpeechNotification: ChronosphereReady
+		EndChargeTextNotification: notification-chronosphere-ready
+		LaunchSpeechNotification: ChronosphereActivated
+		LaunchTextNotification: notification-chronosphere-activated
+		IncomingSpeechNotification: ChronosphereActivated
+		IncomingTextNotification: notification-chronosphere-activated
+		EndChargeSound: schropen.wav
+		DisplayTimerRelationships: Ally, Neutral, Enemy
+		DisplayRadarPing: True
+		EffectImage: chronoshift
+		SelectionStartSequence: start
+		SelectionLoopSequence: loop
+		ImpactWeapon: ChronoshiftImpact
+		TeleportWeapon: ChronoshiftImpact
+		EffectPalette: effect75alpha
+		SelectionCursor: chronosphere
+		TargetCursor: chronosphere
+		BlockedCursor: ability-blocked
+		TargetBlockedCursor: ability-blocked
+		PauseOnCondition: disabled || chronodisable
+		RequiresCondition: (ruleset-classic) && (!ai-control)
+	DetonateWeaponPower@chronoAI-classic:
+		OrderName: GermanChronoGrizzly
+		PauseOnCondition: disabled || chronodisable
+		Prerequisites:
+			1: gacsph
+		Icons:
+			1: chrono
+		ChargeInterval: 7500
+		Names:
+			1: actor-gacsph.power-name
+		Descriptions:
+			1: actor-gacsph.power-description
+		Weapons:
+			1: AIChronoSpawner
+		AllowMultiple: true
+		SelectTargetSpeechNotification: SelectTarget
+		SelectTargetTextNotification: notification-select-target
+		EndChargeSpeechNotification: ChronosphereReady
+		EndChargeTextNotification: notification-chronosphere-ready
+		LaunchSpeechNotification: ChronosphereActivated
+		LaunchTextNotification: notification-chronosphere-activated
+		IncomingSpeechNotification: ChronosphereActivated
+		IncomingTextNotification: notification-chronosphere-activated
+		EndChargeSound: schropen.wav
+		DisplayTimerRelationships: Ally, Neutral, Enemy
+		ActivationSequence:
+		DisplayRadarPing: True
+		CameraRange: 8c0
+		CameraRemoveDelay: 25
+		Cursor: chronosphere
+		BlockedCursor: ability-blocked
+		RequiresCondition: (ruleset-classic) && (ai-control)
+	RA2ChronoshiftPower@chronoshift:
+		RequiresCondition: !ruleset-classic && (!ai-control)
+	DetonateWeaponPower@chronoAI:
+		RequiresCondition: !ruleset-classic && (ai-control)
 
 atesla:
 	GrantConditionOnPrerequisite@ruleset-classic:
@@ -1778,7 +1905,7 @@ nahand:
 		RequiresCondition: ruleset-classic
 	Power@classic:
 		Amount: -10
-		RequiresCondition: ruleset-classic
+		RequiresCondition: (ruleset-classic) && (!chronodisable)
 	Armor:
 		RequiresCondition: !ruleset-classic
 	Power:
@@ -1806,7 +1933,7 @@ naradr:
 		RequiresCondition: ruleset-classic
 	Power@classic:
 		Amount: -50
-		RequiresCondition: ruleset-classic
+		RequiresCondition: (ruleset-classic) && (!chronodisable)
 	ProductionCostMultiplier@classic:
 		Multiplier: 67
 		Prerequisites: ruleset.classic
@@ -1815,6 +1942,18 @@ naradr:
 		Prerequisites: ruleset.classic
 	Power:
 		RequiresCondition: !ruleset-classic && (!chronodisable)
+	ParatroopersPower@tesladrop:
+		RequiresCondition: !ruleset-classic
+	NukePower@radiationmissile:
+		RequiresCondition: !ruleset-classic
+	PlaceBuildingPower@instanbunker:
+		RequiresCondition: !ruleset-classic
+	DetonateWeaponPower@ambush:
+		RequiresCondition: !ruleset-classic
+	GrantExternalConditionPower@deathbombs:
+		RequiresCondition: !ruleset-classic
+	AirstrikePowerRV@clustermines:
+		RequiresCondition: !ruleset-classic
 
 naweap:
 	GrantConditionOnPrerequisite@ruleset-classic:
@@ -1828,7 +1967,7 @@ naweap:
 		RequiresCondition: ruleset-classic
 	Power@classic:
 		Amount: -25
-		RequiresCondition: ruleset-classic
+		RequiresCondition: (ruleset-classic) && (!chronodisable)
 	Power:
 		RequiresCondition: !ruleset-classic && (!chronodisable)
 
@@ -1838,9 +1977,11 @@ nayard:
 		Prerequisites: ruleset.classic
 	Power@classic:
 		Amount: -20
-		RequiresCondition: ruleset-classic
+		RequiresCondition: (ruleset-classic) && (!chronodisable)
 	Power:
 		RequiresCondition: !ruleset-classic && (!chronodisable)
+	AirstrikePower@navalmines:
+		RequiresCondition: !ruleset-classic
 
 nadept:
 	GrantConditionOnPrerequisite@ruleset-classic:
@@ -1854,7 +1995,7 @@ nadept:
 		RequiresCondition: ruleset-classic
 	Power@classic:
 		Amount: -25
-		RequiresCondition: ruleset-classic
+		RequiresCondition: (ruleset-classic) && (!chronodisable)
 	ProductionCostMultiplier@classic:
 		Multiplier: 160
 		Prerequisites: ruleset.classic
@@ -1863,6 +2004,9 @@ nadept:
 		Prerequisites: ruleset.classic
 	Power:
 		RequiresCondition: !ruleset-classic && (!chronodisable)
+	Buildable:
+		Queue: Building.Shared, Building.Soviets
+		Prerequisites: ~building.sovietsorbaku, naweap, ~classic.hidden, ~techlevel.1
 
 nanrct:
 	GrantConditionOnPrerequisite@ruleset-classic:
@@ -1873,7 +2017,7 @@ nanrct:
 		RequiresCondition: ruleset-classic
 	Power@classic:
 		Amount: 2000
-		RequiresCondition: ruleset-classic
+		RequiresCondition: (ruleset-classic) && (!chronodisable && !forceshieldnopower && !disabled)
 	ProductionCostMultiplier@classic:
 		Multiplier: 67
 		Prerequisites: ruleset.classic
@@ -1892,7 +2036,7 @@ natech:
 		RequiresCondition: ruleset-classic
 	Power@classic:
 		Amount: -100
-		RequiresCondition: ruleset-classic
+		RequiresCondition: (ruleset-classic) && (!chronodisable)
 	ProductionCostMultiplier@classic:
 		Multiplier: 67
 		Prerequisites: ruleset.classic
@@ -1918,6 +2062,9 @@ naclon:
 	ProductionTimeMultiplier@classic:
 		Multiplier: 125
 		Prerequisites: ruleset.classic
+	Buildable:
+		Queue: Building.Shared, Building.Soviets
+		Prerequisites: ~building.sovietsorbaku, natech, ~classic.hidden.ra2, ~techlevel.4
 
 napsis:
 	GrantConditionOnPrerequisite@ruleset-classic:
@@ -1928,7 +2075,7 @@ napsis:
 		RequiresCondition: ruleset-classic
 	Power@classic:
 		Amount: -100
-		RequiresCondition: ruleset-classic
+		RequiresCondition: (ruleset-classic) && (!chronodisable)
 	ProductionCostMultiplier@classic:
 		Multiplier: 67
 		Prerequisites: ruleset.classic
@@ -1937,6 +2084,9 @@ napsis:
 		Prerequisites: ruleset.classic
 	Power:
 		RequiresCondition: !ruleset-classic && (!chronodisable)
+	Buildable:
+		Queue: Support.Shared, Support.Soviets
+		Prerequisites: ~building.sovietsorbaku, natech, ~classic.hidden.ra2, ~techlevel.4
 
 nairon:
 	GrantConditionOnPrerequisite@ruleset-classic:
@@ -1948,6 +2098,48 @@ nairon:
 	RevealsShroudMultiplier@classic:
 		Modifier: 67
 		RequiresCondition: ruleset-classic
+	GrantExternalConditionPower@IRONCURTAIN-classic:
+		OrderName: IronCurtain
+		Icons:
+			1: invuln
+		Prerequisites:
+			1: nairon
+		Cursor: iron-curtain
+		BlockedCursor: ability-blocked
+		ChargeInterval: 7500
+		Names:
+			1: actor-nairon.power-name
+		Descriptions:
+			1: actor-nairon.power-description
+		AllowMultiple: true
+		Durations:
+			1: 500
+		Conditions:
+			1: invulnerability
+		Dimensions:
+			1: 3,3
+		Footprints:
+			1: xxx xxx xxx
+		ValidRelationships: Ally, Neutral, Enemy
+		SelectTargetSpeechNotification: SelectTarget
+		SelectTargetTextNotification: notification-select-target
+		EndChargeSpeechNotification: IronCurtainReady
+		EndChargeTextNotification: notification-iron-curtain-ready
+		LaunchSpeechNotification: IronCurtainActivated
+		LaunchTextNotification: notification-iron-curtain-activated
+		IncomingSpeechNotification: IronCurtainActivated
+		IncomingTextNotification: notification-iron-curtain-activated
+		EndChargeSound: siroread.wav
+		OnFireSound: siroon.wav
+		EffectImage: explosion
+		EffectSequence: ironblast
+		EffectPalette: effect
+		DisplayTimerRelationships: Ally, Neutral, Enemy
+		DisplayRadarPing: True
+		PauseOnCondition: disabled || chronodisable
+		RequiresCondition: ruleset-classic
+	GrantExternalConditionPower@IRONCURTAIN:
+		RequiresCondition: !ruleset-classic
 
 namisl:
 	GrantConditionOnPrerequisite@ruleset-classic:
@@ -1959,6 +2151,65 @@ namisl:
 	RevealsShroudMultiplier@classic:
 		Modifier: 67
 		RequiresCondition: ruleset-classic
+	NukePower@classic:
+		Prerequisites:
+			1: namisl
+			2: upgrade.advanced_irradiators
+		Cursor: nuke
+		BlockedCursor: ability-blocked
+		Icons:
+			1: abomb
+			2: abomb
+		ChargeInterval: 15000
+		Names:
+			1: actor-namisl.power-name
+			2: actor-namisl.power-name
+		Descriptions:
+			1: actor-namisl.power-description
+			2: actor-namisl.power-description
+		AllowMultiple: true
+		EndChargeSound: snukread.wav
+		LaunchSound: snuklaun.wav
+		SelectTargetSpeechNotification: SelectTarget
+		SelectTargetTextNotification: notification-select-target
+		EndChargeSpeechNotification: NuclearMissileReady
+		EndChargeTextNotification: notification-nuclear-missile-ready
+		LaunchSpeechNotification: NuclearMissileLaunched
+		LaunchTextNotification: notification-nuclear-missile-launched
+		IncomingSpeechNotification: NuclearMissileLaunched
+		IncomingTextNotification: notification-nuclear-missile-launched
+		MissileWeapons:
+			1: ClassicRA2.atomic
+			2: atomicOrange
+		MissileImage: atomic
+		MissilePalette: player
+		SpawnOffset: 0,0,-1c0
+		IsPlayerPalette: true
+		DisplayTimerRelationships: Ally, Neutral, Enemy
+		DisplayBeacon: True
+		DisplayRadarPing: True
+		BeaconPosters:
+			1: nukeicon
+			2: nukeicon
+		ArrowSequence: arrow
+		ClockSequence: clock
+		CameraRange: 10c0
+		CameraRemoveDelay: 200
+		PauseOnCondition: disabled || chronodisable
+		FlightDelay: 250
+		FlightVelocity: 1c0
+		TrailInterval: 1
+		TrailImage: nukepuff
+		TrailSequences: idle
+		CircleRanges:
+			1: 10c0
+			2: 10c0
+		CircleColor: FFFFFFFF
+		CircleBorderColor: 00000060
+		RequiresCondition: ruleset-classic
+		OrderName: NukePower
+	NukePower:
+		RequiresCondition: !ruleset-classic
 
 naflak:
 	GrantConditionOnPrerequisite@ruleset-classic:
@@ -1975,7 +2226,7 @@ naflak:
 		RequiresCondition: ruleset-classic && !ruleset-classic-yr
 	Power@classic:
 		Amount: -50
-		RequiresCondition: ruleset-classic && !ruleset-classic-yr
+		RequiresCondition: (ruleset-classic && !ruleset-classic-yr) && (!chronodisable)
 	Armament@classic:
 		LocalOffset: 640,0,1536
 		MuzzleSequence: muzzle
@@ -1995,7 +2246,7 @@ naflak:
 		RequiresCondition: ruleset-classic-yr
 	Power@classic-yr:
 		Amount: -50
-		RequiresCondition: ruleset-classic-yr
+		RequiresCondition: (ruleset-classic-yr) && (!chronodisable)
 	ProductionCostMultiplier@classic-yr:
 		Multiplier: 143
 		Prerequisites: classic.yr-rules
@@ -4867,6 +5118,78 @@ caairp:
 	Armor@classic:
 		Type: concrete
 		RequiresCondition: ruleset-classic && !ruleset-classic-yr
+	ParatroopersPower@Allies-classic:
+		PauseOnCondition: disabled || chronodisable
+		OrderName: AlliedParatroopers
+		Icons:
+			1: paradrop
+		Cursor: paradrop
+		BlockedCursor: ability-blocked
+		ChargeInterval: 9000
+		Names:
+			1: actor-caairp.power-allied-name
+		Descriptions:
+			1: actor-caairp.power-allied-description
+		AllowMultiple: true
+		SelectTargetSpeechNotification: SelectTarget
+		SelectTargetTextNotification: notification-select-target
+		EndChargeSpeechNotification: ParatroopersReady
+		EndChargeTextNotification: notification-paratroopers-ready
+		DropItems:
+			1: e1,e1,e1,e1,e1,e1,e1
+		QuantizedFacings: 8
+		UnitTypes:
+			1: alplane
+		SquadSizes:
+			1: 2
+		CameraActor: camera
+		Prerequisites:
+			1: techparadrops.allies
+		DisplayBeacon: True
+		BeaconPosters:
+			1: paraicon
+		ArrowSequence: arrow
+		ClockSequence: clock
+		UseDirectionalTarget: True
+		DirectionArrowAnimation: swdirection
+		DirectionArrowPalette: mouse
+		RequiresCondition: (ruleset-classic) && (enabled)
+	ParatroopersPower@Soviets-classic:
+		PauseOnCondition: disabled || chronodisable
+		OrderName: SovietParatroopers
+		Icons:
+			1: paradrop
+		Cursor: paradrop
+		BlockedCursor: ability-blocked
+		ChargeInterval: 9000
+		Names:
+			1: actor-caairp.power-soviet-name
+		Descriptions:
+			1: actor-caairp.power-soviet-description
+		AllowMultiple: true
+		SelectTargetSpeechNotification: SelectTarget
+		SelectTargetTextNotification: notification-select-target
+		EndChargeSpeechNotification: ParatroopersReady
+		EndChargeTextNotification: notification-paratroopers-ready
+		DropItems:
+			1: e2,e2,e2,e2,e2,e2,e2,e2,e2,e2
+		QuantizedFacings: 8
+		UnitTypes:
+			1: pdplane
+		SquadSizes:
+			1: 2
+		CameraActor: camera
+		Prerequisites:
+			1: techparadrops.soviets
+		DisplayBeacon: True
+		BeaconPosters:
+			1: paraicon
+		ArrowSequence: arrow
+		ClockSequence: clock
+		UseDirectionalTarget: True
+		DirectionArrowAnimation: swdirection
+		DirectionArrowPalette: mouse
+		RequiresCondition: (ruleset-classic) && (enabled)
 	DamageMultiplier@classic-yr-hp:
 		Modifier: 94
 		RequiresCondition: ruleset-classic-yr
@@ -4878,6 +5201,12 @@ caairp:
 		RequiresCondition: ruleset-classic-yr
 	Armor:
 		RequiresCondition: !(ruleset-classic && !ruleset-classic-yr) && !ruleset-classic-yr
+	ParatroopersPower@Allies:
+		RequiresCondition: !ruleset-classic && (enabled)
+	ParatroopersPower@Soviets:
+		RequiresCondition: !ruleset-classic && (enabled)
+	ParatroopersPower@PsiCorps:
+		RequiresCondition: !ruleset-classic && (enabled)
 
 cahosp:
 	GrantConditionOnPrerequisite@ruleset-classic:
@@ -6149,6 +6478,9 @@ dest:
 		RequiresCondition: !(ruleset-classic && !ruleset-classic-yr) && !ruleset-classic-yr && (rank-elite)
 	Armament@asw:
 		RequiresCondition: !(ruleset-classic && !ruleset-classic-yr) && !ruleset-classic-yr
+	Buildable:
+		Queue: Ship.Shared, Ship.Allies
+		Prerequisites: ~ship.allies, ~classic.hidden, ~techlevel.3
 
 aegis:
 	GrantConditionOnPrerequisite@ruleset-classic:
@@ -7454,9 +7786,6 @@ calunr01:
 	GrantConditionOnPrerequisite@ruleset-classic-yr:
 		Condition: ruleset-classic-yr
 		Prerequisites: classic.yr-rules
-	DamageMultiplier@classic-yr-hp:
-		Modifier: 25000
-		RequiresCondition: ruleset-classic-yr
 	RevealsShroudMultiplier@classic-yr:
 		Modifier: 60
 		RequiresCondition: ruleset-classic-yr
@@ -7468,9 +7797,6 @@ calunr02:
 	GrantConditionOnPrerequisite@ruleset-classic-yr:
 		Condition: ruleset-classic-yr
 		Prerequisites: classic.yr-rules
-	DamageMultiplier@classic-yr-hp:
-		Modifier: 10000
-		RequiresCondition: ruleset-classic-yr
 	RevealsShroudMultiplier@classic-yr:
 		Modifier: 60
 		RequiresCondition: ruleset-classic-yr
@@ -7659,7 +7985,7 @@ capowr:
 		RequiresCondition: ruleset-classic-yr
 	Power@classic-yr:
 		Amount: 200
-		RequiresCondition: ruleset-classic-yr
+		RequiresCondition: (ruleset-classic-yr) && (!disabled && !chronodisable)
 	Armor:
 		RequiresCondition: !ruleset-classic-yr
 	Power:
@@ -8231,9 +8557,12 @@ garobo:
 		Prerequisites: classic.yr-rules
 	Power@classic-yr:
 		Amount: -100
-		RequiresCondition: ruleset-classic-yr
+		RequiresCondition: (ruleset-classic-yr) && (!chronodisable)
 	Power:
 		RequiresCondition: !ruleset-classic-yr && (!chronodisable)
+	Buildable:
+		Queue: Building.Shared, Building.Allies
+		Prerequisites: ~building.allies, gaweap, ~classic.shown.yr, ~techlevel.3
 
 ggi:
 	GrantConditionOnPrerequisite@ruleset-classic:
@@ -8802,7 +9131,7 @@ yabrck:
 		RequiresCondition: ruleset-classic-yr
 	Power@classic-yr:
 		Amount: -10
-		RequiresCondition: ruleset-classic-yr
+		RequiresCondition: (ruleset-classic-yr) && (!chronodisable)
 	Armor:
 		RequiresCondition: !ruleset-classic-yr
 	Power:
@@ -8843,7 +9172,7 @@ yadept:
 		RequiresCondition: ruleset-classic-yr
 	Power@classic-yr:
 		Amount: -25
-		RequiresCondition: ruleset-classic-yr
+		RequiresCondition: (ruleset-classic-yr) && (!chronodisable)
 	ProductionCostMultiplier@classic-yr:
 		Multiplier: 160
 		Prerequisites: classic.yr-rules
@@ -8868,7 +9197,7 @@ yaggun:
 		RequiresCondition: ruleset-classic-yr
 	Power@classic-yr:
 		Amount: -50
-		RequiresCondition: ruleset-classic-yr
+		RequiresCondition: (ruleset-classic-yr) && (!chronodisable)
 	Armament@aa-0-classic-yr:
 		LocalOffset: 640,240,1024, 640,-240,1024
 		MuzzleSequence: muzzle
@@ -8995,7 +9324,7 @@ yatech:
 		RequiresCondition: ruleset-classic-yr
 	Power@classic-yr:
 		Amount: -100
-		RequiresCondition: ruleset-classic-yr
+		RequiresCondition: (ruleset-classic-yr) && (!chronodisable)
 	ProductionCostMultiplier@classic-yr:
 		Multiplier: 67
 		Prerequisites: classic.yr-rules
@@ -9020,7 +9349,7 @@ yaweap:
 		RequiresCondition: ruleset-classic-yr
 	Power@classic-yr:
 		Amount: -25
-		RequiresCondition: ruleset-classic-yr
+		RequiresCondition: (ruleset-classic-yr) && (!chronodisable)
 	Power:
 		RequiresCondition: !ruleset-classic-yr && (!chronodisable)
 
@@ -9033,7 +9362,7 @@ yayard:
 		Prerequisites: classic.yr-rules
 	Power@classic-yr:
 		Amount: -25
-		RequiresCondition: ruleset-classic-yr
+		RequiresCondition: (ruleset-classic-yr) && (!chronodisable)
 	Power:
 		RequiresCondition: !ruleset-classic-yr && (!chronodisable)
 
@@ -9841,6 +10170,11 @@ yaeast02-tr:
 	Buildable:
 		Prerequisites: ~building.psisouth, yadome, ~techlevel.2, ~AITowerRush, !classic.hidden.psi
 
+nabnkr:
+	Buildable:
+		Queue: Support.Shared, Support.Soviets
+		Prerequisites: ~building.sovietsorbaku, nahand, ~classic.shown.yr, ~techlevel.1
+
 smcv.colorpicker:
 	-GrantConditionOnPrerequisite@ruleset-classic:
 	-DamageMultiplier@classic-hp:
@@ -9992,6 +10326,20 @@ gaairb:
 		RequiresCondition: true
 	Power:
 		RequiresCondition: !chronodisable
+	AirstrikePower@leafletdrop:
+		RequiresCondition: true
+	AirstrikePowerRV@carpetbombing:
+		RequiresCondition: true
+	DetonateWeaponPower@chronogrizzly:
+		RequiresCondition: true
+	ParatroopersPower@paratanks:
+		RequiresCondition: true
+	GrantExternalConditionPower@forceshield:
+		RequiresCondition: true
+	AirstrikePowerRV@empulse:
+		RequiresCondition: true
+	DetonateWeaponPower@chronobomb:
+		RequiresCondition: true
 
 gatecb:
 	-GrantConditionOnPrerequisite@ruleset-classic:
@@ -10006,6 +10354,12 @@ gacspb:
 	-GrantConditionOnPrerequisite@ruleset-classic:
 	-DamageMultiplier@classic-hp:
 	-RevealsShroudMultiplier@classic:
+	-RA2ChronoshiftPower@chronoshift-classic:
+	-DetonateWeaponPower@chronoAI-classic:
+	RA2ChronoshiftPower@chronoshift:
+		RequiresCondition: !ai-control
+	DetonateWeaponPower@chronoAI:
+		RequiresCondition: ai-control
 
 napowb:
 	-GrantConditionOnPrerequisite@ruleset-classic:
@@ -10530,6 +10884,8 @@ cayard:
 	-Power@classic:
 	Power:
 		RequiresCondition: !chronodisable
+	SpawnActorPower@sonar:
+		RequiresCondition: true
 
 htk-ivans:
 	-GrantConditionOnPrerequisite@ruleset-classic:

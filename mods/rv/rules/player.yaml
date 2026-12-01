@@ -411,6 +411,11 @@ Player:
 		Values: classic-ra2
 		Factions: america, england, france, germany, korea, japan, belarus, poland, ukraine, aussie, china, turkey, canada, russia, iraq, vietnam, cuba, libya, chile, mexico, mongolia
 		Prerequisite: classic.hidden.ra2
+	LobbyOptionFactionPrerequisite@classic-shown-yr:
+		Option: ruleset
+		Values: classic-yr
+		Factions: america, england, france, germany, korea, japan, belarus, poland, ukraine, aussie, china, turkey, canada, russia, iraq, vietnam, cuba, libya, chile, mexico, mongolia
+		Prerequisite: classic.shown.yr
 	LobbyOptionFactionPrerequisite@classic-hidden-psi:
 		Option: ruleset
 		Values: classic-ra2, classic-yr

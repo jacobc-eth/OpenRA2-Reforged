@@ -629,6 +629,25 @@ ClassicRA2.PrismSupport:
 			Rocket: 0
 	-Warhead@ShieldUpgrade:
 
+ClassicRA2.atomic:
+	Inherits: atomic
+	Warhead@1Dam_impact:
+		Damage: 60000
+		Spread: 1c0
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 100
+			Light: 200
+			Medium: 100
+			Heavy: 100
+			Wood: 60
+			Steel: 100
+			Concrete: 8
+			Drone: 100
+			Rocket: 100
+	-Warhead@ShieldUpgrade:
+
 ClassicRA2.FlakWeaponCannon:
 	Inherits: FlakWeaponCannon
 	ReloadDelay: 20
