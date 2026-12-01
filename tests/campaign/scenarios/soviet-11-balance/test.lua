@@ -8,6 +8,9 @@
 --  2. Then the Kremlin must fall within AssaultTime seconds to what the player can field by then (one Nuclear
 --     Missile, 12 Rhinos, 4 Apocalypses, 6 Attack Dogs, 4 V3s and the two Kirovs). Before the YuriCap tuning
 --     (mission script) Yuri's guard grew to 120-190 Yuris and this failed with the Kremlin untouched.
+--     The player has scouted the Kremlin before the V3s and Kirovs are ordered at it (orders at a building the
+--     player never saw are dropped: a Hard run failed with the Kremlin untouched for 480 s when the tanks were
+--     mind-controlled before they came within sight of it).
 Base = {
 	{ "napowr", -8, -6 }, { "napowr", -8, -2 }, { "nanrct", -8, 2 }, { "nahand", 5, -6 }, { "narefn", 5, -1 },
 	{ "naweap", 5, 4 }, { "naradr", -4, 6 }, { "natech", 0, 7 },
@@ -144,11 +147,45 @@ StartAssault = function()
 		if not guns or n < fewest then guns, fewest = c, n end
 	end)
 	RVTest.Log("staging at " .. tostring(guns) .. " (" .. fewest .. " enemies within 9 cells)")
+	-- The player knows where the Kremlin is (the mission pings it every 3 minutes) and has had it in sight
+	-- before ordering artillery at it: a scouting run, modelled as a short look. Without it the V3s and Kirovs,
+	-- which can only be ordered at a building the player has seen, could only fire once the tanks had come
+	-- within sight of the Kremlin (one Hard run, tanks mind-controlled on the way: Kremlin untouched for 480 s).
+	local look = Actor.Create("camera.6c0", true, { Owner = USSR, Location = Kremlin.Location })
+	Trigger.AfterDelay(DateTime.Seconds(3), function() look.Destroy() end)
 	AssaultGroup = { }
 	for i, t in ipairs(Assault) do
 		AssaultGroup[#AssaultGroup + 1] = Actor.Create(t, true, { Owner = USSR, Location = guns + CVec.New(i % 5 - 2, math.floor(i / 5) - 2) })
 	end
 	Utils.Do(USSR.GetActorsByType("zep"), function(k) AssaultGroup[#AssaultGroup + 1] = k end)
+	-- What a failed assault lost its units to, and what hit the Kremlin.
+	AssaultLosses, KremlinDamage = { }, { }
+	Utils.Do(AssaultGroup, function(u)
+		Trigger.OnKilled(u, function(self, killer)
+			local k = self.Type .. "<" .. (killer and killer.Type or "?")
+			AssaultLosses[k] = (AssaultLosses[k] or 0) + 1
+		end)
+	end)
+	local kremlinHP = Kremlin.Health
+	Trigger.OnDamaged(Kremlin, function(self, attacker)
+		local t = attacker and (attacker.Type .. "@" .. attacker.Owner.Name) or "?"
+		KremlinDamage[t] = (KremlinDamage[t] or 0) + (kremlinHP - self.Health)
+		kremlinHP = self.Health
+	end)
+	local report
+	report = function()
+		if RVTest.Done or Kremlin.IsDead then return end
+		local mine, taken = { }, 0
+		Utils.Do(RA2.Alive(AssaultGroup), function(a)
+			if a.Owner == USSR then mine[a.Type] = (mine[a.Type] or 0) + 1 else taken = taken + 1 end
+		end)
+		local fmt = function(t) local p = { } for k, v in pairs(t) do p[#p + 1] = k .. "=" .. v end return table.concat(p, " ") end
+		local idleV3 = #Utils.Where(RA2.Alive(AssaultGroup), function(a) return a.Owner == USSR and (a.Type == "v3" or a.Type == "zep") and a.IsIdle end)
+		RVTest.Log("assault group: " .. fmt(mine) .. " (idle V3s/Kirovs " .. idleV3 .. "); mind-controlled " .. taken .. "; killed " .. fmt(AssaultLosses)
+			.. "; Kremlin damage " .. fmt(KremlinDamage))
+		Trigger.AfterDelay(DateTime.Seconds(30), report)
+	end
+	Trigger.AfterDelay(DateTime.Seconds(15), report)
 	RVTest.Screenshot("assault", Map.CenterOfCell(guns))
 	local push
 	push = function()
