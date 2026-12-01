@@ -151,7 +151,6 @@
 		Locomotor: naval
 		Voice: Move
 	SelectionDecorations:
-	ActorStatValues:
 	RevealsShroud:
 		Range: 8c0
 	# RevealsShroudToIntelligenceOwner:

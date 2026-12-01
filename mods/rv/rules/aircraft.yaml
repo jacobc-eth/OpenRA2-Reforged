@@ -1497,7 +1497,6 @@ hornet:
 		LandingDistance: 8c0
 	HasParent:
 	HitShape:
-	Interactable:
 	RenderVoxels:
 		NormalsPalette: ts-normals
 	RenderSprites:
@@ -1607,7 +1606,6 @@ asw:
 		LandingDistance: 8c0
 	HasParent:
 	HitShape:
-	Interactable:
 	RenderVoxels:
 		NormalsPalette: ts-normals
 	RenderSprites:

@@ -420,7 +420,7 @@ mtrp:
 		LocalOffset: 256,0,1024
 		PauseOnCondition: chronodisable || webdisable || dogstun
 		RequiresCondition: !rank-elite && heavymortars
-	Armament@elite:
+	Armament@elite-heavy:
 		Weapon: TrooperMortarHeavyE
 		Damage: 100
 		LocalOffset: 256,0,1024

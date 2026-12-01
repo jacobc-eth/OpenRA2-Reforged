@@ -575,7 +575,6 @@ yarefn:
 		DecorationHeight: 45
 	ActorStatValues:
 		Upgrades: upgrade.grinder_treads, upgrade.chaos_tank_compensators
-	ActorStatValues:
 		Stats: Armor, Sight, None, Damage, ReloadDelay, MaxRange
 
 yarfn2:
@@ -764,8 +763,6 @@ yagrnd:
 		HP: 90000
 	Armor:
 		Type: Wood
-	RevealsShroud:
-		Range: 8c0
 	Valued:
 		Cost: 600
 	Tooltip:

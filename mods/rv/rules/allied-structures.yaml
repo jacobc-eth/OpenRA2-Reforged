@@ -2316,9 +2316,6 @@ gapilb:
 		Dimensions: 2,3
 	RallyPoint:
 		Path: 3,2
-	Building:
-		Footprint: xx xx xx
-		Dimensions: 2,3
 	Exit@1Shared:
 		SpawnOffset: 0,768,0
 		ExitCell: 2,2
