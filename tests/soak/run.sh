@@ -7,6 +7,7 @@
 #   -m  wall-clock minutes per map        (default 10)
 #   -b  comma-separated bot types         (default: vengeful,vengeful)
 #   -s  game speed                         (default: ludicrous)
+#   -o  lobby options, id=value,...        (e.g. ruleset=classic-ra2)
 #
 # Uses the dev-only Launch.Bots / Launch.GameSpeed options of the engine fork: the local
 # client spectates and bots fill the playable slots. A map passes if the game is still
@@ -22,13 +23,15 @@ CONTENT="${RV_CONTENT_DIR:-${HOME}/.config/openra/Content}"
 MINUTES=10
 BOTS="vengeful,vengeful"
 SPEED="ludicrous"
+OPTIONS=""
 
-while getopts "m:b:s:" opt; do
+while getopts "m:b:s:o:" opt; do
 	case "${opt}" in
 	m) MINUTES="${OPTARG}" ;;
 	b) BOTS="${OPTARG}" ;;
 	s) SPEED="${OPTARG}" ;;
-	*) sed -n '2,10p' "$0"; exit 100 ;;
+	o) OPTIONS="${OPTARG}" ;;
+	*) sed -n '2,11p' "$0"; exit 100 ;;
 	esac
 done
 shift $((OPTIND - 1))
@@ -40,6 +43,7 @@ if [ "$1" = "all" ]; then
 	set -- $(cd "${ROOT}/mods/rv/maps" && ls -d *.oramap)
 fi
 
+. "${ROOT}/tests/lib/slots.sh"
 seconds=$((MINUTES * 60))
 failures=0
 for map in "$@"; do
@@ -50,13 +54,15 @@ for map in "$@"; do
 	set -- Engine.SupportDir="${support}" Launch.Map="${map}" Launch.Bots="${BOTS}" \
 		Launch.GameSpeed="${SPEED}" Graphics.Mode=Windowed Graphics.WindowedSize=640,480 \
 		Sound.Mute=True Game.Mod=rv
+	[ -n "${OPTIONS}" ] && set -- "$@" Launch.Options="${OPTIONS}"
 
+	rv_acquire_slot
 	if [ "${RV_TEST_VISIBLE:-0}" = "1" ]; then
-		( cd "${ROOT}" && SDL_VIDEODRIVER="${SDL_VIDEODRIVER:-wayland}" ./launch-game.sh "$@" ) > "${log}" 2>&1 &
+		( cd "${ROOT}" && SDL_VIDEODRIVER="${SDL_VIDEODRIVER:-wayland}" ${RV_LOWPRIO} ./launch-game.sh "$@" ) > "${log}" 2>&1 &
 	else
 		( cd "${ROOT}" && unset WAYLAND_DISPLAY && SDL_VIDEODRIVER=x11 EGL_PLATFORM=x11 LIBGL_ALWAYS_SOFTWARE=1 \
 			__GLX_VENDOR_LIBRARY_NAME=mesa __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json \
-			xvfb-run -a -s "-screen 0 640x480x24" ./launch-game.sh "$@" ) > "${log}" 2>&1 &
+			${RV_LOWPRIO} xvfb-run -a -s "-screen 0 640x480x24" ./launch-game.sh "$@" ) > "${log}" 2>&1 &
 	fi
 	pid=$!
 
@@ -92,6 +98,7 @@ for map in "$@"; do
 		pkill -P "${xr}" -x Xvfb 2>/dev/null
 	done
 	pkill -f "Engine.SupportDir=${support}" 2>/dev/null
+	rv_release_slot
 	kill "${pid}" 2>/dev/null
 	wait "${pid}" 2>/dev/null
 
