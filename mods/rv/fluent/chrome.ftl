@@ -197,10 +197,10 @@ button-production-types-scroll-down-tooltip = Scroll down
 
 ## mainmenu-prerelease-notification.yaml
 label-mainmenu-prerelease-notification-prompt-title = Welcome to OpenRA2 Reforged
-label-mainmenu-prerelease-notification-prompt-text-a = OpenRA2 Reforged is a fork of Romanov's Vengeance by MustaphaTR, a mod for
-label-mainmenu-prerelease-notification-prompt-text-b = OpenRA built on its Red Alert 2 mod, with many fixes and a stable engine.
-label-mainmenu-prerelease-notification-prompt-text-c = It adds the original Red Alert 2 campaign (Allied and Soviet missions 1-12),
-label-mainmenu-prerelease-notification-prompt-text-d = converted at startup from your own copy of Red Alert 2 and Yuri's Revenge.
+label-mainmenu-prerelease-notification-prompt-text-a = OpenRA2 Reforged is a fork of Romanov's Vengeance by MustaphaTR, built on
+label-mainmenu-prerelease-notification-prompt-text-b = OpenRA's Red Alert 2 mod, with many fixes and a stable engine.
+label-mainmenu-prerelease-notification-prompt-text-c = It adds the original RA2 campaign (Allied and Soviet 1-12), converted from
+label-mainmenu-prerelease-notification-prompt-text-d = your game files, and a lobby Ruleset option with classic RA2 / YR balance.
 label-mainmenu-prerelease-notification-prompt-text-e = This is a beta: expect bugs, balance changes and missing features.
 label-mainmenu-prerelease-notification-prompt-text-f = Some of Romanov's Vengeance's controls are easy to miss:
 label-mainmenu-prerelease-notification-prompt-text-g = Buildings that are not square can be rotated with (V) during placement.
