@@ -40,9 +40,10 @@ naflak:
 sub:
 	Buildable:
 		Prerequisites: ~ship.sovietsorbaku, ~techlevel.1
-	# Balance for RV's stats (measured in soviet-06-balance): RV's Typhoons never submerge, so the six
-	# carriers' Hornets sink them (29 of 30 Typhoons lost to Hornets, the fleet unharmed). In RA2 a submerged
-	# Typhoon is only hit by anti-submarine weapons (Ospreys, other subs): mirror that.
+	# RA2 behaviour RV lacks (not a stat, so the Classic RA2 ruleset doesn't provide it): RV's Typhoons never
+	# submerge, so the six carriers' Hornets sink them (soviet-06-balance before this: 29 of 30 Typhoons lost to
+	# Hornets, the fleet unharmed). In RA2 a submerged Typhoon is only hit by anti-submarine weapons (Ospreys,
+	# other subs): mirror that.
 	Targetable:
 		TargetTypes: Underwater
 
@@ -120,6 +121,22 @@ upgrade.bullet_proof_coats:
 upgrade.molotov_cocktails:
 	Buildable:
 		Prerequisites: ~disabled
+
+# The map's ore economy ([HARV] Storage=20, [CMIN] Storage=10, [Riparius] Value=50, [Cruentus] Value=100): half
+# the load per trip, each bale worth twice as much.
+harv:
+	StoresResources:
+		Capacity: 20
+
+cmin:
+	StoresResources:
+		Capacity: 10
+
+Player:
+	PlayerResources:
+		ResourceValues:
+			Ore: 50
+			Gems: 100
 
 # [CrateRules] SoloCrateMoney=5000: money crates hold 5000 credits.
 crate:

@@ -18,6 +18,13 @@ RVTest.Setup = function()
 	if RVTest.Done then return end
 
 	Trigger.OnPlayerLost(USSR, function() RVTest.Fail("player lost") end)
+	-- The German refinery whose capture gives a crate must survive until the test captures it.
+	Utils.Do(RA2.Tagged("Secret Crate CV"), function(r)
+		Trigger.OnKilled(r, function(self, killer)
+			if r.Owner == USSR then return end
+			RVTest.Fail("the German refinery (Secret Crate CV) was destroyed by " .. (killer and (killer.Type .. "@" .. killer.Owner.Name) or "?"))
+		end)
+	end)
 	Trigger.OnPlayerWon(USSR, function()
 		RVTest.Expect(USSR.IsObjectiveCompleted(LandingObjective), "objective 1 completed")
 		RVTest.Expect(USSR.IsObjectiveCompleted(DestroyObjective), "objective 2 completed")

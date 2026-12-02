@@ -60,8 +60,9 @@ MoneyDelta = { easy = 5000, normal = 0, hard = -5000 }
 TeamInterval = { easy = 90, normal = 60, hard = 40 }
 MaxTeams = { easy = 2, normal = 3, hard = 4 }
 
--- Once the Weather Control Device is online its base uses it on the player like any RA2 AI with a superweapon.
-StormInterval = { easy = 600, normal = 480, hard = 360 }
+-- Once the Weather Control Device is online its base uses it on the player like any RA2 AI with a superweapon,
+-- whenever it has recharged ([LightningStormSpecial] RechargeTime=10 minutes on every difficulty).
+StormInterval = { easy = 600, normal = 600, hard = 600 }
 
 -- Original labels used by this mission (the importer exports exactly the quoted names it finds):
 -- "MISSION:Sov10a" "MISSION:Sov10c" "MISSION:Sov10d" "MISSION:Objective1" "MISSION:Objective2" "Name:Storm"

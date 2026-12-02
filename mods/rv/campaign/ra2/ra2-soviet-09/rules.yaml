@@ -86,20 +86,23 @@ naradr:
 	Power:
 		Amount: 0
 
-# [PRES] Strength=10 (RA2 default 50, scaled to RV's 5000), Crushable=no, Fraidycat=no, Civilian=no: he stands
-# his ground. The mission is lost the moment he takes any damage.
+# [PRES] Strength=10 (RA2 default 50), Crushable=no, Fraidycat=no, Civilian=no: he stands his ground. The
+# Classic RA2 ruleset gives him no HP multiplier (RV's 5000 HP = RA2's 50), so 1000 HP = Strength 10.
+# The mission is lost the moment he takes any damage.
 pres:
 	Health:
 		HP: 1000
 	-ScaredyCat:
 	-Crushable:
 
-# [BlackHawkCannon] Damage=75 (RA2 default 35): the Alliance's Nighthawk hits more than twice as hard.
+# [BlackHawkCannon] Damage=75 (RA2 default 35): the Alliance's Nighthawk hits more than twice as hard. The
+# Classic RA2 ruleset arms it with ClassicRA2.BlackHawkCannon (Damage 2500 = 25 in RA2 units), so 300% gives
+# the map's 75.
 shad:
 	FirepowerMultiplier@sov09:
-		Modifier: 214
+		Modifier: 300
 
-# [MindControl] Range=8 (RA2 default 7; RV's Yuri: 7c0).
+# [MindControl] Range=8 (RA2 default 7; ClassicRA2.MindControl: 7c0).
 yuri:
 	RangeMultiplier@sov09:
 		Modifier: 115

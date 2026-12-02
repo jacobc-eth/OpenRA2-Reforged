@@ -38,9 +38,7 @@
 -- Reinforcements team type, which the enemy can't field. Team types no AI trigger uses (Conscripts4, Engineer
 -- Rush) stay unused.
 --
--- Tuning for RV (see tests/campaign/scenarios/soviet-11-balance): RV's Yuri mind-controls a tank per Yuri and
--- each one Yuri's house trains is copied by all eight Cloning Vats, which in RV left 120-190 Yuris round the
--- Kremlin and the mission unwinnable. The vats stop cloning once Yuri's house has YuriCap Yuris.
+-- Plays on the Classic RA2 ruleset (campaign/ra2/rules.yaml): no balance tuning beyond the map's own overrides.
 
 -- Seconds after the start for the timed triggers ("Elapsed Time").
 Schedule = {
@@ -66,9 +64,6 @@ KirovWaves = {
 	hard = { { 42, true }, { 41, true }, { 40, true }, { 49, false }, { 48, false }, { 49, false } }
 }
 KirovPings = { easy = { 42, 49 }, normal = { 41, 48 }, hard = { 40, 48 } }
-
--- Balance (RV): the most Yuris Yuri's house keeps; clones beyond this are not made.
-YuriCap = { easy = 20, normal = 30, hard = 40 }
 
 -- Original labels used by this mission (the importer exports exactly the quoted names it finds):
 -- "MISSION:Sov11a" "MISSION:Sov11b" "MISSION:Sov11d" "MISSION:Sov11k" "MISSION:Sov11f" "MISSION:All01q"
@@ -386,15 +381,10 @@ SetupEnemies = function()
 		StartAI(Occupied2, Occupied2Teams, Occupied2Defense, yard and yard.Location or RA2.WP(26))
 	end)
 
-	-- Balance (RV): the Cloning Vats stop copying Yuris once Yuri's house has YuriCap of them.
-	YuriClones, YuriClonesCapped = 0, 0
+	-- Yuris copied by the Cloning Vats (counted for the balance test).
+	YuriClones = 0
 	Trigger.OnAnyProduction(function(producer, produced)
 		if produced.Owner ~= YuriHouse or produced.Type ~= "yuri" or producer.Type ~= "naclon" then return end
-		if #YuriHouse.GetActorsByType("yuri") > YuriCap[Difficulty] then
-			YuriClonesCapped = YuriClonesCapped + 1
-			produced.Destroy()
-			return
-		end
 		YuriClones = YuriClones + 1
 	end)
 end

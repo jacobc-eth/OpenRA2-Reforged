@@ -1,15 +1,13 @@
--- Balance check for the beacon defence (the mission's key fight). After the opening harass waves, the
--- lab is captured with a mid-game army at the beacon (about what the starting credits, the ore and the
+-- Balance check for the beacon defence (the mission's key fight), with the original's build list (no Tesla
+-- Coils or Flak Cannons: the map puts them at TechLevel 6, the player has 5). After the opening harass waves,
+-- the lab is captured with a mid-game army at the beacon (about what the starting credits, the ore and the
 -- derricks buy by then): Yuri's reinforcements plus 16 Rhinos, 4 Flak Tracks, 6 Flak Troopers and 10
 -- Conscripts, which engage any enemy that comes near the beacon (a player reacting), and a War Factory's
--- output of two more Rhinos every 30 seconds.
+-- output of two Rhinos every 30 seconds.
 -- The opening is played like a player would: the MCV deploys at once, the Barracks trains a base guard
--- (6 Conscripts, 2 Flak Troopers) and the starting credits buy a Tesla Coil and a Flak Cannon for the base
--- (the Americans' AI teams come every 25 s on Hard, the Rocketeer harass at 3:20; a base with no defence for
--- 4 minutes was wiped out on Hard in about half the runs).
--- Once the beacon is the player's, it extends the build area like any structure: the War Factory's first two
--- minutes (eight Rhinos, 7200) go into four Tesla Coils and two Flak Cannons next to it (7400) instead, the
--- original's way to hold the beacon, plus Power Plants whenever power runs short; then the Rhinos follow.
+-- (6 Conscripts, 2 Flak Troopers) and the starting credits buy two Sentry Guns for the base.
+-- Once the beacon is the player's, it extends the build area like any structure: two Sentry Guns go up next to
+-- it, plus Power Plants whenever power runs short.
 -- The beacon must survive the 5-minute timer (attack waves every minute, every Allied unit hunting, the
 -- final rush) and the mission must be won.
 
@@ -63,8 +61,8 @@ RVTest.Setup = function()
 		end)
 	end
 	GuardBase()
-	-- Base defence from the starting credits (Tesla Coil 1500, Flak Cannon 700).
-	Utils.Do({ { 45, "tesla" }, { 70, "naflak" } }, function(b)
+	-- Base defence from the starting credits (two Sentry Guns).
+	Utils.Do({ { 45, "nalasr" }, { 70, "nalasr" } }, function(b)
 		Trigger.AfterDelay(DateTime.Seconds(b[1]), function()
 			local yard = USSR.GetActorsByType("nacnst")[1]
 			PlaceDefence(b[2], yard and yard.Location or base, 3, 6)
@@ -108,19 +106,18 @@ RVTest.Setup = function()
 			end
 			track()
 			Defend()
-			-- The War Factory's first two minutes go into defences next to the beacon, one every 20 s, with a
-			-- Power Plant (next to the beacon if there is room) whenever the next one would be short of power.
-			-- The Americans hunt the base too: power plants lost there are replaced the same way.
+			-- Two Sentry Guns next to the beacon, with a Power Plant (next to the beacon if there is room) whenever
+			-- power runs short. The Americans hunt the base too: power plants lost there are replaced the same way.
 			RA2.Every(10, function() EnsurePower(0) end, function() return RVTest.Done or PsychicBeacon.IsDead or BeaconDeployed end)
-			for i, t in ipairs({ "naflak", "tesla", "tesla", "naflak", "tesla", "tesla" }) do
-				Trigger.AfterDelay(DateTime.Seconds(20 * i), function()
+			for i, t in ipairs({ "nalasr", "nalasr" }) do
+				Trigger.AfterDelay(DateTime.Seconds(15 * i), function()
 					if RVTest.Done or PsychicBeacon.IsDead or BeaconDeployed then return end
-					EnsurePower(t == "tesla" and 75 or 30)
+					EnsurePower(0)
 					PlaceDefence(t, PsychicBeacon.Location, 2, 4)
 				end)
 			end
+			-- The War Factory's output: two Rhinos every 30 s.
 			RA2.Every(30, function()
-				if DateTime.GameTime < BeaconStart + DateTime.Seconds(120) then return end
 				Utils.Do({ "htnk", "htnk" }, function(t)
 					Defenders[#Defenders + 1] = Actor.Create(t, true, { Owner = USSR, Location = RA2.WP(28) + CVec.New(0, 3) })
 				end)
@@ -132,7 +129,7 @@ RVTest.Setup = function()
 				local parts = { }
 				for k, v in pairs(OpeningLosses) do parts[#parts + 1] = k .. "=" .. v end
 				RVTest.Log("player losses: " .. table.concat(parts, " ") .. "; defences " .. #Utils.Where(USSR.GetActors(), function(a)
-					return not a.IsDead and (a.Type == "tesla" or a.Type == "naflak") end) .. ", power " .. USSR.PowerState
+					return not a.IsDead and a.Type == "nalasr" end) .. ", power " .. USSR.PowerState
 					.. " (" .. USSR.PowerProvided .. "/" .. USSR.PowerDrained .. ", plants built " .. tostring(PowerPlants) .. ")")
 				RVTest.Log(string.format("beacon %d%% (min %d%%), defenders %d, allies %d, timer %s", math.floor(PsychicBeacon.Health * 100 / PsychicBeacon.MaxHealth),
 					MinHP, #RA2.Alive(Defenders), #Utils.Where(America.GetActors(), function(a) return a.HasProperty("Hunt") end), tostring(TimerRunning)))
@@ -172,7 +169,7 @@ end
 
 BuildTerrain = { Clear = true, Road = true, Rough = true, DirtRoad = true }
 -- Footprints (cells across) of the structures near the build sites; anything else static counts as 4x4.
-Footprint = { napsyb = 2, naradr = 2, nahand = 2, napowr = 3, nacnst = 4, tesla = 1, naflak = 1 }
+Footprint = { napsyb = 2, naradr = 2, nahand = 2, napowr = 3, nacnst = 4, nalasr = 1 }
 
 -- A defence on the free buildable cell closest to the centre, between minRange and maxRange cells away (the
 -- player's build area reaches 3 cells beyond a structure). Cells covered by a structure, prop or tree are
@@ -230,7 +227,7 @@ GuardBase = function()
 	Trigger.AfterDelay(DateTime.Seconds(2), GuardBase)
 end
 
--- Coils and Flak Cannons only fire with enough power: build a Power Plant when the surplus would drop below
+-- Defences only fire with enough power: build a Power Plant when the surplus would drop below
 -- need (one at a time; RV's plants give less power when damaged).
 EnsurePower = function(need)
 	if USSR.PowerProvided - USSR.PowerDrained >= need then return end

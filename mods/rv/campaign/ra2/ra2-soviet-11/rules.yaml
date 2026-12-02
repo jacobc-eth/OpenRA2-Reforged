@@ -15,7 +15,10 @@ World:
 		TechLevel: unrestricted
 
 # The original map's rule overrides:
-# [CARUS03] Strength=800 (RA2 default 1000; RV 150000 -> 120000), CanBeOccupied=no (applied by the importer).
+# [CARUS03] Strength=800 (RA2 default 1000), CanBeOccupied=no (applied by the importer). The Classic RA2 ruleset
+# scales the Kremlin's damage taken by 150% (RV's 150000 HP -> RA2's 1000), so 120000 HP takes the hits of 800.
+# Overrides with no effect: [NukePayload] Damage=600 and [BarrelExplosion] Damage=200 are rules.ini's defaults;
+# [OilExplosionWH] WallAbsoluteDestroyer is in the mission script.
 carus03:
 	Health:
 		HP: 120000

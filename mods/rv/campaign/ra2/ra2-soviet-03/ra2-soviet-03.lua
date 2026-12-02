@@ -31,20 +31,12 @@
 --     Annouce Win, Player Wins].
 --  Losing every unit and building also fails the mission [Player Lose Conditions].
 
--- Seconds between the American AI's production teams [AITriggerTypes] (RA2's team delays by difficulty).
-AITeamDelay = { easy = 75, normal = 45, hard = 25 }
+-- Seconds between the American AI's production teams [AITriggerTypes]: rules.ini [General] TeamDelays=2000,2500,3500
+-- frames (the map has no override), applied so that harder means more frequent teams, as in Soviet 04.
+AITeamDelay = { easy = 233, normal = 167, hard = 133 }
 
 -- Mission timer [Beacon Built: Timer Set 300].
 BeaconCountdown = 300
-
--- Balance for RV's unit stats: share of each final-rush team that is sent [Final Attack Teams]. The full
--- 74-unit rush overran a 40-unit defence and the beacon within a minute on every difficulty
--- (soviet-03-balance); see also the beacon's damage multipliers in rules.yaml. Hard was 0.67 (50 units): in
--- 4 of 5 Hard runs of a defence of ~20 units plus Tesla Coils and Flak Cannons at the beacon it overran the
--- defenders and levelled the beacon 10-15 s before the timer ran out (the GI squads deploy next to it). 0.55 sends 39 units (teams of six: 3,
--- of ten: 6) against Normal's 37 (3 and 5); Hard stays harder by the beacon's damage multiplier and the faster
--- AI teams (AITeamDelay).
-FinalRushScale = { easy = 0.34, normal = 0.5, hard = 0.55 }
 
 -- Original labels used by this mission (the importer exports exactly the quoted names it finds):
 -- "MISSION:Sov03a" "MISSION:Sov03b" "MISSION:Sov03c" "MISSION:Sov03d" "MISSION:Sov03e" "MISSION:Sov03aa"
@@ -222,8 +214,6 @@ BuildBeacon = function()
 			return
 		end
 		PsychicBeacon = Actor.Create("napsyb", true, { Owner = BeaconHandedOver and USSR or Comrades, Location = LabCell })
-		-- Balance for RV's stats: the beacon takes less damage, by difficulty (see rules.yaml).
-		PsychicBeacon.GrantCondition("sov03-" .. Difficulty)
 		BeaconBuilt()
 	end
 	place()
@@ -271,7 +261,7 @@ BeaconBuilt = function()
 			Trigger.AfterDelay(DateTime.Seconds(5), function()
 				if BeaconDeployed or BeaconLost then return end
 				FinalRush = true
-				Utils.Do(FinalTeams, function(t) SpawnTeam(t[1], t[2], FinalRushScale[Difficulty]) end)
+				Utils.Do(FinalTeams, function(t) SpawnTeam(t[1], t[2]) end)
 			end)
 		end)
 	end)
@@ -365,14 +355,9 @@ end
 
 -- Units for a team: infantry droppod teams are paradropped, everything else appears at the waypoint
 -- ("Reinforcement (team) [at waypoint]").
-SpawnTeam = function(name, wp, scale)
+SpawnTeam = function(name, wp)
 	local team = Teams[name]
 	local members = team.Units
-	if scale then
-		local count = math.max(1, math.floor(#members * scale + 0.5))
-		members = { }
-		for i = 1, count do members[i] = team.Units[i] end
-	end
 
 	local infantry, others = { }, { }
 	Utils.Do(members, function(u)
@@ -401,6 +386,7 @@ RunScript = function(units, script)
 			if PsychicBeacon and not PsychicBeacon.IsDead then
 				u.AttackMove(PsychicBeacon.Location, 3)
 				u.Attack(PsychicBeacon, true, true)
+				DropOrdersOnDefection(u)
 			end
 			IdleHunt(u)
 		elseif script == "power" then
@@ -421,6 +407,22 @@ RunScript = function(units, script)
 			IdleHunt(u)
 		end
 	end)
+end
+
+-- A unit that changes sides (mind-controlled by the player's Psi-Corps troopers) drops its forced attack on the
+-- beacon, like a mind-controlled unit in RA2 drops its team mission.
+DropOrdersOnDefection = function(u)
+	local owner = u.Owner
+	local check
+	check = function()
+		if u.IsDead then return end
+		if u.Owner ~= owner then
+			u.Stop()
+			return
+		end
+		Trigger.AfterDelay(DateTime.Seconds(1), check)
+	end
+	check()
 end
 
 PlayerTarget = function(types)

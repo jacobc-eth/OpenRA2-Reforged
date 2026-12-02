@@ -84,11 +84,13 @@ WipeOut = function()
 	-- Orders can only target what the player sees: close in with attack-move, attack once close.
 	local go = function(u, t, range)
 		local dx, dy = u.Location.X - t.Location.X, u.Location.Y - t.Location.Y
-		if math.abs(dx) + math.abs(dy) <= range then
+		-- Head for a free cell on this side of the building (its own cells can't be pathed to).
+		local approach = CPos.New(t.Location.X + clamp(dx), t.Location.Y + clamp(dy))
+		local there = math.abs(u.Location.X - approach.X) + math.abs(u.Location.Y - approach.Y) <= 2
+		if there or math.abs(dx) + math.abs(dy) <= range then
 			u.Attack(t, true, true)
 		else
-			-- Head for a free cell on this side of the building (its own cells can't be pathed to).
-			u.AttackMove(CPos.New(t.Location.X + clamp(dx), t.Location.Y + clamp(dy)), 2)
+			u.AttackMove(approach, 2)
 		end
 	end
 	local order

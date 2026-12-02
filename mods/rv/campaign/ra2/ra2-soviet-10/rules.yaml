@@ -133,7 +133,9 @@ upgrade.radioactive_bombs:
 	Buildable:
 		Prerequisites: ~disabled
 
-# [GAWEAT] Strength=200 (RA2 default 1000; scaled from RV's 120000), Armor=wood. [GATECH] Power=0.
+# [GAWEAT] Strength=200 (RA2 default 1000), Armor=wood. [GATECH] Power=0. The Classic RA2 ruleset scales the
+# device's damage taken by 120% (RV's 120000 HP -> RA2's 1000), so 24000 HP takes the hits of Strength 200;
+# its classic armour is not overridden, so Wood here is what the classic weapons hit.
 gaweat:
 	Health:
 		HP: 24000

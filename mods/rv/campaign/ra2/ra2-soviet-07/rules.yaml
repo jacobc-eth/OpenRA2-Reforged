@@ -81,6 +81,8 @@ nasilo:
 		Prerequisites: ~disabled
 
 # The map's [NATECH]: TechLevel=-1, Strength=750 (RA2's 500, so 1.5x RV's 75000 HP), concrete armour, Unsellable.
+# The Classic RA2 ruleset scales damage to the lab by 150% (RV's 75000 HP / RA2's 500 x100), so 112500 HP takes
+# 75000 classic damage = the map's 750; its Armor@classic isn't overridden, so Concrete below applies.
 natech:
 	Buildable:
 		Prerequisites: ~disabled
@@ -89,14 +91,16 @@ natech:
 	Armor:
 		Type: Concrete
 	-Sellable:
-	# Balance (soviet-07-balance): the final wave's six Harriers go straight for the lab and took 41-74% of it (strikes
-	# plus crashing wrecks) through two Flak Cannons and 40 Flak Troopers on every difficulty. On Easy the lab takes
-	# less damage (the script grants the condition).
-	ExternalCondition@easy:
-		Condition: sov07-easy
-	DamageMultiplier@easy:
-		Modifier: 60
-		RequiresCondition: sov07-easy
+
+# RA2's Harrier carries one salvo of two Mavericks per sortie ([ORCA] Ammo=1, [Maverick] Burst=2: 2 x 150 at 75%
+# against concrete = 225, so it takes four Harriers to destroy the map's 750-strength lab); RV's carries three
+# single missiles (AmmoPool 3), which the Classic RA2 ruleset doesn't convert (it converts HP, damage, rate of fire
+# and range). In soviet-07-balance on Hard (the final wave sends ten Harriers) two Harriers that got through
+# delivered 101250 of the lab's 112500 HP. Not mission tuning but RA2's payload, missing from the shared
+# overlay (rulesets.yaml would be the right place):
+orca:
+	AmmoPool:
+		Ammo: 2
 
 # The map's ore economy ([HARV] Storage=20, [CMIN] Storage=10, [Riparius] Value=50, [Cruentus] Value=100): half
 # the load per trip, each bale worth twice as much.

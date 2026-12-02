@@ -24,7 +24,12 @@
 --  Losing every unit and building fails the mission [Enable Mission Fail].
 
 AttackGroupSize = { easy = 0, normal = 1, hard = 2 }
-AttackDelay = { easy = 0, normal = 20, hard = 12 }
+-- Seconds between the GIs the American Barracks trains: the map's [General] TeamDelays=1000,750,500 frames
+-- (67/50/33 s) between AI teams, spread over the team's members (Hard: two GIs every 33 s).
+AttackDelay = { easy = 0, normal = 50, hard = 17 }
+
+-- The map's [General] CampaignMoneyDeltaEasy=1500 / CampaignMoneyDeltaHard=-1500 (starting credits 5500).
+MoneyDelta = { easy = 1500, normal = 0, hard = -1500 }
 
 PentagonTypes = { "cawa2a", "cawa2b", "cawa2c", "cawa2d" }
 
@@ -52,6 +57,7 @@ WorldLoaded = function()
 
 	RA2.InitPlayer(USSR)
 	Difficulty = Difficulty or "normal"
+	USSR.Cash = math.max(0, USSR.Cash + (MoneyDelta[Difficulty] or 0))
 
 	MCV = USSR.GetActorsByType("smcv")[1]
 	Pentagon = Civilians.GetActorsByTypes(PentagonTypes)

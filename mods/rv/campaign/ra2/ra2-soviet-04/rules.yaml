@@ -103,8 +103,8 @@ Player:
 			Ore: 50
 			Gems: 100
 
-# The map's own rule overrides: [155mm] Range=10 (RA2 default 8), the Allied destroyers' guns reach a
-# quarter further.
+# The map's own rule overrides: [155mm] Range=10 (RA2 default 8, which the Classic RA2 ruleset's
+# ClassicRA2.155mm already has): the Allied destroyers' guns reach a quarter further, 10 cells.
 dest:
 	RangeMultiplier@SOV04:
 		Modifier: 125

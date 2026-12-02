@@ -191,8 +191,6 @@ WorldLoaded = function()
 	Lab = RA2.Tagged("LabSpied")[1]
 	Truck = RA2.Tagged("PropagandaTruckDestroyed")[1]
 	Outpost = RA2.Tagged("CapturedOutpost")[1]
-	-- Balance for RV's stats: the lab takes less damage on Easy (see rules.yaml).
-	if Difficulty == "easy" then Lab.GrantCondition("sov07-easy") end
 	Fired = { }
 	TeamsSent = 0
 	SentByName = { }

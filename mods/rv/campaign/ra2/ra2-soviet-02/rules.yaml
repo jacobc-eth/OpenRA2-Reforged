@@ -12,21 +12,95 @@ World:
 	MapOptions:
 		TechLevel: low
 
-# The original map's rule overrides ([SAPC] TechLevel=11, [FLAKT] TechLevel=-1, [NARADR] Power=1,
-# [GAREFN] Power=0): no amphibious transports or Flak Troopers for the player, and the radar handed over on
-# the hill and the refineries don't need power.
-sapc:
-	Buildable:
-		Prerequisites: ~disabled
+# The original map's rule overrides, relative to the Classic RA2 ruleset the campaign plays with (its overlay
+# already turns RV's stats into RA2's; these multipliers apply on top of it).
 
+# Build list: the player house (Confederation) has TechLevel=3; the map sets [NARADR] TechLevel=4, [SAPC] 11,
+# [FLAKT], [V3] -1, [SUB] 3, [DOG] 1. That leaves the Tesla Reactor, Barracks, Ore Refinery, War Factory, Naval
+# Yard, Sentry Gun and walls; Conscript, Attack Dog, Engineer; War Miner, Rhino Tank, Flak Track and Typhoon Attack
+# Sub. No amphibious transports, Flak Troopers, Tesla Troopers, Terror Drones, Sea Scorpions, Flak Cannons or MCVs;
+# the radar on the hill is handed over, not built.
 flakt:
 	Buildable:
 		Prerequisites: ~disabled
 
+naflak:
+	Buildable:
+		Prerequisites: ~disabled
+
+shk:
+	Buildable:
+		Prerequisites: ~disabled
+
+dron:
+	Buildable:
+		Prerequisites: ~disabled
+
+hyd:
+	Buildable:
+		Prerequisites: ~disabled
+
+smcv:
+	Buildable:
+		Prerequisites: ~disabled
+
+# [NARADR] Power=1 and [GAREFN] Power=0 (RA2: -50 each): the radar handed over on the hill and the refineries
+# don't need power. The classic ruleset's power is the Power@classic trait.
 naradr:
-	Power:
-		Amount: 0
+	Buildable:
+		Prerequisites: ~disabled
+	Power@classic:
+		Amount: 1
 
 garefn:
-	Power:
+	Power@classic:
 		Amount: 0
+
+# [NAYARD] Strength=1200 (RA2: 1500).
+nayard:
+	DamageMultiplier@SOV02:
+		Modifier: 125
+
+# [SAPC] Strength=800 (RA2: 300): the landing craft take 37.5% damage.
+sapc:
+	Buildable:
+		Prerequisites: ~disabled
+	DamageMultiplier@SOV02:
+		Modifier: 38
+
+# [VLAD] Strength=10000, Speed=9 (RA2: 1500, 8). The classic ruleset leaves General Vladimir's Dreadnought at RV's
+# stats (250000 HP, RA2's 25-cell missiles), so: 1000000 HP.
+# Not mirrored: [DredLauncher] Range=35 and [DMISLWH] Verses (wood and concrete 10%, RA2: 85%/28%). Weapons can't be
+# redefined per mission, and the longer range without the warhead's weakness against buildings let Vladimir
+# level the German refineries from his anchorage (soviet-02-win-path).
+vlad:
+	DamageMultiplier@SOV02:
+		Modifier: 25
+	SpeedMultiplier@SOV02:
+		Modifier: 112
+
+# [CATECH01] Strength=400 (RA2: 1000).
+catech01:
+	DamageMultiplier@SOV02:
+		Modifier: 250
+
+# [GASAND] Strength=50 (RA2: 100).
+gasand:
+	DamageMultiplier@SOV02:
+		Modifier: 200
+
+# The map's ore economy ([HARV] Storage=20, [CMIN] Storage=10, [Riparius] Value=50, [Cruentus] Value=100; RA2 and
+# RV: 40/20/25/50): half the load per trip, each bale worth twice as much.
+harv:
+	StoresResources:
+		Capacity: 20
+
+cmin:
+	StoresResources:
+		Capacity: 10
+
+Player:
+	PlayerResources:
+		ResourceValues:
+			Ore: 50
+			Gems: 100
