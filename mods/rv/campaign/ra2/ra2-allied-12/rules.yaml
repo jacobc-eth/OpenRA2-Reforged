@@ -19,6 +19,16 @@ World:
 # IFV, Mirage, Prism Tank, Chrono Miner, MCV, Harrier, Nighthawk; Destroyer, Aegis, Carrier, Dolphin,
 # Amphibious Transport. Tanya is not ([TANY] TechLevel=-1). RV-only units, structures and upgrades with no RA2
 # counterpart are switched off.
+
+# [GHOST] TechLevel=5 makes the SEAL buildable (RA2 needs a Barracks and an Air Force Command); the Classic RA2
+# ruleset hides it (TechLevel=-1 in RA2's rules), so the RV prerequisites are restored without that.
+# [MP5] Range=8 (RA2 and the Classic RA2 ruleset: 6): the SEALs' submachine guns reach a third further.
+ghost:
+	Buildable:
+		Prerequisites: ~infantry.america, gaairc, ~techlevel.3
+	RangeMultiplier@ALL12:
+		Modifier: 133
+
 ggi:
 	Buildable:
 		Prerequisites: ~disabled
@@ -96,39 +106,33 @@ upgrade.predator_missiles:
 		Prerequisites: ~disabled
 
 # The map's own rule overrides:
-# [TANY] TechLevel=-1 (see above) and Strength=250 (RA2 default 125): the Tanya of the finale.
+# [TANY] TechLevel=-1 (see above), Strength=250 (RA2: 125), Speed=6 (RA2: 5), Primary=MP5 with the map's [MP5]
+# Range=8 (her own DoublePistols: same damage and rate, Range=6): the Tanya of the finale. The Classic RA2 ruleset
+# scales RV's 15000 HP to RA2's 125 (DamageMultiplier 120), so 30000 HP gives 250; RV's speed is RA2's, so x1.2;
+# her elite pistols (125 damage, rate 10, range 8) are the map's MP5.
 tany:
 	Buildable:
 		Prerequisites: ~disabled
 	Health:
 		HP: 30000
+	SpeedMultiplier@ALL12:
+		Modifier: 120
+	Armament@primary-classic:
+		Weapon: ClassicRA2.DoublePistolsE
+	Armament@opentopped-classic:
+		Weapon: ClassicRA2.DoublePistolsE
 
 # [TESLA] Power=-10: the coil compound's 15 Tesla coils run on its single Tesla Reactor (objective 1 is to
-# destroy it; without power they shut down).
-# Balance: RA2's coils reach 7 cells ([CoilBolt] Range=7), RV's 8. At 8 the SEALs' scattered landing spots
-# around waypoint D lie inside the compound's coil range and two of the three SEALs were killed within a second
-# of touching down (measured in allied-12-balance); at 7 the drop zone is out of reach, as in the original.
+# destroy it; without power they shut down). The Classic RA2 ruleset keeps RV's -75.
+# RA2's coils reach 7 cells ([CoilBolt] Range=7); RV's and the Classic RA2 ruleset's (OpenRA's RA2 mod) 8. At 8
+# the SEALs' landing spots around waypoint D lie inside the compound's coil range: in allied-12-balance two of
+# the three SEALs were killed by coils within a second of touching down (RV and Classic RA2 rulesets alike, Easy
+# and Hard); at 7 the drop zone is out of reach, as in the original.
 tesla:
 	Power:
 		Amount: -10
 	RangeMultiplier@ALL12:
 		Modifier: 87
-
-# The Soviet AI's Kirovs [AITriggerTypes Kirov Medium/Hard]: RV's Kirov has 200x RA2's Strength (2000 -> 400000)
-# and its BlimpBomb 300x RA2's damage (250 -> 75000), against 100x for the tanks it fights (Rhino 400 -> 40000,
-# Grizzly 300 -> 30000). The original's Kirovs are mirrored at the tanks' ratio: 200000 HP, bombs at 33%
-# (25000). With RV's, one Kirov killed 21 units before IFVs and Patriots brought it down, or 58
-# units when it outlived the Patriots, and the siege stalled on Normal and Hard (allied-12-balance-guard).
-zep:
-	Health:
-		HP: 200000
-	FirepowerMultiplier@ra2:
-		Modifier: 33
-
-# [MP5] Range=8 (RA2 default 6): the SEALs' submachine guns reach a third further.
-ghost:
-	RangeMultiplier@ALL12:
-		Modifier: 133
 
 # [MultiSpecial] RechargeTime=20 and [IronCurtainSpecial] RechargeTime=10 (minutes).
 namisl:

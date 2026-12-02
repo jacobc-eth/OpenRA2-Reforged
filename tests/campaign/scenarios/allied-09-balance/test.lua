@@ -1,6 +1,6 @@
 -- The fight the mission hinges on: five elite SEALs against the village and the prison camp guards. Modelled as
--- a reacting player: the SEALs clear the camp (wp18) and then the vehicle pen (wp13), attacking whatever comes
--- close. Passes if both groups of prisoners are freed with at least three SEALs left. Also checks that the
+-- a reacting player: the SEALs clear the camp (wp18) and then the vehicle pen (wp13), shooting the infantry that
+-- comes close, with the freed Grizzlies as escort against the Flak Tracks. Passes if both groups of prisoners are freed with at least three SEALs left. Also checks that the
 -- pyramids stay dormant while their unpowered house owns them (RA2: Powered=yes, Power=-100, no power plants).
 
 local log = function(msg) RVTest.Log(string.format("%4ds ", math.floor(DateTime.GameTime / 25)) .. msg) end
@@ -10,17 +10,36 @@ local function seals()
 	return Utils.Where(SEALs, function(u) return not u.IsDead end)
 end
 
+-- The SEALs' MP5s only hurt infantry (RA2: 1% against vehicles), so they shoot the soldiers and dogs; the two
+-- Grizzlies freed from the vehicle pen deal with the Flak Track patrols (Normal/Hard) near the SEALs.
+local Infantry = { e1 = true, e2 = true, shk = true, dog = true, flakt = true, deso = true, engineer = true }
+local function nearestFoe(cell, range, filter)
+	local best, bd
+	Utils.Do(RA2.ActorsNear(cell, range, function(a)
+		return (a.Owner == BadGuy1 or a.Owner == BadGuy2) and a.HasProperty("Move") and a.HasProperty("Health") and filter(a)
+	end), function(a)
+		local d = math.abs(a.Location.X - cell.X) + math.abs(a.Location.Y - cell.Y)
+		if not best or d < bd then best, bd = a, d end
+	end)
+	return best
+end
+
 local function react()
 	Utils.Do(seals(), function(u)
 		if not u.IsIdle then return end
-		local best, bd
-		Utils.Do(RA2.ActorsNear(u.Location, 7, function(a)
-			return (a.Owner == BadGuy1 or a.Owner == BadGuy2) and a.HasProperty("Move") and a.HasProperty("Health")
-		end), function(a)
-			local d = math.abs(a.Location.X - u.Location.X) + math.abs(a.Location.Y - u.Location.Y)
-			if not best or d < bd then best, bd = a, d end
-		end)
+		local best = nearestFoe(u.Location, 7, function(a) return Infantry[a.Type] end)
 		if best then u.Attack(best, true, false) end
+	end)
+	if not VehiclesFreed then return end
+	local lead = seals()[1]
+	Utils.Do(RA2.Alive(RA2.Tagged("POW Vehicles Freed")), function(t)
+		if t.Owner ~= Allies or not t.IsIdle then return end
+		local foe = lead and nearestFoe(lead.Location, 10, function(a) return not Infantry[a.Type] end)
+		if foe then
+			t.AttackMove(foe.Location, 1)
+		elseif lead and math.abs(t.Location.X - lead.Location.X) + math.abs(t.Location.Y - lead.Location.Y) > 4 then
+			t.AttackMove(lead.Location, 3)
+		end
 	end)
 end
 

@@ -27,9 +27,13 @@ LibertyIsland = function()
 	RVTest.WaitFor("island GIs join the player", 3, function() return #IslandGIs.GetActors() == 0 and gis > 0 end, function()
 		RVTest.WaitFor("V3 attacks the statue", 15, function() return LibertyV3 ~= nil end, function()
 			RVTest.WaitFor("paratroopers landed", 40, function() return (RA2.Landed or 0) > 0 end, function() end)
-			Statue.Kill()
-			RVTest.WaitFor("Harriers sent", 10, function() return #FortBradley.GetActorsByType("orca") > 0 end, function() end)
-			RVTest.WaitFor("Fort Bradley objective", 75, function() return FortObjective ~= nil end, Fort)
+			-- The map's armour makes one V3 hit destroy the statue ([V3WH] 50000% vs special_1).
+			local hp = Statue.Health .. "/" .. Statue.MaxHealth
+			RVTest.WaitFor("the V3 destroys the statue", 90, function() return Statue.IsDead end, function()
+				RVTest.Log("statue had " .. hp .. " HP when the V3 arrived")
+				RVTest.WaitFor("Harriers sent", 10, function() return #FortBradley.GetActorsByType("orca") > 0 end, function() end)
+				RVTest.WaitFor("Fort Bradley objective", 75, function() return FortObjective ~= nil end, Fort)
+			end)
 		end)
 	end)
 end

@@ -29,6 +29,9 @@
 ParaInterval = { easy = 160, normal = 130, hard = 100 }
 AttackGroupSize = { easy = 2, normal = 5, hard = 10 }
 
+-- [General] CampaignMoneyDeltaEasy/Hard.
+MoneyDelta = { easy = 1500, normal = 0, hard = -1500 }
+
 SovietBaseTypes = { "nacnst", "napowr", "nahand", "narefn", "naradr", "naweap", "nayard", "nadept", "naheli",
 	"nanrct", "natech", "naclon", "napsis", "nairon", "namisl", "naflak", "nalasr", "nabnkr", "naindp" }
 
@@ -53,6 +56,7 @@ WorldLoaded = function()
 
 	RA2.InitPlayer(Allies)
 	Difficulty = Difficulty or "normal"
+	Allies.Cash = math.max(0, Allies.Cash + MoneyDelta[Difficulty])
 
 	Tanya = RA2.Tagged("Enable Failure")[1]
 	Statue = RA2.Tagged("Enable Failure 2")[1]
@@ -183,6 +187,13 @@ SetupStatue = function()
 			warned = true
 			RA2.Message("MISSION:All01x", HSLColor.Red)
 			RA2.Ping(0, HSLColor.Red)
+		end
+	end)
+
+	-- The map gives the statue armour the V3's warhead does 50000% against: one V3 hit destroys it.
+	Trigger.OnDamaged(Statue, function(self, attacker)
+		if not StatueCritical and not Statue.IsDead and attacker and string.sub(attacker.Type, 1, 2) == "v3" then
+			Statue.Kill()
 		end
 	end)
 

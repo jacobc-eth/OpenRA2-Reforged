@@ -1,6 +1,6 @@
 -- The fight Objective 1 hinges on, played the way the map's hints mean it, as a reacting player: Tanya fights her
 -- way north from the landing site through the Red base's patrols ([Red Patrol 1-7], the Spy hunters) to the south
--- gate, staying out of reach of the powered Tesla Coils that flank it (two volleys kill her), and shoots what comes
+-- gate, staying out of reach of the powered Tesla Coils that flank it (one 3-bolt volley kills her), and shoots what comes
 -- out. Then disguised Spies walk through the gate towards a Tesla Reactor (dogs see through disguises: a Spy with a
 -- dog on him runs back to Tanya as bait). Once one is in ([Hint: Power Plant 1/2]: the base's power goes out for
 -- 67 s), Tanya runs in to the Battle Lab's entrance while the coils are dark and covers the next Spy into the lab
@@ -11,7 +11,7 @@ local log = function(msg)
 		.. " at " .. TanyaCell.X .. "," .. TanyaCell.Y .. ")")
 end
 
--- A player keeps Tanya out of the reach of powered Tesla Coils (range 6.9 cells here; two volleys kill her), with a margin.
+-- A player keeps Tanya out of the reach of powered Tesla Coils (range 6.9 cells here; one volley kills her), with a margin.
 local coilSafe = function(cell)
 	if RedTeam.PowerState ~= "Normal" then return true end
 	return #RA2.ActorsNear(cell, 10, function(a) return a.Type == "tesla" and a.Owner == RedTeam end) == 0
@@ -251,17 +251,20 @@ Cover = function()
 		end)
 	end)
 
+	-- The player starts Tanya back 40 s into the 67 s blackout: the walk out from the lab past the gate coils takes
+	-- up to 20 s under fire, and one classic coil volley (3 x 20000 at her doubled HP) kills her.
+	FallBackAfter = 40
 	-- The coils are dark: Tanya runs in through the gate and round the lab's compound to its entrance (north side),
 	-- shooting the dogs of the lab patrol ([Red Patrol 4]), while the next Spy walks in behind her. If the blackout
 	-- is about to end before he is in, she gets back out of the coils' reach and another Spy goes for a reactor.
 	escort = function()
 		walkPath(Tanya, { gate, inside, CPos.New(114, 57), CPos.New(113, 48) }, function() log("Tanya at the Battle Lab's entrance") end,
-			function() return DateTime.GameTime - outageAt > DateTime.Seconds(50) end)
+			function() return DateTime.GameTime - outageAt > DateTime.Seconds(FallBackAfter) end)
 		sendSpies(Lab, "lab", function() return LabInfiltrated or not outage end)
 		local back
 		back = function()
 			if RVTest.Done or Tanya.IsDead or LabInfiltrated then return end
-			if DateTime.GameTime - outageAt <= DateTime.Seconds(50) then return Trigger.AfterDelay(DateTime.Seconds(1), back) end
+			if DateTime.GameTime - outageAt <= DateTime.Seconds(FallBackAfter) then return Trigger.AfterDelay(DateTime.Seconds(1), back) end
 			log("blackout ending: Tanya falls back to the gate")
 			Tanya.Stop()
 			walkPath(Tanya, { CPos.New(114, 57), inside, gate, watch }, function()

@@ -13,8 +13,9 @@
 -- Every fourth unit bought is an IFV (every other one while a Kirov is about), lost base structures are
 -- rebuilt one at a time, when a Kirov comes over the army or the base the IFVs focus on it while the rest
 -- move out from under it, and when an attack team reaches the base the army breaks off and defends it. Without base defence and anti-air the base, or every new unit at the rally
--- point, was lost in some Hard runs: Hard sends two Kirovs at a time at the player's War Factory, and RV's
--- Kirov has 200x RA2's Strength and 300x its bomb damage (tanks: 100x); one Kirov left alone killed 58 units.
+-- point, was lost in some Hard runs: Hard sends two Kirovs at a time at the player's War Factory (measured with
+-- RV's stats, whose Kirov has 200x RA2's Strength and 300x its bomb damage: one Kirov left alone killed 58 units;
+-- the Classic RA2 ruleset now gives it RA2's 2000/250 at the same 100x scale as the tanks).
 -- Pass: the Black Guard falls with the Kremlin standing within 35 minutes of the push (the map's par times are
 -- 50/90/130 minutes for the whole mission). The reactor is removed by script (allied-12-balance covers that
 -- fight) and the chrono timers are shortened.

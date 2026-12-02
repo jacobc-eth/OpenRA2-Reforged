@@ -44,6 +44,9 @@ UnitBuildTime = { easy = 6, normal = 4, hard = 3 }
 TeamInterval = { easy = 75, normal = 50, hard = 35 }
 MaxAttackTeams = { easy = 1, normal = 2, hard = 3 }
 
+-- [General] CampaignMoneyDeltaEasy/Hard.
+MoneyDelta = { easy = 5000, normal = 0, hard = -5000 }
+
 -- Original labels used by this mission (the importer exports exactly the quoted names it finds):
 -- "MISSION:All03a" "MISSION:All03c" "MISSION:All03d" "MISSION:All03e" "MISSION:All03f" "MISSION:All03g"
 -- "MISSION:All03h" "MISSION:All03i" "MISSION:All03j" "MISSION:All03m" "MISSION:All04h" "MISSION:Sov11g"
@@ -70,6 +73,7 @@ WorldLoaded = function()
 
 	RA2.InitPlayer(Allies)
 	Difficulty = Difficulty or "normal"
+	Allies.Cash = math.max(0, Allies.Cash + MoneyDelta[Difficulty])
 
 	Beacon = RA2.Tagged("BeaconDestroyed")[1]
 	WhiteHouse = RA2.Tagged("WhiteHouseDestroyed")[1]

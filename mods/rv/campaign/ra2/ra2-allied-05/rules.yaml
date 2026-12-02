@@ -94,29 +94,26 @@ upgrade.advanced_coolants:
 	Buildable:
 		Prerequisites: ~disabled
 
-# [TANY] Strength=250 (RA2 125), Armor=flak, Speed=6 (5): a sturdier, faster Tanya for this commando mission.
-# The map doubles her so that she lives through one Tesla Coil hit: RA2 [CoilBolt] (Electric warhead, 100% vs flak)
-# deals 200 = 80% of 250. RV's CoilBolt deals 7500 at 1000% vs infantry, in a burst of 3 (AttackTesla MaxCharges),
-# 225000 per volley, which kills even the doubled Tanya (30000) seven times over. Every other weapon in her fights
-# is close to RA2 at its base damage, so her armour class here is one no RV weapon lists (every weapon hits at
-# 100%, as RA2's warheads hit flak): a coil volley 3 x 7500 = 22500 = 75% of her HP (RA2 80%), Conscript 1500 = 5%
-# (RA2 M1Carbine 15 x SA 80% = 12 = 4.8%), Shock Trooper 5000 = 17% (RA2 50 x Shock 100% = 20%), dog bite 100000
-# kills (RA2: the dog's ParasiteDog bite kills any infantry outright). Two coils or two volleys still kill her.
+# [TANY] Strength=250 (RA2 125), Armor=flak (as RA2), Speed=6 (5), Sight=8 (as RA2): a sturdier, faster Tanya for
+# this commando mission. The Classic RA2 overlay already gives her RA2's 125 (RV HP 15000 at
+# DamageMultiplier@classic-hp 120%); the map's double strength is half damage on top of that (effective 25000).
+# Classic numbers against her (flak): a coil bolt ClassicRA2.CoilBolt 20000 = 80% (as in RA2, where the map doubles
+# her to live through one bolt), Conscript M1Carbine 1500 x 80% = 5%, Shock Trooper ElectricBolt 5000 = 20%, dog
+# ClassicRA2.DogJaw 20000 every 10 ticks = two bites.
 tany:
-	Health:
-		HP: 30000
-	Armor:
-		Type: All05Commando
+	DamageMultiplier@all05:
+		Modifier: 50
 	SpeedMultiplier@all05:
 		Modifier: 120
 
-# Dogs keep RV's bite (DogJaw 100000, kills any infantry) as RA2's does: Tanya's answer is her range, as in RA2
-# (DoublePistols 5 cells, 25000 vs a dog's 10500 HP, one shot every 10 ticks; RA2 6 cells, 250 vs 100). Dogs see
-# through disguises in both games ([DOG] DetectDisguise=yes, RV IgnoresDisguise), so she must clear the dogs
-# before the Spies go in.
+# Dogs see through disguises in both games ([DOG] DetectDisguise=yes, RV IgnoresDisguise), so Tanya clears the dogs
+# before the Spies go in; her pistols (ClassicRA2.DoublePistols, 6 cells, 12500 x 200% vs a dog's 10000) kill a
+# dog per shot.
 
 # [TESLA] Strength=250 (600) and [CoilBolt] ROF=100 (120), Range=6 (7): fragile coils that fire faster at a
-# shorter range. RV coils fire volleys (AttackTesla: 3 charges, ReloadDelay 80 between volleys): 80 x 100/120 = 67.
+# shorter range. The classic coil keeps RV's HP scale (60000 = RA2 600, no classic HP multiplier), so 25000 is the
+# map's 250. Its volleys (AttackTesla: 3 charges, ReloadDelay 80 between volleys, unchanged by the overlay) come
+# 100/120 as often: 67; range 6/7 of the classic CoilBolt's.
 tesla:
 	Health:
 		HP: 25000
@@ -133,18 +130,37 @@ napowr:
 	InfiltrateForPowerOutage:
 		Duration: 1667
 
+# Each base also runs on a hidden Nuclear Reactor ([No Power Plants 1-3]); a sabotaged Tesla Reactor blacks out
+# the whole house, that one included (RA2's house-wide blackout; RV: every ^PowerPlant's Power requires !disabled,
+# which the outage grants). The Classic RA2 overlay's Power@classic (RA2's 2000) drops that condition, so the hidden
+# reactor kept the coils powered through the blackout; the overlay now keeps RV's conditions on Power@classic.
 nanrct:
 	InfiltrateForPowerOutage:
 		Duration: 1667
 
 # [CAMISC01]/[CAMISC02] Strength=1 (5): barrels go up at the first shot (the prisoners' and the cows' pens).
+# RA2 barrels are concrete, which Tanya's HollowPoint hits at 1% (still at least 1 point per shot); the Classic RA2
+# overlay converts that 1% to 0 (ClassicRA2.DoublePistols Concrete: 0), so she couldn't shoot the pens open at all.
+# Plate (100% for her pistols) gives back RA2's one-shot barrel; every other weapon killed a 1-point barrel anyway.
+# [BarrelExplosion] Damage=200 (as RA2) with [OilExplosionWH] CellSpread=2 (RA2 4), PercentAtMax=.25 (.5): a blast
+# that stays inside the pens and spares the prisoners two cells away. RV's Large/SmallBarrelExplode (45000, reaching
+# 3 cells) killed a prisoner when Tanya shot the pen open (allied-05-rescues); the Chronobomb versions of the same
+# blasts deal RA2's 200 x 100 = 20000 at the centre and reach 2 cells.
 camisc01:
 	Health:
 		HP: 100
+	Armor:
+		Type: Plate
+	FireWarheadsOnDeath:
+		Weapon: LargeChronobombExplode
 
 camisc02:
 	Health:
 		HP: 100
+	Armor:
+		Type: Plate
+	FireWarheadsOnDeath:
+		Weapon: SmallChronobombExplode
 
 # [NAWALL] Strength=20 (300), Armor=wood.
 nawall:

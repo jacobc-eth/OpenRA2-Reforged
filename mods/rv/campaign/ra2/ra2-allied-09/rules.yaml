@@ -114,6 +114,7 @@ upgrade.advanced_coolants:
 	Buildable:
 		Prerequisites: ~disabled
 
+# The map's own rule overrides (the Classic RA2 ruleset doesn't touch the shared mayan actor or its weapon):
 # [MAYAN]: the "Soviet research facility" is a pair of Prism cannons in the ruins: Capturable=true, Power=-100 with
 # Powered=yes (so they only fire for a house with enough power; the Balabos house that owns them has none), and
 # the map's [Mayanprism] reaches 18 cells instead of the 12 of RA2's rules (shared weapon MayanPrism).
@@ -248,22 +249,30 @@ upgrade.boost_gliding_systems:
 	Buildable:
 		Prerequisites: ~disabled
 
-# [HARV] Storage=20, [CMIN] Storage=10: half the RA2 load (40/20), so half of RV's.
+# [HARV] Storage=20, [CMIN] Storage=10 (RA2 and RV: 40/20; the Classic RA2 ruleset keeps these) and
+# [Riparius]/[Cruentus] Value=50/100 (RA2 and RV: 25/50): half the load per trip, each bale worth twice as much.
 harv:
 	StoresResources:
-		Capacity: 10
+		Capacity: 20
 
 cmin:
 	StoresResources:
 		Capacity: 10
 
-# [TESLA] Power=-50 (RA2: -75; RV: -75): the coils draw less, so the base needs more reactors gone to black out.
+Player:
+	PlayerResources:
+		ResourceValues:
+			Ore: 50
+			Gems: 100
+
+# [TESLA] Power=-50 (RA2: -75; RV and the Classic RA2 ruleset: -75): the coils draw less, so the base needs more
+# reactors gone to black out.
 tesla:
 	Power:
 		Amount: -50
 
-# RA2's Destroyer (TechLevel 4, Shipyard): RV keeps it off the build menu (its Assault Destroyer, locked above,
-# replaces it); put it back for the Shipyard.
+# RA2's Destroyer (TechLevel 4, Shipyard): RV keeps it off the build menu (its Assault Destroyer, locked above and
+# hidden by the Classic RA2 ruleset, replaces it); put it back for the Shipyard.
 dest:
 	Buildable:
 		Queue: Ship.Shared, Ship.Allies

@@ -1,9 +1,10 @@
--- Measures the two fights the mission hinges on, at the shipped stats:
---  * how long the four Dreadnoughts need to destroy the Statue of Liberty (the player's time limit)
+-- Measures the two fights the mission hinges on, with the map's own statue/Tanya overrides on the Classic RA2 rules:
+--  * how long the Dreadnoughts need to destroy the Statue of Liberty (the player's time limit): measured if it
+--    falls within 300 s, otherwise extrapolated from the damage taken in 300 s
 --  * whether Tanya can sink a Dreadnought on her own, and how fast.
 -- Passes if the statue lasts at least 150 s and Tanya sinks a Dreadnought within 90 s.
 
-local dreadStart, statueDeath, tanyaKill
+local tanyaKill, statueDeath, startHP
 
 RVTest.Setup = function()
 	local target = Dreadnoughts[1]
@@ -17,19 +18,28 @@ RVTest.Setup = function()
 		local k = attacker and attacker.Type or "?"
 		if not seen[k] then seen[k] = true; RVTest.Log("Tanya damaged by " .. k .. " (" .. damage .. ")") end
 	end)
-	RVTest.Log("statue hp " .. Statue.Health .. " tanya hp " .. Tanya.Health)
+	startHP = Statue.Health
+	RVTest.Log("statue hp " .. Statue.Health .. "/" .. Statue.MaxHealth .. " tanya hp " .. Tanya.Health .. "/" .. Tanya.MaxHealth)
+end
+
+local function finish(seconds, how)
+	local k = tanyaKill and (tanyaKill / 25) or -1
+	local msg = string.format("statue %s %.0fs; Tanya sank a Dreadnought after %.0fs (tanya %s)", how, seconds, k,
+		Tanya.IsDead and "dead" or "alive")
+	if seconds >= 150 and k > 0 and k <= 90 then RVTest.Pass(msg) else RVTest.Fail(msg) end
 end
 
 RVTest.OnTick = function(t)
+	if RVTest.Done then return end
 	if t % 250 == 0 then
 		RVTest.Log("statue " .. (Statue.IsDead and "dead" or Statue.Health) .. " tanya " .. (Tanya.IsDead and "dead" or Tanya.Health)
 			.. " dreads " .. #RA2.Alive(Dreadnoughts))
 	end
-	if statueDeath and (tanyaKill or Tanya.IsDead or t > statueDeath + 100) then
-		local s = statueDeath / 25
-		local k = tanyaKill and (tanyaKill / 25) or -1
-		local msg = string.format("statue destroyed after %.0fs; Tanya sank a Dreadnought after %.0fs (tanya %s)", s, k, Tanya.IsDead and "dead" or "alive")
-		if s >= 150 and k > 0 and k <= 90 then RVTest.Pass(msg) else RVTest.Fail(msg) end
+	if statueDeath then
+		finish(statueDeath / 25, "destroyed after")
+	elseif t >= 25 * 300 then
+		local lost = startHP - Statue.Health
+		local projected = lost > 0 and (startHP / lost * t / 25) or 100000
+		finish(projected, string.format("lost %d of %d HP in %ds, projected destruction after", lost, startHP, t / 25))
 	end
-	if t > 25 * 600 then RVTest.Fail("statue still standing after 600s; tanyaKill=" .. tostring(tanyaKill)) end
 end

@@ -14,13 +14,16 @@ World:
 
 # The "armed hordes": mind-controlled Washingtonians the CivilianArmy throws at the player [CivAttack1-3,
 # ArmedHordes1-3]. The map arms its civilians with a pistol (its [Pistola]: Damage=7 instead of 2) and makes them
-# fight instead of panicking; RV's civilians are unarmed, so these are armed variants. CTECH (the Technician)
+# fight instead of panicking; RV's civilians are unarmed, so these are armed variants. RV's Pistola is RA2's
+# (Damage 200 = 2 x 100, ReloadDelay 20, Range 3c0); the map's Damage=7, ROF=25 are applied as multipliers. CTECH (the Technician)
 # has no RV art, so he wears a civilian's.
 ^RA2ArmedCivilian:
 	Armament@pistol:
 		Weapon: Pistola
 	FirepowerMultiplier@pistol:
 		Modifier: 350
+	ReloadDelayMultiplier@pistol:
+		Modifier: 125
 
 ctech:
 	Inherits: civ1
@@ -92,3 +95,71 @@ crate.veteran:
 		Duration: 6000
 	LevelUpCrateAction:
 		SelectionShares: 1
+
+# The map's other rule overrides (ALL03U.MAP), expressed relative to the Classic RA2 ruleset this campaign is
+# locked to (mods/rv/rules/rulesets.yaml already turns RV's stats into RA2's; the values below stack on top).
+
+# [NAPSYB] Strength=1000 (RA2 750; the shared campaign actor has RA2's 75000), Capturable=false (already).
+napsyb:
+	Health:
+		HP: 100000
+
+# [CrateRules] SoloCrateMoney=2000: a money crate is worth 2000.
+crate:
+	GiveCashCrateAction@500:
+		Amount: 2000
+	GiveCashCrateAction@1000:
+		Amount: 2000
+	GiveCashCrateAction@1500:
+		Amount: 2000
+
+# [HARV] Storage=20 (RA2 40), [CMIN] Storage=10 (20) with [Riparius]/[Cruentus] Value=50/100 (25/50): half loads
+# worth double.
+harv:
+	StoresResources:
+		Capacity: 20
+
+cmin:
+	StoresResources:
+		Capacity: 10
+
+Player:
+	PlayerResources:
+		ResourceValues:
+			Ore: 50
+			Gems: 100
+
+# Build list: the player house (Americans) has TechLevel=3 and the map sets [DOG] TechLevel=-1. RA2 offers Power
+# Plant, Ore Refinery, Barracks, War Factory, Air Force Command, Pillbox, Wall; GI, Engineer, Rocketeer; Grizzly,
+# IFV, Chrono Miner; Harrier. RV's "low" tech level adds the types below (disabled) and lacks the Harrier (unlocked).
+gayard:
+	Buildable:
+		Prerequisites: ~disabled
+
+nasam:
+	Buildable:
+		Prerequisites: ~disabled
+
+gagatea:
+	Buildable:
+		Prerequisites: ~disabled
+
+gasilo:
+	Buildable:
+		Prerequisites: ~disabled
+
+dog:
+	Buildable:
+		Prerequisites: ~disabled
+
+ggi:
+	Buildable:
+		Prerequisites: ~disabled
+
+shad:
+	Buildable:
+		Prerequisites: ~disabled
+
+orca:
+	Buildable:
+		Prerequisites: ~aircraft.allies, !prerequisite.enoughair

@@ -36,6 +36,12 @@ cleg:
 	Buildable:
 		Prerequisites: ~disabled
 
+# [GHOST] TechLevel=9: the map makes the SEAL buildable (RA2 needs a Barracks and an Air Force Command); the
+# Classic RA2 ruleset hides it (TechLevel=-1 in RA2's rules), so the RV prerequisites are restored without that.
+ghost:
+	Buildable:
+		Prerequisites: ~infantry.america, gaairc, ~techlevel.3
+
 # RV-only Allied units, structures and upgrades with no RA2 counterpart.
 ggi:
 	Buildable:
@@ -149,43 +155,27 @@ gacsph:
 namisl:
 	NukePower:
 		ChargeInterval: 18000
-	# The silos are the strike's target: RA2's (Strength=1000, concrete) fall to 5 Prism Tank shots (Comet 100,
-	# 200% vs concrete), RV's (120000 HP, 9000 a shot) to 14. Measured in allied-11-balance (three Chronosphere
-	# shifts of nine Prism Tanks): at RV's strength one silo still stood on every difficulty. The script grants the
-	# difficulty's condition: the silos take Easy 250% (6 shots), Normal 200% (7), Hard 150% (9-10) damage.
-	ExternalCondition@a11easy:
-		Condition: a11-silo-easy
-	ExternalCondition@a11normal:
-		Condition: a11-silo-normal
-	ExternalCondition@a11hard:
-		Condition: a11-silo-hard
-	DamageMultiplier@a11easy:
-		Modifier: 250
-		RequiresCondition: a11-silo-easy
-	DamageMultiplier@a11normal:
-		Modifier: 200
-		RequiresCondition: a11-silo-normal
-	DamageMultiplier@a11hard:
-		Modifier: 150
-		RequiresCondition: a11-silo-hard
 
-# [GAWEAP] Armor=concrete (RA2: wood). [GACSPH] Armor=concrete is RV's default.
+# [GAWEAP] Armor=concrete (RA2: wood). [GACSPH] Armor=concrete is RV's default. The Classic RA2 ruleset changes
+# neither building's armour.
 gaweap:
 	Inherits@a11nuke: ^A11NukeShelter
 	Armor:
 		Type: Concrete
 
-# [CRUISE] Strength=600 (RA2: 300, RV: 30000 HP): the cruise ship the Squid grabs.
+# [CRUISE] Strength=600 (RA2: 300, RV: 30000 HP, which the Classic RA2 ruleset keeps): the cruise ship the Squid
+# grabs.
 cruise:
 	Health:
 		HP: 60000
 
 # The Cuban missiles: RA2's ([NukePayload] Damage=600, [NUKE] PercentAtMax=.02 over 10 cells, Verses 60% wood,
 # 8% concrete) destroys none of the player's buildings outright; RV's (200000 at the centre) flattens every wood
-# structure within 7 cells. Measured in allied-11-balance (hold the base through the first missile): at full
-# damage the first nuke and Cuba's wake-up cut the base from 16 to 8 of 19 buildings on Hard. While a missile
-# is on its way (the script grants the condition for 40 s at launch) the player's structures take less damage:
-# Easy 30%, Normal 45%, Hard 60%.
+# structure within 7 cells. The Classic RA2 ruleset doesn't convert the nuke (its missile weapon has no classic
+# copy), so this still mirrors the original's nuke, not RV's balance. Measured in allied-11-balance (hold the base
+# through the first missile): at full damage the first nuke and Cuba's wake-up cut the base from 16 to 8 of 19
+# buildings on Hard. While a missile is on its way (the script grants the condition for 40 s at launch) the
+# player's structures take less damage: Easy 30%, Normal 45%, Hard 60%.
 ^A11NukeShelter:
 	ExternalCondition@a11nukeeasy:
 		Condition: a11-nuke-easy

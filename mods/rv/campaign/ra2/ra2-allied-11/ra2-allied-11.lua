@@ -548,8 +548,6 @@ end
 -- base in Cuba wakes up. [Win (Nukes KIA)] (enabled 5 s after that), [Win (Play Movie)],
 -- [Win (Nukes All Finished)], [Win (Cheer)], [Win (Game Over)].
 SetupCuba = function()
-	-- The silos' strength by difficulty (rules.yaml namisl, measured in allied-11-balance).
-	Utils.Do(NukeSilos, function(s) s.GrantCondition("a11-silo-" .. Difficulty) end)
 	Trigger.AfterDelay(DateTime.Seconds(Schedule.Cuba[Difficulty]), CubaRevealed)
 	-- [Disable Cuba Invasion Teams]: both original naval yards destroyed (rebuilt ones don't bring them back).
 	Trigger.OnAllKilled(RA2.Tagged("Disable Cuba Invasion Teams"), function() CubaInvasionsDisabled = true end)
@@ -724,7 +722,8 @@ end
 -- picks its own target: the heart of the player's base (the building with the most buildings around it).
 -- A Spy inside a silo resets the countdown.
 -- RA2's missile ([NukePayload] Damage=600, [NUKE] 2% at 10 cells, 60% vs wood, 8% vs concrete) destroys none
--- of the player's buildings outright; RV's flattens everything made of wood within 7 cells. While a missile is
+-- of the player's buildings outright; RV's (which the Classic RA2 ruleset keeps) flattens everything made of
+-- wood within 7 cells. While a missile is
 -- on its way the player's structures take less damage (rules.yaml ^A11NukeShelter: Easy 30%, Normal 45%,
 -- Hard 60%), measured in allied-11-balance.
 NukeShelter = { easy = "a11-nuke-easy", normal = "a11-nuke-normal", hard = "a11-nuke-hard" }
@@ -1082,7 +1081,7 @@ end
 SetupAITeams = function()
 	local owns = function(t, n) return function() return #Allies.GetActorsByType(t) >= n end end
 	local ownsMore = function(t, n) return function() return #Allies.GetActorsByType(t) > n end end
-	-- RA2's DEST: the two pre-placed ones convert to RV's "dest", built ones are "adest".
+	-- RA2's DEST is "dest" (rules.yaml puts it on the Shipyard's menu; the Classic RA2 ruleset hides RV's "adest").
 	local destroyers = function(n) return function() return #Allies.GetActorsByTypes({ "dest", "adest" }) >= n end end
 	local all = { easy = true, normal = true, hard = true }
 	local normalHard = { normal = true, hard = true }
