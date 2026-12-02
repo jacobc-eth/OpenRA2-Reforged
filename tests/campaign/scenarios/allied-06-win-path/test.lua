@@ -105,7 +105,13 @@ end
 Finale = function()
 	Utils.Do(BadGuy1.GetActorsByTypes({ "nacnst", "nahand", "naweap" }), function(a) a.Kill() end)
 	RVTest.WaitFor("fire sale and eviction", 10, function() return (FireSales or 0) >= 1 and Evicted end, function()
-		RVTest.WaitFor("the bunker emptied", 15, function() return Bunker.IsDead or Bunker.GarrisonerCount == 0 end, Assault)
+		-- (Within the mission's eviction window: it re-orders the unload every 2 s for 30 s.)
+		RVTest.After(10, function()
+			if Bunker.IsDead then return end
+			RVTest.Log("bunker after 10 s: garrisoners " .. Bunker.GarrisonerCount .. ", owner " .. Bunker.Owner.InternalName
+				.. ", health " .. Bunker.Health .. "/" .. Bunker.MaxHealth)
+		end)
+		RVTest.WaitFor("the bunker emptied", 30, function() return Bunker.IsDead or Bunker.GarrisonerCount == 0 end, Assault)
 	end)
 end
 
@@ -136,9 +142,22 @@ Assault = function()
 		end)
 	end)
 	local order
+	local lastHP, still = nil, 0
 	order = function()
 		if RVTest.Done or yard.IsDead then return end
-		Utils.Do(tanks, function(t) if not t.IsDead and t.IsInWorld and t.IsIdle then t.Attack(yard, true, true) end end)
+		-- No damage to the yard for 6 s (the tanks busy with the base's defenders, which the classic Grizzlies
+		-- outlast but take long to kill): a player focuses them on the objective.
+		still = (lastHP == yard.Health) and still + 1 or 0
+		lastHP = yard.Health
+		Utils.Do(tanks, function(t)
+			if t.IsDead or not t.IsInWorld then return end
+			if t.IsIdle then
+				t.Attack(yard, true, true)
+			elseif still >= 2 and still % 2 == 0 then
+				t.Stop()
+				t.Attack(yard, true, true)
+			end
+		end)
 		Trigger.AfterDelay(DateTime.Seconds(3), order)
 	end
 	Trigger.AfterDelay(DateTime.Seconds(1), order)

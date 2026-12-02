@@ -18,6 +18,8 @@ local path = {
 }
 -- Where (elite) Tanya shoots the barrel stack from: 7 cells from the barrel at 56,18, over 9 from the coil behind it.
 local barrelStand = CPos.New(54, 12)
+-- Other stands within 8 cells of the barrels and more than 8 from that coil.
+BarrelStands = { CPos.New(54, 12), CPos.New(53, 12), CPos.New(52, 13) }
 
 local function fighters()
 	return Utils.Where(StartForce, function(u) return not u.IsDead and u.Owner == Allies and u.Type ~= "engineer" end)
@@ -43,17 +45,55 @@ local function dist(a, b) return math.sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.
 -- Dogs (they kill infantry, Tanya included, with one bite) are shot on sight; other infantry when it comes close.
 local function react()
 	Utils.Do(fighters(), function(u)
-		-- Once Tanya is at work by the compound she only turns on dogs that come for her, without moving.
+		-- Once Tanya is at work by the compound she only turns on dogs that come for her and soldiers right next
+		-- to her, without moving. One she has been shooting at for 3 s without hurting it (out of her shots' reach)
+		-- is left alone for 10 s, as a player would, so her C4 orders aren't starved.
 		if u.Type == "tany" and Demolishing then
-			local d = nearest(u, enemies(u.Location, 7, function(a) return a.Type == "dog" end))
-			if d then u.Attack(d, false, false) end
+			Ignored = Ignored or { }
+			local free = function(a) return (Ignored[tostring(a)] or 0) <= DateTime.GameTime end
+			local d = nearest(u, enemies(u.Location, 7, function(a) return a.Type == "dog" and free(a) end))
+				or nearest(u, enemies(u.Location, 4, function(a) return not Tanks[a.Type] and free(a) end))
+			if not d then
+				ThreatTarget = nil
+				return
+			end
+			if ThreatTarget ~= d or d.Health < ThreatHP then
+				ThreatTarget, ThreatSince, ThreatHP = d, DateTime.GameTime, d.Health
+				u.Stop()
+				u.Attack(d, false, true)
+			elseif DateTime.GameTime - ThreatSince > DateTime.Seconds(3) then
+				Ignored[tostring(d)] = DateTime.GameTime + DateTime.Seconds(10)
+				IgnoredCount = (IgnoredCount or 0) + 1
+				if IgnoredCount <= 5 then log("Tanya can't hit the " .. d.Type .. " at " .. d.Location.X .. "," .. d.Location.Y .. "; back to work") end
+				ThreatTarget = nil
+				u.Stop()
+			end
 			return
 		end
-		local dog = nearest(u, enemies(u.Location, 6, function(a) return a.Type == "dog" end))
+		-- Dogs within 6 cells and infantry within 4, whichever is closer: a GI of BadGuy1's patrol shooting from 3
+		-- cells killed both GIs and Tanya on Hard while they kept aiming at dogs. A target a unit has been shooting
+		-- at for 3 s without hurting it (behind the compound's wall, under the fog) is left alone for 10 s.
+		Ignored = Ignored or { }
+		Threats = Threats or { }
+		local key = tostring(u)
+		local free = function(a) return (Ignored[key .. tostring(a)] or 0) <= DateTime.GameTime end
+		local dog = nearest(u, Utils.Concat(enemies(u.Location, 6, function(a) return a.Type == "dog" and free(a) end),
+			enemies(u.Location, 4, function(a) return a.Type ~= "dog" and not Tanks[a.Type] and free(a) end)))
 		if dog then
-			u.Attack(dog, not Defending, false)
+			local t = Threats[key]
+			if not t or t.target ~= dog or dog.Health < t.hp then
+				Threats[key] = { target = dog, since = DateTime.GameTime, hp = dog.Health }
+				u.Attack(dog, not Defending, false)
+			elseif DateTime.GameTime - t.since > DateTime.Seconds(3) then
+				Ignored[key .. tostring(dog)] = DateTime.GameTime + DateTime.Seconds(10)
+				Threats[key] = nil
+				u.Stop()
+			elseif u.IsIdle then
+				u.Attack(dog, not Defending, false)
+			end
 			return
 		end
+		Threats[key] = nil
 		if not u.IsIdle then return end
 		local e = nearest(u, enemies(u.Location, 6, function(a) return not Tanks[a.Type] end))
 		if e then u.Attack(e, not Defending, false) end
@@ -130,7 +170,18 @@ local function demolish(target, nextStep, stand)
 		nextStep()
 		return
 	end
-	if Tanya.IsIdle then Tanya.Demolish(target) end
+	-- Busy without moving for 6 s (her own target picking: shooting at something behind the compound's buildings,
+	-- in reach of the classic pistols' 8 cells): a player re-issues the C4 order.
+	DemolishStill = (DemolishAt and DemolishAt.X == Tanya.Location.X and DemolishAt.Y == Tanya.Location.Y) and (DemolishStill or 0) + 1 or 0
+	DemolishAt = Tanya.Location
+	if Tanya.IsIdle then
+		Tanya.Demolish(target)
+	elseif DemolishStill >= 3 and DemolishStill % 3 == 0 then
+		Reordered = (Reordered or 0) + 1
+		if Reordered <= 5 then log("Tanya busy on the spot at " .. Tanya.Location.X .. "," .. Tanya.Location.Y .. ": C4 order re-issued") end
+		Tanya.Stop()
+		Tanya.Demolish(target)
+	end
 	if DemolishTicks % 5 == 0 then
 		log("Tanya at " .. Tanya.Location.X .. "," .. Tanya.Location.Y .. " idle=" .. tostring(Tanya.IsIdle) .. " -> " .. target.Type)
 	end
@@ -155,10 +206,24 @@ local function shootBarrels(barrels, coil, done)
 		RVTest.Fail("all barrels gone but the coil stands (" .. coil.Health .. "/" .. coil.MaxHealth .. ")")
 		return
 	end
-	-- From the stand only (walking closer would put her in the coil's reach); after 30 s let her step closer.
-	ShootTries = (ShootTries or 0) + 1
-	if ShootTries == 15 then log("barrel out of reach from the stand; stepping closer") end
-	if Tanya.IsIdle then Tanya.Attack(b, ShootTries >= 15, true) end
+	-- From a stand out of the coil's reach (6.9 cells) and within her pistols' (elite: 8): if the barrel takes no
+	-- damage for 12 s (her shots blocked by the compound's wall from where she ended up, or she is busy with
+	-- something else on the spot), a player moves her to the next stand and orders the shot again.
+	if BarrelHP ~= b.Health or BarrelShot ~= b then
+		BarrelShot, BarrelHP, ShootStill = b, b.Health, 0
+	else
+		ShootStill = (ShootStill or 0) + 1
+	end
+	if ShootStill >= 6 then
+		StandIndex = (StandIndex or 1) % #BarrelStands + 1
+		local stand = BarrelStands[StandIndex]
+		log("barrel untouched for 12 s from " .. Tanya.Location.X .. "," .. Tanya.Location.Y .. "; moving to the stand at " .. stand.X .. "," .. stand.Y)
+		ShootStill = 0
+		Tanya.Stop()
+		Tanya.Move(stand, 0)
+	elseif Tanya.IsIdle then
+		Tanya.Attack(b, false, true)
+	end
 	Trigger.AfterDelay(DateTime.Seconds(2), function() shootBarrels(barrels, coil, done) end)
 end
 
@@ -215,6 +280,7 @@ RVTest.Setup = function()
 	end)
 	RVTest.WaitFor("ready for the barrels", 850, function() return DogsCleared or RVTest.Done end, function()
 		do
+			if Tanya.IsDead then RVTest.Fail("Tanya died before reaching the barrels") return end
 			Demolishing = true
 			Tanya.Stop()
 			-- Round the north of the coil's reach, not straight past it.

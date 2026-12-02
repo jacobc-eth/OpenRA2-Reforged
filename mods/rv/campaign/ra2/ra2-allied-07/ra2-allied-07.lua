@@ -126,6 +126,26 @@ Nearest = function(actors, cell)
 	return best
 end
 
+-- Up to n free land cells near `center` (nearest first) for helicopters to set down on.
+ChopperLandingCells = function(center, n)
+	local land = { Clear = true, Road = true, DirtRoad = true, Rough = true, Beach = true, Ore = true, Gems = true }
+	local cells = { }
+	for r = 0, 6 do
+		for dx = -r, r do
+			for dy = -r, r do
+				if #cells < n and math.max(math.abs(dx), math.abs(dy)) == r then
+					local c = CPos.New(center.X + dx * 2, center.Y + dy * 2)
+					if InBounds(c) and land[Map.TerrainType(c)]
+						and #RA2.ActorsNear(c, 0, function(a) return not a.IsDead and a.HasProperty("StartBuildingRepairs") end) == 0 then
+						cells[#cells + 1] = c
+					end
+				end
+			end
+		end
+	end
+	return cells
+end
+
 -- RA2 cell (base node, "x,y") to the converted map's cell.
 NodeCell = function(x, y) return CPos.New(x + 8, y - 168) end
 
@@ -499,15 +519,46 @@ NiihauDefenders = function()
 		local alive = RA2.Alive(NiihauChoppers)
 		if #alive == 0 or MissionOver then return end
 		-- (Submerged submarines can't be targeted: the helicopters would hover over them forever.)
-		local target = Nearest(TargetsOf(BadGuy1, function(a) return Quarry.Vehicle(a) and a.Type ~= "sub" end), alive[1].Location)
-		if target and (not ChopperTarget or ChopperTarget.IsDead) then
-			ChopperTarget = target
+		ChopperSkip = ChopperSkip or { }
+		local target = Nearest(TargetsOf(BadGuy1, function(a)
+			return Quarry.Vehicle(a) and a.Type ~= "sub" and not ChopperSkip[tostring(a)]
+		end), alive[1].Location)
+		-- (Computer players can't attack what they can't see: without a look at the target the helicopters
+		-- hovered over Niihau for good, and Niihau never counted as taken [Niihau Captured]. They keep a look at
+		-- it while they hunt it; one they haven't hurt in 20 s is out of their reach and dropped.)
+		if target and (not ChopperTarget or ChopperTarget.IsDead or not ChopperTarget.IsInWorld) then
+			ChopperTarget, ChopperTargetHP, ChopperTargetSince = target, target.Health, DateTime.GameTime
+			ChoppersLandedAt = nil
+			Spot(Niihau, target.Location)
 			Utils.Do(alive, function(c)
 				c.Stop()
 				c.Attack(target, true, true)
 			end)
 		elseif ChopperTarget and not ChopperTarget.IsDead then
-			Utils.Do(alive, function(c) if c.IsIdle then c.Attack(ChopperTarget, true, true) end end)
+			if ChopperTarget.Health < ChopperTargetHP then
+				ChopperTargetHP, ChopperTargetSince = ChopperTarget.Health, DateTime.GameTime
+			end
+			if DateTime.GameTime - ChopperTargetSince > DateTime.Seconds(20) then
+				ChopperSkip[tostring(ChopperTarget)] = true
+				ChopperTarget = nil
+			else
+				Spot(Niihau, ChopperTarget.Location)
+				Utils.Do(alive, function(c) if c.IsIdle then c.Attack(ChopperTarget, true, true) end end)
+			end
+		elseif not target and (not ChopperTarget or ChopperTarget.IsDead)
+			and (not ChoppersLandedAt or DateTime.GameTime - ChoppersLandedAt > DateTime.Seconds(20)) then
+			-- (RA2 helicopters with nothing left to do land, and the island's invaders then shoot them on the
+			-- ground; OpenRA's hover in place for good, out of reach of everything but flak, and [Niihau Captured]
+			-- never fired (Hard balance runs). With no vehicle left to attack they land by waypoint R, on the
+			-- invaders' patrol route, re-ordered every 20 s as an auto-targeted attack lifts them off again.)
+			ChoppersLandedAt = DateTime.GameTime
+			local spots = ChopperLandingCells(RA2.WP(18), #alive)
+			for i, c in ipairs(alive) do
+				if spots[i] then
+					c.Stop()
+					c.LandOnGround(spots[i])
+				end
+			end
 		end
 		Trigger.AfterDelay(DateTime.Seconds(4), hunt)
 	end

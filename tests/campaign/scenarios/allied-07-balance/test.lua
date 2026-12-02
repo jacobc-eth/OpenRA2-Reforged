@@ -39,6 +39,21 @@ RVTest.Setup = function()
 				.. ", Niihau fell " .. tostring(NiihauFell) .. ", captured " .. tostring(NiihauTaken) .. ", base " .. tostring(BaseStarted))
 		end)
 	end
+	-- Niihau only counts as captured once every original Niihau object is gone: log what is left while it isn't.
+	for minute = 3, 9 do
+		RVTest.After(minute * 60 + 5, function()
+			if NiihauTaken then return end
+			local left = { }
+			Utils.Do(Niihau.GetActors(), function(a)
+				if a.IsDead or not a.HasProperty("Health") or InsignificantTypes[a.Type] or a.Type == "flameguy" then return end
+				left[#left + 1] = a.Type .. "@" .. a.Location.X .. "," .. a.Location.Y .. (a.IsInWorld and "" or "(out)")
+					.. (a.IsIdle and "(idle)" or "")
+			end)
+			local t = ChopperTarget
+			RVTest.Log("Niihau not captured yet, left: " .. table.concat(left, " ") .. "; helicopters' target: "
+				.. (t and not t.IsDead and (t.Type .. "@" .. t.Location.X .. "," .. t.Location.Y .. " " .. t.Health .. "/" .. t.MaxHealth) or "none"))
+		end)
+	end
 	RVTest.After(541, function()
 		local fleet = PearlFleet or { }
 		local dead = #Utils.Where(fleet, function(u) return u.IsDead end)

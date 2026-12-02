@@ -99,13 +99,26 @@ upgrade.boost_gliding_systems:
 		Prerequisites: ~disabled
 
 # [CTECH] Primary=M1Carbine, Insignificant=no: the map arms the Technicians (Evil's mind-controlled ones and
-# those in BadGuy1's patrols) with the Conscript's rifle, and they fight instead of panicking.
+# those in BadGuy1's patrols) with the Conscript's rifle, and they fight instead of panicking. The campaign runs the
+# Classic RA2 ruleset, so that is the classic Conscript's rifle (ClassicRA2.M1Carbine, RA2's SA warhead).
 ctech:
 	Armament@primary:
-		Weapon: M1Carbine
+		Weapon: ClassicRA2.M1Carbine
 		Damage: 15
 	-ScaredyCat:
 	-Wanders:
+
+# Fuel barrels (the stack against BadGuy2's compound that Tanya shoots to breach it): RA2 barrels are concrete,
+# which Tanya's HollowPoint hits at 1% (at least 1 of their 5 points per shot); the Classic RA2 overlay converts
+# that 1% to 0 (ClassicRA2.DoublePistols(E) Concrete: 0), so she couldn't shoot them (allied-08-balance stalled at
+# the stack). Plate (100% for her pistols) lets her blow them again; RA2's 5-point barrels died to any hit anyway.
+camisc01:
+	Armor:
+		Type: Plate
+
+camisc02:
+	Armor:
+		Type: Plate
 
 # [CoilBolt] Range=6 (RA2: 7): the Tesla Coils reach 6/7 as far as RV's.
 tesla:
@@ -236,14 +249,21 @@ upgrade.uranium_shells:
 	Buildable:
 		Prerequisites: ~disabled
 
-# [HARV] Storage=20, [CMIN] Storage=10: half the RA2 load (40/20), so half of RV's.
+# [HARV] Storage=20, [CMIN] Storage=10 (RA2 and RV: 40 / 20) and [Riparius] Value=50, [Cruentus] Value=100
+# (RA2 and RV: 25 / 50): half-size loads of double-value ore.
 harv:
 	StoresResources:
-		Capacity: 10
+		Capacity: 20
 
 cmin:
 	StoresResources:
 		Capacity: 10
+
+Player:
+	PlayerResources:
+		ResourceValues:
+			Ore: 50
+			Gems: 100
 
 # [NAPSYB] Cost=6000 (RA2: 1000): what selling a captured Beacon refunds.
 napsyb:

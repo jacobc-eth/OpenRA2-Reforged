@@ -95,6 +95,12 @@ upgrade.boost_gliding_systems:
 	Buildable:
 		Prerequisites: ~disabled
 
+# [GHOST] TechLevel=3: the map makes the SEAL buildable (RA2 needs a Barracks and an Air Force Command); the
+# Classic RA2 ruleset hides it (TechLevel=-1 in RA2's rules), so the RV prerequisites are restored without that.
+ghost:
+	Buildable:
+		Prerequisites: ~infantry.america, gaairc, ~techlevel.3
+
 # The Service Depot (RA2 TechLevel 6) is in the original build list; RV keeps it out of its build menus.
 gadept:
 	Buildable:
@@ -158,16 +164,13 @@ crate.unit:
 		SelectionShares: 1
 		Units: cmin
 
-# Balance (measured in allied-10-balance, a player who defends, repairs and adds a Grizzly, two GIs and a Prism
-# Tower every few minutes): at full damage the Soviet V3s and Rhinos destroyed the player's Construction Yard or
-# Einstein's laboratory between minutes 7 and 14 on every difficulty, and still did at 55% (Normal). The player's
-# and Einstein's structures take less damage: Easy 30%, Normal 40%, Hard 55%. The script gives the player and Einstein the hidden actor that switches it on.
-all10.difficulty.easy:
-	Inherits: CAMERA
-	-RevealsShroud:
-	ProvidesPrerequisite:
-		Prerequisite: all10.easy
-
+# Balance, kept from the RV port (design tuning; allied-10-balance shows it is still needed with the Classic RA2
+# ruleset). A player who defends, repairs and adds a Prism Tower every two minutes, two GIs and a Grizzly a minute
+# (Battle Lab tanks from minute 5) and a Grizzly for the laboratory every two minutes: at full damage the Soviet V3s
+# and Rhinos destroyed the player's Construction Yard between minutes 10 and 13 on Normal and Hard (Classic RA2:
+# 3 runs each, V3 rockets the main killer); Easy held at full damage. RV stats needed Easy 30%, Normal 40%,
+# Hard 55%. The player's and Einstein's structures take less damage on Normal (40%) and Hard (55%). The script
+# gives the player and Einstein the hidden actor that switches it on.
 all10.difficulty.normal:
 	Inherits: CAMERA
 	-RevealsShroud:
@@ -181,18 +184,12 @@ all10.difficulty.hard:
 		Prerequisite: all10.hard
 
 ^All10Defence:
-	GrantConditionOnPrerequisite@all10easy:
-		Condition: all10-easy
-		Prerequisites: all10.easy
 	GrantConditionOnPrerequisite@all10normal:
 		Condition: all10-normal
 		Prerequisites: all10.normal
 	GrantConditionOnPrerequisite@all10hard:
 		Condition: all10-hard
 		Prerequisites: all10.hard
-	DamageMultiplier@all10easy:
-		Modifier: 30
-		RequiresCondition: all10-easy
 	DamageMultiplier@all10normal:
 		Modifier: 40
 		RequiresCondition: all10-normal

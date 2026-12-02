@@ -800,9 +800,24 @@ end
 
 Evict = function()
 	Evicted = true
-	Utils.Do(EvictionSites, function(b)
-		if not b.IsDead and b.GarrisonerCount > 0 then b.UnloadGarrisoners() end
-	end)
+	-- (UnloadGarrisoners only queues the unload: while the occupants fire, the building's auto-targeted attack
+	-- activity runs first and the unload waited until no enemy was in range (on Hard, for good). Cancel the attack
+	-- first, and repeat until they're out.)
+	local tries = 0
+	local evict
+	evict = function()
+		tries = tries + 1
+		local left = 0
+		Utils.Do(EvictionSites, function(b)
+			if not b.IsDead and b.GarrisonerCount > 0 then
+				left = left + 1
+				b.Stop()
+				b.UnloadGarrisoners()
+			end
+		end)
+		if left > 0 and tries < 15 then Trigger.AfterDelay(DateTime.Seconds(2), evict) end
+	end
+	evict()
 end
 
 -- The bases' build lists ([BadGuy1/2 House] nodes, RA2 cells; the converted map is offset by (8, -88)): while

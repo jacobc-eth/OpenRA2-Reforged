@@ -145,10 +145,3 @@ crate:
 		Amount: 2000
 	GiveCashCrateAction@1500:
 		Amount: 2000
-
-# Balance (allied-06-balance): in the original Einstein's eight Prism Towers shred the Soviet probes
-# [Prism Fodder5, Prism Fodder Demo1/2, Prism Fodder 2 Go] - a demonstration. Against RV's Rhinos three of them
-# fell in the first two minutes (5/8 left after 7 min on Normal); they take half damage in this mission.
-atesla:
-	DamageMultiplier@a06:
-		Modifier: 50

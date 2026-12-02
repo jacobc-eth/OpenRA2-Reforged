@@ -95,7 +95,9 @@ napsya:
 
 # [GTGCAN] Strength=1200 (RA2 900), Armor=wood (steel), Sight=9 (10) and [GrandCannonWeapon] Damage=100 (150),
 # ROF=150 (120): the two captured Grand Cannons on the piers are the "shore defences" of Objective 1. Tougher
-# but weaker-hitting than stock, scaled to RV's values by the same ratios.
+# but weaker-hitting than stock. The Classic RA2 overlay keeps RV's HP (90000 = RA2's 900), sight and Steel armour
+# for the cannon and arms it with ClassicRA2.GrandCannonWeapon (RA2's 150 damage, ROF), so the absolute values and
+# the weapon multipliers below give the map's numbers.
 gtgcan:
 	Health:
 		HP: 120000
@@ -109,7 +111,8 @@ gtgcan:
 		Modifier: 125
 
 # [COP] Strength=20 (100), Primary=Pistola, Speed=10 (8), Insignificant=no and [Pistola] Damage=5 (2),
-# Range=4 (3): the police cars of the park set piece shoot back.
+# Range=4 (3): the police cars of the park set piece shoot back. The Classic RA2 overlay leaves the car's HP and
+# RV's Pistola (RA2's 2 damage, range 3) alone and sets its speed to RA2's 8, which the 125% below raises to 10.
 cop.armed:
 	Inherits: cop
 	Inherits@AUTOTARGET: ^AutoTargetGround
@@ -164,11 +167,18 @@ canewy18:
 catexs05:
 	AnnounceOnSeen@discovered:
 
-# [HARV] Storage=20 (RA2 40), [CMIN] Storage=10 (RA2 20): half loads.
+# [HARV] Storage=20 (RA2 40), [CMIN] Storage=10 (RA2 20) with [Riparius]/[Cruentus] Value=50/100 (25/50): half
+# loads worth double.
 harv:
-	Harvester:
+	StoresResources:
 		Capacity: 20
 
 cmin:
-	Harvester:
+	StoresResources:
 		Capacity: 10
+
+Player:
+	PlayerResources:
+		ResourceValues:
+			Ore: 50
+			Gems: 100

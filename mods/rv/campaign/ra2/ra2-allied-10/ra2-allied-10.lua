@@ -149,10 +149,12 @@ WorldLoaded = function()
 	RA2.InitPlayer(Allies)
 	Difficulty = Difficulty or "normal"
 	Allies.Cash = Allies.Cash + MoneyDelta[Difficulty]
-	-- Switches on the difficulty's structure damage modifier (rules.yaml ^All10Defence).
-	Utils.Do({ Allies, Player.GetPlayer("Einstein") }, function(p)
-		Actor.Create("all10.difficulty." .. Difficulty, true, { Owner = p, Location = RA2.WP(98) })
-	end)
+	-- Normal/Hard: switches on the difficulty's structure damage modifier (rules.yaml ^All10Defence).
+	if Difficulty ~= "easy" then
+		Utils.Do({ Allies, Player.GetPlayer("Einstein") }, function(p)
+			Actor.Create("all10.difficulty." .. Difficulty, true, { Owner = p, Location = RA2.WP(98) })
+		end)
+	end
 
 	Lab = RA2.Tagged("Loss Captured by BG3")[1]
 	SovietPlayers = { }

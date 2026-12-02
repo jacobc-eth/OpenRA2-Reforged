@@ -18,9 +18,18 @@ RVTest.Setup = function()
 		for _, c in pairs(produced) do n = n + c end
 		return n
 	end
-	-- Easy keeps one attack team in the field at a time (MaxAttackTeams), and nothing kills it here.
+	-- Easy keeps one attack team in the field at a time (MaxAttackTeams), and nothing kills it here. Normal keeps
+	-- two: a one-Typhoon team (!SmallSubHunt) and a two-unit team fill both places with three units, so count at
+	-- least one produced unit per team sent (the mission drops empty teams).
 	local need = Difficulty == "easy" and 1 or 2
-	RVTest.WaitFor("AI teams built and sent", 400, function() return (AITeamsSent or 0) >= need and total() >= 2 * need end, function()
+	for i = 1, 7 do
+		RVTest.After(i * 60, function()
+			local parts = { }
+			for t, c in pairs(produced) do parts[#parts + 1] = t .. "=" .. c end
+			RVTest.Log("minute " .. i .. ": teams " .. tostring(AITeamsSent) .. " (last " .. tostring(LastAITeam) .. "), units: " .. table.concat(parts, " "))
+		end)
+	end
+	RVTest.WaitFor("AI teams built and sent", 400, function() return (AITeamsSent or 0) >= need and total() >= need end, function()
 		local parts = { }
 		for t, c in pairs(produced) do parts[#parts + 1] = t .. "=" .. c end
 		RVTest.Pass(AITeamsSent .. " teams, units: " .. table.concat(parts, " "))

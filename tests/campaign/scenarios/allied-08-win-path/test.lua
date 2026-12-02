@@ -63,8 +63,33 @@ OpenCompound = function(done)
 		if Tanya.IsIdle and not (Tanya.Location.X == barrelStand.X and Tanya.Location.Y == barrelStand.Y) then Tanya.Move(barrelStand, 0) end
 		return math.abs(Tanya.Location.X - barrelStand.X) + math.abs(Tanya.Location.Y - barrelStand.Y) <= 1
 	end, function()
+		-- Under the Classic RA2 ruleset Tanya sees 6 cells (RA2 Sight=8 at the overlay's 75%), so from 54,12 the barrel
+		-- 6.3 cells away stays under the fog and the Lua order to shoot it is dropped silently (she never fired; the
+		-- RV port had 8 cells). A player steps up until the stack is in sight, still out of the coil's reach (the coil
+		-- at 57,20 reaches 6.9): 55,13 is 5.1 from the barrel and 7.3 from the coil. If the barrel takes no damage for
+		-- 6 s the shot is ordered again, after 12 s she tries the next stand.
+		local stands = { CPos.New(55, 13), CPos.New(54, 13), barrelStand }
+		local hp, still, si = barrel.Health, 0, 1
+		Tanya.Stop()
+		Tanya.Move(stands[1], 0)
+		Tanya.Attack(barrel, true, true)
 		RA2.Every(2, function()
-			if Tanya.IsIdle and not barrel.IsDead then Tanya.Attack(barrel, true, true) end
+			if barrel.IsDead then return end
+			if barrel.Health ~= hp then hp, still = barrel.Health, 0 else still = still + 1 end
+			if still == 3 then
+				RVTest.Log("barrel untouched for 6 s; Tanya at " .. Tanya.Location.X .. "," .. Tanya.Location.Y .. " idle=" .. tostring(Tanya.IsIdle) .. ": shot re-ordered")
+				Tanya.Stop()
+				Tanya.Attack(barrel, true, true)
+			elseif still >= 6 then
+				si = si % #stands + 1
+				RVTest.Log("barrel untouched for 12 s; moving Tanya to the stand at " .. stands[si].X .. "," .. stands[si].Y)
+				Tanya.Stop()
+				Tanya.Move(stands[si], 0)
+				Tanya.Attack(barrel, true, true)
+				still = 0
+			elseif Tanya.IsIdle then
+				Tanya.Attack(barrel, true, true)
+			end
 		end, function() return barrel.IsDead or RVTest.Done end)
 		RVTest.WaitFor("Tanya blows up the barrel stack", 60, function() return barrel.IsDead end, function()
 			RVTest.After(3, function()

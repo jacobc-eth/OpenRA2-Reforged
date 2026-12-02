@@ -38,8 +38,10 @@ RVTest.Setup = function()
 			local s = ""
 			for t, n in pairs(produced) do s = s .. t .. "=" .. n .. " " end
 			RVTest.Log("built: " .. s .. "teams " .. AITeamsSent)
-			-- A team leaves every TeamDelay seconds (100 s on Easy), so the second may still be on its way.
-			RVTest.WaitFor("two AI teams sent", 2 * TeamDelay[Difficulty] + 30, function() return AITeamsSent >= 2 end, function()
+			-- A team leaves every TeamDelay seconds (100 s on Easy), so the second may still be on its way; and a base
+			-- builds one team at a time, for up to 240 s (CreateTeam's RA2.BuildTeam limit) when it picked a big one
+			-- (Hard sent its first team at 157 s and was still building the next 92 s later).
+			RVTest.WaitFor("two AI teams sent", 2 * TeamDelay[Difficulty] + 240 + 30, function() return AITeamsSent >= 2 end, function()
 				RVTest.Pass(total .. " Soviet units built (" .. s .. "), " .. AITeamsSent .. " AI teams sent")
 			end)
 		end)
