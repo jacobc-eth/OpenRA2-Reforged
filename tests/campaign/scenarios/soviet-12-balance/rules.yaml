@@ -1,0 +1,12 @@
+# The player's Nuclear Missile (a tech level 10 Soviet base has a silo charged by the assault: the Classic RA2
+# charge time is 15000 ticks, the 10 minutes of the base defence): fired from Lua by killing this dummy, which
+# detonates the classic ruleset's nuke payload (ClassicRA2.atomic: RA2's 60000, 8% vs concrete) where it stands.
+rvtest.nuke:
+	Inherits: CAMERA
+	-RevealsShroud:
+	Health:
+		HP: 100
+	HitShape:
+	FireWarheadsOnDeath:
+		Weapon: ClassicRA2.atomic
+		EmptyWeapon: ClassicRA2.atomic

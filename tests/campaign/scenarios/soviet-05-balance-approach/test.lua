@@ -7,12 +7,20 @@
 -- tanks that come at it there (never chasing anything into a live pillbox's range). Then it assaults the
 -- next pillbox on the road (75,36, 60,29, then the two at the tower compound's south gate): two troopers
 -- first shoot the barrels next to it from outside its reach (the map's barrels sit by the pillboxes; their
--- chain blast weakens the pillbox and can't catch the assault later), then the troops open fire on it (and on the defenders next to it) to draw its fire, and once they are engaged a Crazy
--- Ivan runs in and plants his bomb; the force then moves on to the next staging point. Lost Ivans are
--- replaced from the Barracks (one unit per 25 s, at RA2 prices), the rest of the money trains Tesla
--- Troopers. The transport and the Flak Track are found by scouting (a camera on them); units that would
--- cross a live pillbox's range to join wait where they are. With the gate open the force clears the area in
--- front of it and the Tesla Troopers walk into the tower's ring.
+-- chain blast weakens the pillbox and can't catch the assault later), then the troops open fire on it (and on
+-- the defenders next to it) to draw its fire, and once they are engaged an Ivan runs in to each pillbox of the
+-- stage at once (the gate's two pillboxes cover each other) and plants his bomb; an Ivan whose bomb run gets
+-- stuck walks up next to the pillbox and tries again. The assault starts only once an Ivan per pillbox and three
+-- other troops per pillbox stand at the staging point. The force then moves on to the next staging point. The
+-- Tesla Troopers (the objective needs them at the tower) stay out of the single pillboxes' assaults while other
+-- troops are around; at the gate all but one join in (see ApReserve), and the Ivans wait at a jump-off point
+-- just out of the two pillboxes' reach and run in once the troops are engaged. With no Ivan left and no money
+-- for another, the troops take the pillboxes on by themselves. Units joining from behind follow the force's
+-- road (ApMoveToHold) and the troops cover an Ivan under fire. Lost Ivans are replaced from the Barracks (one
+-- unit per 25 s, at RA2 prices), Conscripts are bought to keep enough troops for drawing the pillboxes' fire,
+-- and the rest of the money trains Tesla Troopers. The transport and the Flak Track are found by scouting (a
+-- camera on them); units that would cross a live pillbox's range to join wait where they are. With the gate
+-- open the force clears the area in front of it and the Tesla Troopers walk into the tower's ring.
 -- Pass: a trooper reaches the tower within 15 minutes.
 
 ApBoxCells = { { 75, 36 }, { 60, 29 }, { 60, 17 }, { 57, 17 } }
@@ -31,6 +39,11 @@ ApWatchLosses = function()
 		Trigger.OnKilled(a, function(self, killer)
 			local k = self.Type .. "<" .. (killer and (killer.Type .. "@" .. killer.Owner.InternalName) or "?")
 			ApLosses[k] = (ApLosses[k] or 0) + 1
+			if self.Type == "ivan" then
+				pcall(function()
+					RVTest.Log("Ivan lost at " .. self.Location.X .. "," .. self.Location.Y .. " (stage " .. tostring(Stage) .. ") to " .. k)
+				end)
+			end
 		end)
 	end)
 	Trigger.AfterDelay(DateTime.Seconds(2), ApWatchLosses)
@@ -99,6 +112,21 @@ ApFrontAngles = { 0, 35, -35, 70, -70, 105, -105, 140, -140, 180 }
 ApFront = function(cell, hold, i)
 	local a = math.atan2(hold.Y - cell.Y, hold.X - cell.X) + math.rad(ApFrontAngles[i])
 	return CPos.New(math.floor(cell.X + 4 * math.cos(a) + 0.5), math.floor(cell.Y + 4 * math.sin(a) + 0.5))
+end
+
+-- Units joining from behind (fresh troops from the Barracks) follow the force's road through the earlier
+-- staging points instead of cutting across: the short cut to the gate passes a GI-held building (garrisons
+-- aren't units the troops can fight) that picked off every Ivan walking alone (hard: three at 73,33).
+ApMoveToHold = function(u, hold)
+	local d = ApDist(u.Location, hold)
+	for s = 1, Stage do
+		local w = ApHolds[s]
+		if w and ApDist(w, hold) < d - 2 then
+			u.Move(w, 3)
+			d = ApDist(w, hold)
+		end
+	end
+	u.Move(hold, 2)
 end
 
 ApOrders = { }
@@ -172,8 +200,8 @@ RVTest.Setup = function()
 			Difficulty, Stage or 0, tostring(Final), #USSR.GetActorsByType("shk"), #RA2.Alive(ApRouteBoxes or { }), #AlliedUnits(), ApLossSummary()))
 	end)
 	RVTest.WaitFor("tower energized", 920, function() return TowerReached end, function()
-		RVTest.Pass(string.format("%s: tower reached after %ds; route pillboxes destroyed by %s, barrels shot %d, Ivans bought %d, Teslas bought %d, player units left %d (Tesla Troopers %d), Allied units left %d; losses %s",
-			Difficulty, math.floor(DateTime.GameTime / 25), ApKillerSummary(), BarrelCount, IvansBought, TeslasBought, #ApUnits(),
+		RVTest.Pass(string.format("%s: tower reached after %ds; route pillboxes destroyed by %s, barrels shot %d, Ivans bought %d, Teslas bought %d, Conscripts bought %d, player units left %d (Tesla Troopers %d), Allied units left %d; losses %s",
+			Difficulty, math.floor(DateTime.GameTime / 25), ApKillerSummary(), BarrelCount, IvansBought, TeslasBought, ConscriptsBought or 0, #ApUnits(),
 			#USSR.GetActorsByType("shk"), #AlliedUnits(), ApLossSummary()))
 	end)
 end
@@ -196,11 +224,35 @@ ApProduce = function()
 		USSR.Cash = USSR.Cash - 600
 		IvansBought = IvansBought + 1
 		Barracks.Produce("ivan", nil, "Infantry.Soviets")
+	elseif boxes > 0 and #ApDecoys() < math.max(4, 3 * #ApStageTargets()) and USSR.Cash - 100 >= 600 * math.max(0, boxes - ivans) then
+		-- Cheap Conscripts to draw the pillboxes' fire.
+		USSR.Cash = USSR.Cash - 100
+		ConscriptsBought = (ConscriptsBought or 0) + 1
+		Barracks.Produce("e2", nil, "Infantry.Soviets")
 	elseif USSR.Cash - 500 >= 600 * math.max(0, boxes - ivans) then
 		USSR.Cash = USSR.Cash - 500
 		TeslasBought = TeslasBought + 1
 		Barracks.Produce("shk", nil, "Infantry.Soviets")
 	end
+end
+
+-- The Tesla Troopers kept out of the assaults for the tower: all of them at the single pillboxes on the road
+-- (the Ivans and the other troops do those), all but one at the gate, where the two pillboxes cover each other
+-- and the troopers' bolts (RA2 Shock, 50% vs the pillbox's steel; range 3) add to the Ivans' bombs.
+ApGateStage = function() return Stage <= #ApStageBoxes and #ApStageBoxes[Stage] >= 2 end
+ApReserve = function()
+	local shk = ApUnits({ shk = true })
+	local id = function(u) return tonumber(string.match(ActorKey(u), "(%d+)$")) or 0 end
+	table.sort(shk, function(a, b) return id(a) < id(b) end)
+	local r = { }
+	for i = 1, ApGateStage() and math.min(1, #shk) or #shk do r[ActorKey(shk[i])] = true end
+	return r
+end
+
+-- The units that draw a pillbox's fire: everything but the Ivans and the reserved Tesla Troopers.
+ApDecoys = function()
+	local reserve = ApReserve()
+	return Utils.Where(ApUnits(), function(u) return u.Type ~= "ivan" and not reserve[ActorKey(u)] end)
 end
 
 ApStageTargets = function()
@@ -257,47 +309,138 @@ ApTick = function()
 		end
 	end
 
+	-- An Ivan on his way to the staging point (or waiting there) under fire: the enemy nearest to him, unless it
+	-- stands under a pillbox's cover (patrols and the GIs left on the road meet Ivans walking up alone).
+	IvanThreat = nil
+	local threatDist
+	Utils.Do(ApUnits({ ivan = true }), function(i)
+		Utils.Do(enemies, function(e)
+			local d = ApDist(e.Location, i.Location)
+			if d <= 6 and not ApCovered(e.Location, boxes) and (not threatDist or d < threatDist) then IvanThreat, threatDist = e, d end
+		end)
+	end)
+
 	ApIvans(targets, hold, boxes)
 	Utils.Do(ApUnits(), function(u)
 		if u.Type ~= "ivan" then ApGroupUnit(u, hold, boxes, enemies, targets) end
 	end)
 end
 
+-- The first cell on the line from a pillbox back to the staging point that no live pillbox reaches.
+ApReadyCell = function(target, hold, boxes)
+	local t = target.Location
+	local d = ApDist(t, hold)
+	local civ = Player.GetPlayer("Civilian1")
+	local barrels = Utils.Where(Utils.Concat(civ.GetActorsByType("camisc01"), civ.GetActorsByType("camisc02")), function(b) return not b.IsDead end)
+	for r = 7, math.floor(d) do
+		local c = CPos.New(math.floor(t.X + (hold.X - t.X) * r / d + 0.5), math.floor(t.Y + (hold.Y - t.Y) * r / d + 0.5))
+		-- (Out of every pillbox's reach, and not next to a barrel that a stray shot sets off.)
+		if not ApCovered(c, boxes) and not Utils.Any(barrels, function(b) return ApDist(b.Location, c) <= 2.5 end) then return c end
+	end
+	return hold
+end
+
+Runners = { }
+RunnerTrack = { }
 ApIvans = function(targets, hold, boxes)
 	local ivans = ApUnits({ ivan = true })
-	local target = targets[1]
-	if target and Planted[ActorKey(target)] and DateTime.GameTime - Planted[ActorKey(target)] < DateTime.Seconds(10) then
-		target = nil -- the bomb is ticking
-	end
-	local engaged = target and Utils.Any(ApUnits(), function(u)
-		return u.Type ~= "ivan" and ApDist(u.Location, target.Location) <= 6
+	local live = Utils.Where(targets, function(t)
+		local p = Planted[ActorKey(t)]
+		return not (p and DateTime.GameTime - p < DateTime.Seconds(10)) -- the bomb is ticking
 	end)
-	if target and not Barrel and (engaged or #ApUnits() == #ivans) then
-		if not Runner or Runner.IsDead then
-			Runner = Nearest(ivans, target.Location)
-		end
-		if Runner then
-			if ApDist(Runner.Location, target.Location) <= 2 and BombBox ~= target then
+	-- Runners of pillboxes that are gone (or no longer this stage's) are free again.
+	for k, _ in pairs(Runners) do
+		if not Utils.Any(live, function(t) return ActorKey(t) == k end) then Runners[k] = nil end
+	end
+	local engaged = Utils.Any(ApUnits(), function(u)
+		return u.Type ~= "ivan" and Utils.Any(live, function(t) return ApDist(u.Location, t.Location) <= 6 end)
+	end)
+	-- The assault waits until an Ivan per pillbox (two at most) stands at the staging point (or no more can be
+	-- bought and all are there), so the bomb runs go in together instead of one Ivan at a time, and three troops
+	-- other than Tesla Troopers are there to draw the fire (while money for Conscripts lasts).
+	-- (Ivans already at the jump-off point, see below, count as there.)
+	local ready = #live > 0 and ApGateStage() and ApReadyCell(live[1], hold, boxes) or hold
+	local atHold = #Utils.Where(ivans, function(i) return ApDist(i.Location, hold) <= 5 or ApDist(i.Location, ready) <= 2 end)
+	local wasReady = AssaultReady
+	local decoys = #Utils.Where(ApDecoys(), function(d) return ApDist(d.Location, hold) <= 8 end)
+	-- (No Ivan left and none affordable: the troops go in on their own.)
+	local noIvans = #ivans == 0 and USSR.Cash < 600
+	AssaultReady = #live == 0 or noIvans or ((atHold >= math.min(#live, 2) or (USSR.Cash < 600 and atHold == #ivans and #ivans > 0))
+		and (decoys >= 3 * #live or USSR.Cash < 700)) or Utils.Any(live, function(t)
+			local r = Runners[ActorKey(t)]
+			return r ~= nil and not r.IsDead
+		end)
+	if AssaultReady and not wasReady and #live > 0 then
+		RVTest.Log("stage " .. Stage .. ": " .. atHold .. " Ivans at the staging point, " .. decoys .. " troops, assault" .. (noIvans and " without Ivans" or ""))
+	end
+	local busy = { }
+	if #live > 0 and not Barrel and AssaultReady and (engaged or #ApUnits() == #ivans) then
+		-- One runner per pillbox of the stage, all at once.
+		Utils.Do(live, function(target)
+			local tk = ActorKey(target)
+			local r = Runners[tk]
+			if r and (r.IsDead or not r.IsInWorld) then r = nil end
+			if not r then
+				r = Nearest(Utils.Where(ivans, function(i)
+					if busy[ActorKey(i)] then return false end
+					for k, other in pairs(Runners) do
+						if k ~= tk and not other.IsDead and ActorKey(other) == ActorKey(i) then return false end
+					end
+					return true
+				end), target.Location)
+				Runners[tk] = r
+				if r then RunnerTrack[ActorKey(r)] = nil end
+				if r then RVTest.Log("runner " .. ActorKey(r) .. " for " .. tk .. " at " .. r.Location.X .. "," .. r.Location.Y) end
+			end
+			if not r then return end
+			local rk = ActorKey(r)
+			busy[rk] = true
+			if ApDist(r.Location, target.Location) <= 2 and BombBox ~= target then
 				BombBox, BombAt = target, DateTime.GameTime
 			end
-			if Runner.CanTarget(target) then
-				ApOrder(Runner, "bomb " .. ActorKey(target), function() Runner.Attack(target) end)
+			if r.CanTarget(target) then
+				-- A bomb run that hasn't moved for 8 s: walk up next to the pillbox, then try again.
+				local tr = RunnerTrack[rk]
+				if not tr or tr.loc.X ~= r.Location.X or tr.loc.Y ~= r.Location.Y then
+					RunnerTrack[rk] = { loc = r.Location, since = DateTime.GameTime }
+				elseif ApOrders[rk] == "bomb " .. tk and DateTime.GameTime - tr.since > DateTime.Seconds(8) and ApDist(r.Location, target.Location) > 2 then
+					local dx = math.max(-2, math.min(2, r.Location.X - target.Location.X))
+					local dy = math.max(-2, math.min(2, r.Location.Y - target.Location.Y))
+					local near = CPos.New(target.Location.X + dx, target.Location.Y + dy)
+					RunnerTrack[rk] = { loc = r.Location, since = DateTime.GameTime }
+					RVTest.Log("runner " .. rk .. " stuck at " .. r.Location.X .. "," .. r.Location.Y .. ": walking up to " .. near.X .. "," .. near.Y)
+					ApOrder(r, "near " .. tk, function() r.Move(near, 1) end)
+					return
+				end
+				if ApOrders[rk] == "near " .. tk and not r.IsIdle then return end
+				ApOrder(r, "bomb " .. tk, function() r.Attack(target) end)
 			else
 				-- Planted: the pillbox is no Ivan target any more until the bomb goes off.
-				Planted[ActorKey(target)] = DateTime.GameTime
-				local r = Runner
+				Planted[tk] = DateTime.GameTime
 				ApOrder(r, "back", function() r.Move(hold, 2) end)
-				Runner = nil
+				Runners[tk] = nil
 			end
-		end
+		end)
 	end
 	Utils.Do(ivans, function(u)
 		if u.Stance ~= "HoldFire" then u.Stance = "HoldFire" end
-		if u == Runner then return end
+		if busy[ActorKey(u)] then return end
 		local o = ApOrders[ActorKey(u)]
 		if o == "back" and not u.IsIdle then return end
+		-- With the assault on, the Ivans wait at the jump-off point just outside the pillboxes' reach, so the bomb
+		-- run under fire is a few cells, not the whole way from the staging point (the gate's two pillboxes cut
+		-- down Ivans running in from 14 cells, hard: both runners one cell short).
+		if AssaultReady and #live > 0 and ApGateStage() and not Barrel and o ~= "back" then
+			if ApDist(u.Location, ready) > 1.5 then
+				ApOrder(u, "ready " .. Stage, function()
+					if ApDist(u.Location, hold) > 8 then ApMoveToHold(u, hold) end
+					u.Move(ready, 1)
+				end)
+			end
+			return
+		end
 		if ApDist(u.Location, hold) > 4 and (ApDist(u.Location, hold) <= 14 or ApPathSafe(u.Location, hold, boxes)) then
-			ApOrder(u, "hold " .. Stage, function() u.Move(hold, 2) end)
+			ApOrder(u, "hold " .. Stage, function() ApMoveToHold(u, hold) end)
 		end
 	end)
 end
@@ -330,7 +473,9 @@ ApGroupUnit = function(u, hold, boxes, enemies, targets)
 
 	-- The assault on the stage's pillbox: the defenders next to the unit first, then the pillbox.
 	local box = targets[1]
-	if box and not Barrel and ApDist(u.Location, hold) <= 16 then
+	-- The reserved Tesla Troopers stay out of the pillbox assaults while other troops can draw the fire.
+	local spare = u.Type == "shk" and ApReserve()[key] and Utils.Any(ApDecoys(), function(d) return ApDist(d.Location, hold) <= 16 end)
+	if box and not Barrel and not spare and AssaultReady and ApDist(u.Location, hold) <= 16 then
 		-- (Kept out of the actual 5.5-cell range of the other pillboxes: 66,17 is 6 cells from the gate's 60,17.)
 		local others = Utils.Where(boxes, function(b) return not Utils.Any(targets, function(t) return t == b end) end)
 		if not Utils.Any(others, function(b) return ApDist(b.Location, u.Location) <= 5.5 end) then
@@ -360,6 +505,15 @@ ApGroupUnit = function(u, hold, boxes, enemies, targets)
 		end
 	end
 
+	-- Cover an Ivan under fire (a player sends the troops at the staging point to deal with it).
+	if IvanThreat and not IvanThreat.IsDead and u.CanTarget(IvanThreat) and not ApIgnore[key .. "|" .. ActorKey(IvanThreat)]
+		and ApDist(u.Location, IvanThreat.Location) <= 20 and not ApCovered(u.Location, boxes) then
+		local t = IvanThreat
+		ApOrder(u, "attack " .. ActorKey(t), function() u.Attack(t) end)
+		if DateTime.GameTime - (ApOrderAt[key] or 0) > DateTime.Seconds(20) then ApIgnore[key .. "|" .. ActorKey(t)] = true end
+		return
+	end
+
 	-- Inside a live pillbox's reach: back off to the staging point.
 	if ApCovered(u.Location, boxes) and (ApDist(u.Location, hold) <= 14 or ApPathSafe(u.Location, hold, boxes)) then
 		ApOrder(u, "hold " .. Stage, function() u.Move(hold, 2) end)
@@ -386,7 +540,7 @@ ApGroupUnit = function(u, hold, boxes, enemies, targets)
 	local d = ApDist(u.Location, hold)
 	if d > 4 then
 		if d <= 14 or ApPathSafe(u.Location, hold, boxes) then
-			ApOrder(u, "hold " .. Stage, function() u.Move(hold, 2) end)
+			ApOrder(u, "hold " .. Stage, function() ApMoveToHold(u, hold) end)
 		end
 	elseif o and string.sub(o, 1, 6) == "attack" then
 		ApOrders[key] = nil -- target gone: stand at the staging point and return fire

@@ -22,8 +22,9 @@ deso:
 	Buildable:
 		Queue: Infantry.Shared, Infantry.Soviets, Infantry.Iraq
 		Prerequisites: ~infantry.soviets, naradr, ~techlevel.1
-	# [RadBeamWeapon] Damage=200 (RA2's 125).
-	Armament@primary:
+	# [RadBeamWeapon] Damage=200 (RA2's 125): the Classic RA2 ruleset arms the Desolator with ClassicRA2.RadBeamWeapon
+	# (12500 = 125 x100); x1.6 gives the map's 200. The elite RadBeamWeaponE isn't the map's weapon and stays.
+	Armament@primary-classic:
 		Damage: 200
 	FirepowerMultiplier@sov08:
 		Modifier: 160

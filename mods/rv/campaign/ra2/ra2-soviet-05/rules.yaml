@@ -25,9 +25,14 @@ flakt:
 		Prerequisites: ~disabled
 
 # [TESLA] Power=0: the comrades' Tesla Coil (handed to the player here) runs without power plants.
-# ([NAHAND] Power=0 needs nothing: RV's Barracks use no power.)
 tesla:
 	Power:
+		Amount: 0
+
+# [NAHAND] Power=0: the player has no power plants. RV's Barracks use no power, but the Classic RA2 ruleset
+# gives them RA2's 10 drain (Power@classic), which would leave the player on low power all mission.
+nahand:
+	Power@classic:
 		Amount: 0
 
 # [CAMISC01] Strength=2, [CAMISC02] Strength=1 (RA2 default 5, RV 500): barrels go up at the first shot.
@@ -48,31 +53,36 @@ camisc02:
 		Weapon: ApocExplode
 	AnnounceOnSeen@discovered:
 
-# [CAPARS01]: the Paris Tower. Strength=30000 (RA2 default 3000, RV 300000) and Primary=EiffelBolt (Damage
-# 2000, ROF 20, Range 20; the Tesla Coil's CoilBolt is 200/120/7). It fires only once the Tesla Troopers
-# have energized it (the script grants `energized` and hands it to the player, like the original hands it
-# to the player-controlled comrades' house). RV has no EiffelBolt weapon: the fully charged Tesla Coil bolt
-# (OPestCoilBolt, 9c512, 15000) scaled to the original's range, damage and rate of fire.
-# The original's Power=-100 is met by the troopers' charge; here it needs no power at all.
+# [CAPARS01]: the Paris Tower. Strength=30000 (RA2 default 3000; RV's 300000 HP is RA2's x100, so the Classic
+# RA2 ruleset leaves it alone and 3000000 HP = the map's 30000), Armor=concrete (the classic overlay's Armor@classic
+# is RA2's default steel) and Primary=EiffelBolt (Damage 2000, ROF 20, Range 20, Electric warhead like CoilBolt).
+# It fires only once the Tesla Troopers have energized it (the script grants `energized` and hands it to the
+# player, like the original hands it to the player-controlled comrades' house). There is no EiffelBolt weapon:
+# the classic overcharged Tesla Coil bolt (ClassicRA2.OPCoilBolt: RA2's OPCoilBolt, 30000 = 300 x100 with the
+# Electric warhead's verses, range 8c512, reload 3) scaled to EiffelBolt: firepower x6.67 = 200000 (2000 x100),
+# range x2.35 = 20c0, reload x6.67 = 20 ticks. The original's Power=-100 is met by the troopers' charge; here it
+# needs no power at all.
 capars01:
 	Inherits@AUTOTARGET: ^AutoTargetGround
 	Health:
 		HP: 3000000
 	-Power:
+	Armor@classic:
+		Type: Concrete
 	ExternalCondition@energized:
 		Condition: energized
 	Armament:
-		Weapon: OPestCoilBolt
+		Weapon: ClassicRA2.OPCoilBolt
 		LocalOffset: 0,0,6144
 		RequiresCondition: energized
 	AttackOmni:
 		RequiresCondition: energized
 	RangeMultiplier@eiffel:
-		Modifier: 210
+		Modifier: 235
 	FirepowerMultiplier@eiffel:
-		Modifier: 500
+		Modifier: 667
 	ReloadDelayMultiplier@eiffel:
-		Modifier: 800
+		Modifier: 667
 	RevealsShroud@energized:
 		Range: 20c0
 		RequiresCondition: energized
@@ -92,23 +102,10 @@ capars10:
 capars14:
 	AnnounceOnSeen@discovered:
 
-# Balance for RV's stats: the Allied pillbox against the strike team's infantry, mirrored from RA2.
-# RA2 [GAPILL] fires Vulcan2 (50 per shot, warhead SA: 80% vs Conscripts' flak, 70% vs Tesla Troopers'
-# plate, 100% vs Crazy Ivans' none) at range 5.5: a shot takes 32% of a Conscript (125 HP), 27% of a Tesla
-# Trooper (130) and 40% of a Crazy Ivan (125). RV's vulcan2 (6500, 120% vs None, 100% vs Plate, range 6)
-# takes 62%, 50% and 62% of the same units (12500/13000/12500 HP): RV infantry die in 2 shots, RA2's in
-# 3-4, and an Ivan can't walk from 6 cells to his 1.5-cell bomb range alive. Firepower x0.52 puts a shot
-# at 32% of a Conscript and 26% of a Tesla Trooper like RA2 (4 shots each; an Ivan, whose RV armour is
-# a Conscript's, also takes 4 instead of 3), and range x0.92 gives RA2's 5.5 cells. RV's reload (35 ticks
-# vs RA2's 26) is RV's own pacing and stays. Measured in soviet-05-balance-approach.
+# The Allied pillboxes: the Classic RA2 ruleset arms them with RA2's Vulcan2 (ClassicRA2.vulcan2: 5000 per shot,
+# SA verses, range 5c512, reload 26), so the earlier RV compensation (firepower x0.52, range x0.92) is gone.
 gapill:
 	AnnounceOnSeen@discovered:
-	FirepowerMultiplier@ra2:
-		Modifier: 52
-	RangeMultiplier@ra2:
-		Modifier: 92
-	WithRangeCircle:
-		Range: 5c512
 
 capars05:
 	AnnounceOnSeen@discovered:
