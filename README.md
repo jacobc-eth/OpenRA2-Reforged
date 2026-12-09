@@ -1,4 +1,4 @@
-**Playing this build on Linux:** see [docs/INSTALL-LINUX.md](docs/INSTALL-LINUX.md).
+**Playing on Linux:** download the AppImage, `install.sh` and `SHA256SUMS` from the latest release into one folder and run `sh install.sh`; details in [docs/INSTALL-LINUX.md](docs/INSTALL-LINUX.md).
 
 # OpenRA2 Reforged
 
