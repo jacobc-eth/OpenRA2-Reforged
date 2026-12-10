@@ -17,7 +17,7 @@ namespace OpenRA.Mods.RA2.Test
 		static string DiscDir(string variable, string fallback)
 		{
 			var dir = Environment.GetEnvironmentVariable(variable) ?? fallback;
-			if (!Directory.Exists(dir))
+			if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir))
 				Assert.Ignore($"{variable} not set / disc not available at {dir}");
 
 			return dir;
@@ -47,7 +47,7 @@ namespace OpenRA.Mods.RA2.Test
 		public void ExtractsFilesSpanningAMultiVolumeCabinetSet()
 		{
 			// Yuri's Revenge: langmd.mix spans Game1-3.cab, ra2md.mix spans Game3-6.cab (MSZIP).
-			var disc = DiscDir("RV_TEST_YR_DISC", "/home/omarchy/Work/.openra-install/stage/cd/yr");
+			var disc = DiscDir("RV_TEST_YR_DISC", null);
 			var first = FindCaseInsensitive(disc, "Install", "Game1.cab");
 			var dir = Path.GetDirectoryName(first);
 
@@ -61,7 +61,7 @@ namespace OpenRA.Mods.RA2.Test
 		[Test]
 		public void MultiVolumeSetWithoutResolverFailsClearly()
 		{
-			var disc = DiscDir("RV_TEST_YR_DISC", "/home/omarchy/Work/.openra-install/stage/cd/yr");
+			var disc = DiscDir("RV_TEST_YR_DISC", null);
 			using var source = File.OpenRead(FindCaseInsensitive(disc, "Install", "Game1.cab"));
 			Assert.Throws<InvalidDataException>(() => new MSCabCompression(source));
 		}
@@ -70,7 +70,7 @@ namespace OpenRA.Mods.RA2.Test
 		public void ExtractsFromASingleCabinet()
 		{
 			// Red Alert 2 Install/Game1.CAB: ra2.mix and language.mix.
-			var disc = DiscDir("RV_TEST_RA2_DISC", "/home/omarchy/Work/.openra-install/stage/cd/ra2");
+			var disc = DiscDir("RV_TEST_RA2_DISC", null);
 			using var source = File.OpenRead(FindCaseInsensitive(disc, "INSTALL", "Game1.CAB"));
 			using var cab = new MSCabCompression(source);
 

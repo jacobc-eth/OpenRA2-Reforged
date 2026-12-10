@@ -4,7 +4,7 @@
 # Each case builds a fake game install from the real content files (symlinks, upper-case names like the digital
 # editions, 4-byte placeholder movies) and checks what `--install-content auto` installs.
 set -u
-ROOT=/home/omarchy/Work/rv-fork
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 REAL="$HOME/.config/openra/Content/ra2"
 fails=0
 
