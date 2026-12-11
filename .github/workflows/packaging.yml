@@ -83,10 +83,11 @@ jobs:
           done
           lipo -archs "${APP}/Contents/MacOS/Launcher"
           codesign --verify --deep --verbose=1 "${APP}"
-          # Load the engine and mod rules with the bundled runtime (this runner is Apple Silicon).
-          if [ -x "${APP}/Contents/MacOS/arm64/OpenRA.Utility" ]; then
-            ENGINE_DIR="${APP}/Contents/Resources/" "${APP}/Contents/MacOS/arm64/OpenRA.Utility" rv --check-yaml
-          fi
+          # Start the engine and load the mod with the bundled runtime (this runner is Apple Silicon): the utility
+          # lists its commands once the mod is loaded. (--check-yaml would also lint every map: ~10 minutes.)
+          ENGINE_DIR="${APP}/Contents/Resources/" "${APP}/Contents/MacOS/arm64/OpenRA.Utility" rv > utility.txt 2>&1 || :
+          head -5 utility.txt
+          grep -q -- "--check-yaml" utility.txt
           hdiutil detach /tmp/dmg
 
       - uses: actions/upload-artifact@v4
