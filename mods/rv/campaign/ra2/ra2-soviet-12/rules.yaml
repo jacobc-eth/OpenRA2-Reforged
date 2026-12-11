@@ -1,0 +1,184 @@
+World:
+	LuaScript:
+		Scripts: campaign-global.lua, ra2-campaign.lua, mission-data.lua, ra2-soviet-12.lua
+	ScriptLobbyDropdown@difficulty:
+		ID: difficulty
+		Label: Difficulty
+		Values:
+			easy: Easy
+			normal: Normal
+			hard: Hard
+		Default: normal
+	# The player's house has TechLevel=10: the whole Soviet arsenal, superweapons included.
+	MapOptions:
+		TechLevel: unrestricted
+
+# The original map's rule overrides:
+# [GACSPH] RevealToAll=no, [ChronoSphereSpecial] ShowTimer=no: the Chronosphere stays hidden under the shroud
+# and its charge timer isn't shown to the player. TechLevel=-1 for it, the Allied Engineer, Dog, Chrono
+# Legionnaire, Spy and Tanya keeps them from the Allied computer houses: the mission script leaves out the AI
+# teams made of them (see its header).
+# (sov12-revealtoall is never granted: it switches off RV's reveal of superweapons to their enemies.)
+gacsph:
+	RevealsShroud@ToEnemy:
+		RequiresCondition: !cloaked && sov12-revealtoall
+	ExternalCondition@sov12-revealtoall:
+		Condition: sov12-revealtoall
+	RA2ChronoshiftPower@chronoshift:
+		DisplayTimerRelationships: None
+	DetonateWeaponPower@chronoAI:
+		DisplayTimerRelationships: None
+
+# Tech level 10 units and buildings RV keeps out of the Soviet build lists: Yuri, the Cloning Vats and the
+# Psychic Sensor.
+yuri:
+	Buildable:
+		Queue: Infantry.Soviets
+		Prerequisites: ~infantry.soviets, natech
+
+naclon:
+	Buildable:
+		Queue: Building.Soviets
+		Prerequisites: ~building.soviets, natech
+
+napsis:
+	Buildable:
+		Queue: Support.Soviets
+		Prerequisites: ~building.soviets, natech
+
+# RA2 builds the V3 after a Radar Tower; RV puts it behind the Battle Lab.
+v3:
+	Buildable:
+		Prerequisites: ~vehicle.soviets, naradr, ~techlevel.1
+
+# Not in the original's Soviet arsenal (RV/Yuri's Revenge additions): hijacker, Boris, Industrial Plant, gates,
+# Tesla fence, helipad/helicopters, Stingray, Ore Silo and RV's upgrades. The rest of RA2's tech level 10
+# Soviet list stays (Tesla Tank included: the player is Russia).
+hjck:
+	Buildable:
+		Prerequisites: ~disabled
+
+boris:
+	Buildable:
+		Prerequisites: ~disabled
+
+itrp:
+	Buildable:
+		Prerequisites: ~disabled
+
+ftnk:
+	Buildable:
+		Prerequisites: ~disabled
+
+deva:
+	Buildable:
+		Prerequisites: ~disabled
+
+havoc:
+	Buildable:
+		Prerequisites: ~disabled
+
+schp:
+	Buildable:
+		Prerequisites: ~disabled
+
+hind:
+	Buildable:
+		Prerequisites: ~disabled
+
+naheli:
+	Buildable:
+		Prerequisites: ~disabled
+
+naindp:
+	Buildable:
+		Prerequisites: ~disabled
+
+naprop:
+	Buildable:
+		Prerequisites: ~disabled
+
+napost:
+	Buildable:
+		Prerequisites: ~disabled
+
+nagatea:
+	Buildable:
+		Prerequisites: ~disabled
+
+sray:
+	Buildable:
+		Prerequisites: ~disabled
+
+nasilo:
+	Buildable:
+		Prerequisites: ~disabled
+
+# RV's tech upgrades have no RA2 counterpart.
+upgrade.ap_bullets:
+	Buildable:
+		Prerequisites: ~disabled
+	Buildable@Baku:
+		Prerequisites: ~disabled
+	Buildable@Shared:
+		Prerequisites: ~disabled
+
+upgrade.bullet_proof_coats:
+	Buildable:
+		Prerequisites: ~disabled
+	Buildable@Baku:
+		Prerequisites: ~disabled
+	Buildable@Shared:
+		Prerequisites: ~disabled
+
+upgrade.molotov_cocktails:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.nuclear_engines:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.uranium_shells:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.overcharge:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.advanced_irradiators:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.black_napalm:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.targeted_explosives:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.high_explosive_bombs:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.radioactive_bombs:
+	Buildable:
+		Prerequisites: ~disabled
+
+# [Riparius]/[Vinifera]/[Aboreus] Value=50, [Cruentus] Value=100 (RA2: 25/50), [HARV] Storage=20 (RA2: 40) and
+# [CMIN] Storage=10 (RA2: 20): ore is worth twice as much, a miner carries half as much (more trips per credit).
+Player:
+	PlayerResources:
+		ResourceValues:
+			Ore: 50
+			Gems: 100
+
+harv:
+	StoresResources:
+		Capacity: 20
+
+cmin:
+	StoresResources:
+		Capacity: 10

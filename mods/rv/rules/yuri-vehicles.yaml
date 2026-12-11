@@ -277,6 +277,7 @@ ltnk.holo:
 	-Buildable:
 	-DeliversCash:
 	-GivesExperience:
+	-GivesExperienceToMasterOrTransport:
 	-Passenger:
 	-FireWarheadsOnDeath@COMPENSATORS:
 	-GrantConditionOnPrerequisite@COMPENSATORS:
@@ -512,6 +513,7 @@ ytnk.holo:
 	-Buildable:
 	-DeliversCash:
 	-GivesExperience:
+	-GivesExperienceToMasterOrTransport:
 	-Passenger:
 	-FireWarheadsOnDeath@COMPENSATORS:
 	-GrantConditionOnPrerequisite@COMPENSATORS:
@@ -760,6 +762,7 @@ mind:
 	Inherits@GRINDER: ^AffectedByGrinderTreads
 	Inherits@MASTERYOFMIND: ^AffectedByMasteryOfMind
 	Inherits@RADIATON: ^DamagedByRadiation10Percent
+	Inherits@EXPERIENCE: ^GainsExperience
 	Valued:
 		Cost: 1750
 	DeliversCash:
@@ -1038,6 +1041,7 @@ kamaz:
 		RequiresCondition: toxinsprayer
 	Cargo:
 		Types: Infantry, Garrisoner, SmallVehicle
+		OwnerChangedAffectsPassengers: false
 		LoadedCondition: loaded
 		MaxWeight: 5
 		AfterLoadDelay: 0

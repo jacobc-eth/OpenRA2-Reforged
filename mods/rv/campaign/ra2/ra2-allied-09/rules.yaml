@@ -1,0 +1,279 @@
+World:
+	LuaScript:
+		Scripts: campaign-global.lua, ra2-campaign.lua, mission-data.lua, ra2-allied-09.lua
+	ScriptLobbyDropdown@difficulty:
+		ID: difficulty
+		Label: Difficulty
+		Values:
+			easy: Easy
+			normal: Normal
+			hard: Hard
+		Default: normal
+	MapOptions:
+		TechLevel: medium
+
+# Build list. The player starts with no base (only what is captured), at house TechLevel=6, and the map raises
+# Desolator, Soviet Dog/Engineer, Apocalypse, Kirov, Yuri, Soviet Shipyard and the Soviet superweapons to 12.
+# Left: GI, Engineer, Attack Dog, Rocketeer; Grizzly, IFV, Chrono Miner, Harrier; Destroyer, Amphibious
+# Transport; Allied Power Plant, Refinery, Barracks, War Factory, Service Depot, Air Force Command,
+# Shipyard, Wall, Pillbox, Patriot, Prism Tower; with a captured Soviet Construction Yard also its Reactor,
+# Barracks, Refinery, War Factory, Radar, Service Depot, Wall, Sentry Gun, Flak Cannon and Tesla Coil.
+# No Battle Lab (TechLevel 8), so no Prism Tank, Tanya, Mirage Tank, Spy or Dolphin (RV builds those two without
+# one, so they are locked below), and no MCVs (TechLevel 10). RV's "medium" tech level covers that once
+# the types below are locked, as are RV-only types RA2 doesn't have.
+
+gatech:
+	Buildable:
+		Prerequisites: ~disabled
+
+natech:
+	Buildable:
+		Prerequisites: ~disabled
+
+nanrct:
+	Buildable:
+		Prerequisites: ~disabled
+
+mgtk:
+	Buildable:
+		Prerequisites: ~disabled
+
+ghost:
+	Buildable:
+		Prerequisites: ~disabled
+
+gagap:
+	Buildable:
+		Prerequisites: ~disabled
+
+shad:
+	Buildable:
+		Prerequisites: ~disabled
+
+aegis:
+	Buildable:
+		Prerequisites: ~disabled
+
+adest:
+	Buildable:
+		Prerequisites: ~disabled
+
+ggi:
+	Buildable:
+		Prerequisites: ~disabled
+
+gren:
+	Buildable:
+		Prerequisites: ~disabled
+
+robo:
+	Buildable:
+		Prerequisites: ~disabled
+
+hwtz:
+	Buildable:
+		Prerequisites: ~disabled
+
+gapowrup:
+	Buildable:
+		Prerequisites: ~disabled
+
+gagatea:
+	Buildable:
+		Prerequisites: ~disabled
+
+gasilo:
+	Buildable:
+		Prerequisites: ~disabled
+
+gagun:
+	Buildable:
+		Prerequisites: ~disabled
+
+nagatea:
+	Buildable:
+		Prerequisites: ~disabled
+
+nasilo:
+	Buildable:
+		Prerequisites: ~disabled
+
+napost:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.gi_fortifications:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.a2a_missiles:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.advanced_coolants:
+	Buildable:
+		Prerequisites: ~disabled
+
+# The map's own rule overrides (the Classic RA2 ruleset doesn't touch the shared mayan actor or its weapon):
+# [MAYAN]: the "Soviet research facility" is a pair of Prism cannons in the ruins: Capturable=true, Power=-100 with
+# Powered=yes (so they only fire for a house with enough power; the Balabos house that owns them has none), and
+# the map's [Mayanprism] reaches 18 cells instead of the 12 of RA2's rules (shared weapon MayanPrism).
+mayan:
+	Inherits@LOWPOWER: ^DisableOnLowPowerOrPowerDown
+	Power:
+		Amount: -100
+	AttackOmni:
+		PauseOnCondition: disabled
+	RangeMultiplier@all09t:
+		Modifier: 150
+	Capturable:
+		Types: building
+	CapturableProgressBar:
+	CapturableProgressBlink:
+		Interval: 25
+		Sound: ucapture.aud
+
+# [ParaDropSpecial] RechargeTime=4: the captured airport's paratroopers every 4 minutes.
+caairp:
+	ParatroopersPower@Allies:
+		ChargeInterval: 6000
+
+# Locked to match the original: Spy and Dolphin need a Battle Lab in RA2, the MCVs and the Tesla Tank are TechLevel 10,
+# the Soviet Shipyard is raised to 12 by the map; RV-only Soviet types with no RA2 counterpart (for a captured
+# Construction Yard/Barracks/War Factory).
+spy:
+	Buildable:
+		Prerequisites: ~disabled
+
+dlph:
+	Buildable:
+		Prerequisites: ~disabled
+
+amcv:
+	Buildable:
+		Prerequisites: ~disabled
+
+smcv:
+	Buildable:
+		Prerequisites: ~disabled
+
+ttnk:
+	Buildable:
+		Prerequisites: ~disabled
+
+nayard:
+	Buildable:
+		Prerequisites: ~disabled
+
+hjck:
+	Buildable:
+		Prerequisites: ~disabled
+
+ftnk:
+	Buildable:
+		Prerequisites: ~disabled
+
+schp:
+	Buildable:
+		Prerequisites: ~disabled
+
+hind:
+	Buildable:
+		Prerequisites: ~disabled
+
+naheli:
+	Buildable:
+		Prerequisites: ~disabled
+
+havoc:
+	Buildable:
+		Prerequisites: ~disabled
+
+deva:
+	Buildable:
+		Prerequisites: ~disabled
+
+boris:
+	Buildable:
+		Prerequisites: ~disabled
+
+itrp:
+	Buildable:
+		Prerequisites: ~disabled
+
+naprop:
+	Buildable:
+		Prerequisites: ~disabled
+
+naindp:
+	Buildable:
+		Prerequisites: ~disabled
+
+shkc:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.ap_bullets:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.bullet_proof_coats:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.molotov_cocktails:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.nuclear_engines:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.uranium_shells:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.advanced_training:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.predator_missiles:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.composite_armor:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.boost_gliding_systems:
+	Buildable:
+		Prerequisites: ~disabled
+
+# [HARV] Storage=20, [CMIN] Storage=10 (RA2 and RV: 40/20; the Classic RA2 ruleset keeps these) and
+# [Riparius]/[Cruentus] Value=50/100 (RA2 and RV: 25/50): half the load per trip, each bale worth twice as much.
+harv:
+	StoresResources:
+		Capacity: 20
+
+cmin:
+	StoresResources:
+		Capacity: 10
+
+Player:
+	PlayerResources:
+		ResourceValues:
+			Ore: 50
+			Gems: 100
+
+# [TESLA] Power=-50 (RA2: -75; RV and the Classic RA2 ruleset: -75): the coils draw less, so the base needs more
+# reactors gone to black out.
+tesla:
+	Power:
+		Amount: -50
+
+# RA2's Destroyer (TechLevel 4, Shipyard): RV keeps it off the build menu (its Assault Destroyer, locked above and
+# hidden by the Classic RA2 ruleset, replaces it); put it back for the Shipyard.
+dest:
+	Buildable:
+		Queue: Ship.Shared, Ship.Allies
+		Prerequisites: ~ship.allies, ~techlevel.1

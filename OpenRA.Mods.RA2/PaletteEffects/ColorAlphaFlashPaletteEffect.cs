@@ -14,7 +14,7 @@ using OpenRA.Graphics;
 using OpenRA.Primitives;
 using OpenRA.Traits;
 
-namespace OpenRA.Mods.TA.Traits
+namespace OpenRA.Mods.RA2.PaletteEffects
 {
 	[Desc("The cloak palette effect used by TA.")]
 	public class ColorAlphaFlashPaletteEffectInfo : TraitInfo

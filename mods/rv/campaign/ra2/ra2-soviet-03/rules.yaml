@@ -1,0 +1,112 @@
+World:
+	LuaScript:
+		Scripts: campaign-global.lua, ra2-campaign.lua, mission-data.lua, ra2-soviet-03.lua
+	ScriptLobbyDropdown@difficulty:
+		ID: difficulty
+		Label: Difficulty
+		Values:
+			easy: Easy
+			normal: Normal
+			hard: Hard
+		Default: normal
+	MapOptions:
+		TechLevel: low
+
+# The original map's rule overrides, relative to the Classic RA2 ruleset the campaign plays with (its overlay
+# already turns RV's stats into RA2's; these multipliers apply on top of it).
+
+# Build list: the player house has TechLevel=5 and the map raises [TESLA], [NAFLAK], [DRON], [IVAN] to TechLevel=6
+# and sets [NAYARD] and the Allied [ENGINEER] to -1. That leaves the Tesla Reactor, Barracks, Ore Refinery, Radar
+# Tower, War Factory, Sentry Gun and walls; Conscript, Tesla Trooper, Attack Dog, Flak Trooper, Engineer; War
+# Miner, Rhino Tank, Flak Track and the V3 Launcher (the mission introduces it: [V3 New Build Option]; RA2 needs
+# only the War Factory and Radar Tower, RV also the Battle Lab). No Tesla Coils, Flak Cannons, Crazy Ivans,
+# Terror Drones, Naval Yard or MCVs.
+v3:
+	Buildable:
+		Prerequisites: ~vehicle.soviets, naradr, ~techlevel.1
+
+tesla:
+	Buildable:
+		Prerequisites: ~disabled
+
+naflak:
+	Buildable:
+		Prerequisites: ~disabled
+
+ivan:
+	Buildable:
+		Prerequisites: ~disabled
+
+dron:
+	Buildable:
+		Prerequisites: ~disabled
+
+nayard:
+	Buildable:
+		Prerequisites: ~disabled
+
+smcv:
+	Buildable:
+		Prerequisites: ~disabled
+
+# The beacon is built by the script on the captured lab's site (the original's hidden comrade house builds
+# it there and hands it over), so the player can't build another one. [NAPSYB] Strength=2500, Power=100 (RA2:
+# 750, -100; the shared napsyb has RA2's 75000 HP): it takes 30% damage and powers itself.
+napsyb:
+	Buildable:
+		Prerequisites: ~disabled
+	DamageMultiplier@SOV03:
+		Modifier: 30
+	Power:
+		Amount: 100
+
+# [CAOILD] Explodes=no: the oil derricks don't blow up.
+caoild:
+	-FireWarheadsOnDeath:
+
+# The map's ore economy ([HARV] Storage=20, [CMIN] Storage=10, [Riparius] Value=50, [Cruentus] Value=100; RA2 and
+# RV: 40/20/25/50): half the load per trip, each bale worth twice as much.
+harv:
+	StoresResources:
+		Capacity: 20
+
+cmin:
+	StoresResources:
+		Capacity: 10
+
+Player:
+	PlayerResources:
+		ResourceValues:
+			Ore: 50
+			Gems: 100
+
+# "Lightning Storm strike" when the beacon fires: one Weather Control bolt where this dummy is killed.
+sov03.lightning:
+	Inherits: CAMERA
+	-RevealsShroud:
+	Health:
+		HP: 100
+	HitShape:
+	FireWarheadsOnDeath:
+		Weapon: WeatherBolt
+		EmptyWeapon: WeatherBolt
+
+# "Particle Anim at": smoke over the wrecked truck and the crater.
+sov03.smoke:
+	Inherits: CAMERA
+	-RevealsShroud:
+	SmokeParticleEmitter:
+		Sequences: smallsmoke
+		Palette: effect
+		SpawnFrequency: 6, 20
+		Speed: 32
+		Gravity: 48
+		Offset: -256,-256,0, 256,256,0
+		Duration: 38
+
+# "Reveal all map" (garrisoning a World Trade Center tower, the Allied conversion).
+sov03.revealmap:
+	Inherits: CAMERA
+	-RevealsShroud:
+	RevealsMap:
+		RevealGeneratedShroud: false

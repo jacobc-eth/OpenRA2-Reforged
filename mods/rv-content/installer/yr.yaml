@@ -1,0 +1,20 @@
+yr: Yuri's Revenge (Retail Disc, English)
+	Type: Disc
+	IDFiles:
+		README.TXT: ac868fc9f804deebb5a934dde341d3daad1e9622
+		INSTALL/GAME1.CAB: d81aa68f093df19837b7054f1aa2b3c2fdb9158a
+			Length: 4096
+	Install:
+		# Yuri's Revenge files: one MSZIP cabinet set spanning Install/Game1.cab .. Game6.cab.
+		ContentPackage@yr:
+			Name: yr
+			Actions:
+				ExtractMscab: INSTALL/GAME1.CAB
+					^SupportDir|Content/ra2/ra2md.mix: ra2md.mix
+					^SupportDir|Content/ra2/langmd.mix: langmd.mix
+		# Yuri's Revenge music (optional):
+		ContentPackage@yr-music:
+			Name: yr-music
+			Actions:
+				Copy: .
+					^SupportDir|Content/ra2/thememd.mix: THEMEMD.MIX

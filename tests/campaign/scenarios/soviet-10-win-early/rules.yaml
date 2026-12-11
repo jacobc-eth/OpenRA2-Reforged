@@ -1,0 +1,7 @@
+# Logic test: the strike force that destroys the Weather Control Device must not die to the base defences.
+apoc:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+v3:
+	DamageMultiplier@rvtest:
+		Modifier: 0

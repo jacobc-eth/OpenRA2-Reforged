@@ -1,0 +1,4 @@
+# Logic test: the beacon itself must not decide the outcome here (see soviet-03-balance).
+napsyb:
+	DamageMultiplier@rvtest:
+		Modifier: 0

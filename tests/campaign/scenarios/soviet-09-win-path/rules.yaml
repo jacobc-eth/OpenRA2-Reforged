@@ -1,0 +1,12 @@
+# Logic test: the Psi-Corps must survive the patrols while the test drives the triggers.
+yuri:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+# The captured outpost must stand while the test drives the triggers (the Americans fire on it once it changes
+# hands; under the Classic RA2 ruleset the Barracks fell before the objective check).
+gapile:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+gatech:
+	DamageMultiplier@rvtest:
+		Modifier: 0

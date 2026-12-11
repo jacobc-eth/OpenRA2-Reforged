@@ -10,11 +10,14 @@
 #endregion
 
 using System;
+using OpenRA.Mods.Common;
+using OpenRA.Mods.Common.Widgets;
+using OpenRA.Mods.Common.Widgets.Logic;
 using OpenRA.Primitives;
 using OpenRA.Traits;
 using OpenRA.Widgets;
 
-namespace OpenRA.Mods.Common.Widgets.Logic
+namespace OpenRA.Mods.RA2.Widgets.Logic
 {
 	public class WorldTooltipRVLogic : ChromeLogic
 	{

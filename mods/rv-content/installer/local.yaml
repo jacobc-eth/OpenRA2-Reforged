@@ -1,0 +1,52 @@
+# A Red Alert 2 + Yuri's Revenge install anywhere on this computer: Steam (incl. Proton), the EA App / Origin or
+# The First Decade under Wine/Proton/Lutris/Bottles/Heroic, a Windows partition, or a folder the player names in
+# ~/.config/openra/ra2-game-dir (or $OPENRA2_GAME_DIR). Files a digital edition lacks or ships as placeholders
+# (e.g. the campaign movies) are skipped.
+local: Red Alert 2 + Yuri's Revenge installed on this PC
+	Type: LocalInstall
+		Files: ra2.mix, language.mix
+		HintVariable: OPENRA2_GAME_DIR
+		HintFile: ra2-game-dir
+	Install:
+		ContentPackage@ra2:
+			Name: ra2
+			Actions:
+				CopyIfPresent: .
+					^SupportDir|Content/ra2/ra2.mix: ra2.mix
+					^SupportDir|Content/ra2/language.mix: language.mix
+		ContentPackage@yr:
+			Name: yr
+			Actions:
+				CopyIfPresent: .
+					^SupportDir|Content/ra2/ra2md.mix: ra2md.mix
+					^SupportDir|Content/ra2/langmd.mix: langmd.mix
+		ContentPackage@ra2-music:
+			Name: ra2-music
+			Actions:
+				CopyIfPresent: .
+					^SupportDir|Content/ra2/theme.mix: theme.mix
+		ContentPackage@yr-music:
+			Name: yr-music
+			Actions:
+				CopyIfPresent: .
+					^SupportDir|Content/ra2/thememd.mix: thememd.mix
+		ContentPackage@ra2-allied-campaign:
+			Name: ra2-allied-campaign
+			Actions:
+				CopyIfPresent: .
+					^SupportDir|Content/ra2/maps01.mix: maps01.mix
+		ContentPackage@ra2-soviet-campaign:
+			Name: ra2-soviet-campaign
+			Actions:
+				CopyIfPresent: .
+					^SupportDir|Content/ra2/maps02.mix: maps02.mix
+		ContentPackage@ra2-allied-movies:
+			Name: ra2-allied-movies
+			Actions:
+				CopyIfPresent: .
+					^SupportDir|Content/ra2/movies01.mix: movies01.mix
+		ContentPackage@ra2-soviet-movies:
+			Name: ra2-soviet-movies
+			Actions:
+				CopyIfPresent: .
+					^SupportDir|Content/ra2/movies02.mix: movies02.mix

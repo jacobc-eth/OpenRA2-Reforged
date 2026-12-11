@@ -1,0 +1,236 @@
+World:
+	LuaScript:
+		Scripts: campaign-global.lua, ra2-campaign.lua, mission-data.lua, ra2-allied-05.lua
+	ScriptLobbyDropdown@difficulty:
+		ID: difficulty
+		Label: Difficulty
+		Values:
+			easy: Easy
+			normal: Normal
+			hard: Hard
+		Default: normal
+	MapOptions:
+		TechLevel: low
+
+# Build list. The player starts without a base and the map takes [E1], [ENGINEER], [ADOG] and [CMIN] away
+# (TechLevel=-1), so there is nothing to build unless an Engineer captures a factory; RV's additions and the
+# later RA2 types RV's "low" tech level would add are disabled as in Allied 04.
+# AnnounceOnSeen (silent) on e1, engineer and tesla: "Discovered by player" triggers ([Tesla Coil Spotted 1-13],
+# [Rebels 1b/2b]) need it, Lua's Trigger.OnDiscovered only fires for actors with that trait (no RV actor has it).
+e1:
+	Buildable:
+		Prerequisites: ~disabled
+	AnnounceOnSeen@discovered:
+
+engineer:
+	Buildable:
+		Prerequisites: ~disabled
+	AnnounceOnSeen@discovered:
+
+dog:
+	Buildable:
+		Prerequisites: ~disabled
+
+# A captured Soviet Barracks: the player house's TechLevel=4 is below the Shock Trooper's 5.
+shk:
+	Buildable:
+		Prerequisites: ~disabled
+
+cmin:
+	Buildable:
+		Prerequisites: ~disabled
+	StoresResources:
+		Capacity: 10
+
+gadept:
+	Buildable:
+		Prerequisites: ~disabled
+
+amcv:
+	Buildable:
+		Prerequisites: ~disabled
+
+shad:
+	Buildable:
+		Prerequisites: ~disabled
+
+dlph:
+	Buildable:
+		Prerequisites: ~disabled
+
+ggi:
+	Buildable:
+		Prerequisites: ~disabled
+
+gren:
+	Buildable:
+		Prerequisites: ~disabled
+
+robo:
+	Buildable:
+		Prerequisites: ~disabled
+
+gagatea:
+	Buildable:
+		Prerequisites: ~disabled
+
+gasilo:
+	Buildable:
+		Prerequisites: ~disabled
+
+gapowrup:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.gi_fortifications:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.a2a_missiles:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.advanced_coolants:
+	Buildable:
+		Prerequisites: ~disabled
+
+# [TANY] Strength=250 (RA2 125), Armor=flak (as RA2), Speed=6 (5), Sight=8 (as RA2): a sturdier, faster Tanya for
+# this commando mission. The Classic RA2 overlay already gives her RA2's 125 (RV HP 15000 at
+# DamageMultiplier@classic-hp 120%); the map's double strength is half damage on top of that (effective 25000).
+# Classic numbers against her (flak): a coil bolt ClassicRA2.CoilBolt 20000 = 80% (as in RA2, where the map doubles
+# her to live through one bolt), Conscript M1Carbine 1500 x 80% = 5%, Shock Trooper ElectricBolt 5000 = 20%, dog
+# ClassicRA2.DogJaw 20000 every 10 ticks = two bites.
+tany:
+	DamageMultiplier@all05:
+		Modifier: 50
+	SpeedMultiplier@all05:
+		Modifier: 120
+
+# Dogs see through disguises in both games ([DOG] DetectDisguise=yes, RV IgnoresDisguise), so Tanya clears the dogs
+# before the Spies go in; her pistols (ClassicRA2.DoublePistols, 6 cells, 12500 x 200% vs a dog's 10000) kill a
+# dog per shot.
+
+# [TESLA] Strength=250 (600) and [CoilBolt] ROF=100 (120), Range=6 (7): fragile coils that fire faster at a
+# shorter range. The classic coil keeps RV's HP scale (60000 = RA2 600, no classic HP multiplier), so 25000 is the
+# map's 250. Its volleys (AttackTesla: 3 charges, ReloadDelay 80 between volleys, unchanged by the overlay) come
+# 100/120 as often: 67; range 6/7 of the classic CoilBolt's.
+tesla:
+	Health:
+		HP: 25000
+	AttackTesla:
+		ReloadDelay: 67
+	RangeMultiplier@all05:
+		Modifier: 86
+	AnnounceOnSeen@discovered:
+
+# rules.ini [General] SpyPowerBlackout=1000 frames (900 = 1 minute): a Spy in a Tesla Reactor blacks out the
+# house's power for 67 s (RV default 500 ticks = 20 s). The outage switches off every coil of that house; this is
+# the mission's intended way past them ([Hint: Power Plant 1/2]).
+napowr:
+	InfiltrateForPowerOutage:
+		Duration: 1667
+
+# Each base also runs on a hidden Nuclear Reactor ([No Power Plants 1-3]); a sabotaged Tesla Reactor blacks out
+# the whole house, that one included (RA2's house-wide blackout; RV: every ^PowerPlant's Power requires !disabled,
+# which the outage grants). The Classic RA2 overlay's Power@classic (RA2's 2000) drops that condition, so the hidden
+# reactor kept the coils powered through the blackout; the overlay now keeps RV's conditions on Power@classic.
+nanrct:
+	InfiltrateForPowerOutage:
+		Duration: 1667
+
+# [CAMISC01]/[CAMISC02] Strength=1 (5): barrels go up at the first shot (the prisoners' and the cows' pens).
+# RA2 barrels are concrete, which Tanya's HollowPoint hits at 1% (still at least 1 point per shot); the Classic RA2
+# overlay converts that 1% to 0 (ClassicRA2.DoublePistols Concrete: 0), so she couldn't shoot the pens open at all.
+# Plate (100% for her pistols) gives back RA2's one-shot barrel; every other weapon killed a 1-point barrel anyway.
+# [BarrelExplosion] Damage=200 (as RA2) with [OilExplosionWH] CellSpread=2 (RA2 4), PercentAtMax=.25 (.5): a blast
+# that stays inside the pens and spares the prisoners two cells away. RV's Large/SmallBarrelExplode (45000, reaching
+# 3 cells) killed a prisoner when Tanya shot the pen open (allied-05-rescues); the Chronobomb versions of the same
+# blasts deal RA2's 200 x 100 = 20000 at the centre and reach 2 cells.
+camisc01:
+	Health:
+		HP: 100
+	Armor:
+		Type: Plate
+	FireWarheadsOnDeath:
+		Weapon: LargeChronobombExplode
+
+camisc02:
+	Health:
+		HP: 100
+	Armor:
+		Type: Plate
+	FireWarheadsOnDeath:
+		Weapon: SmallChronobombExplode
+
+# [NAWALL] Strength=20 (300), Armor=wood.
+nawall:
+	Health:
+		HP: 2000
+	Armor:
+		Type: Wood
+
+# [NAMISL] Capturable=true, Power=0 and [MultiSpecial] RechargeTime=5 (10): an Engineer can take a silo and
+# fire its missile at the other one every 5 minutes.
+namisl:
+	Power:
+		Amount: 0
+	NukePower:
+		ChargeInterval: 7500
+
+# "Create Crate" with a fixed power-up: RA2 crate types 9 armor, 10 speed, 2 heal.
+crate.armor:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	GrantExternalConditionCrateAction@armor:
+		SelectionShares: 1
+		Sequence: armor
+		Sound: gcraarmo.wav
+		Notification: ArmorUpgraded
+		Condition: crate-armor
+
+crate.speed:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	GrantExternalConditionCrateAction@speed:
+		SelectionShares: 1
+		Sequence: speed
+		Sound: gcraspee.wav
+		Notification: SpeedUpgraded
+		Condition: crate-speed
+
+crate.heal:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	HealActorsCrateAction:
+		Sound: gcraheal.aud
+		SelectionShares: 1
+		Sequence: heal
+
+# "Particle Anim at" (the signal flares by Tanya and the second group of survivors).
+all05.flare:
+	Inherits: CAMERA
+	-RevealsShroud:
+	SmokeParticleEmitter:
+		Sequences: smallsmoke
+		Palette: effect
+		SpawnFrequency: 4, 10
+		Speed: 48
+		Gravity: 64
+		Offset: -128,-128,0, 128,128,0
+		Duration: 50
+
+
+# [HARV] Storage=20 (RA2 40), [CMIN] Storage=10 (20), [Riparius] Value=50 (25), [Cruentus] Value=100 (50):
+# half-size loads of double-value ore (the War Miners and the Red base's HORV variant, which inherits harv; cmin: above).
+harv:
+	StoresResources:
+		Capacity: 20
+
+Player:
+	PlayerResources:
+		ResourceValues:
+			Ore: 50
+			Gems: 100

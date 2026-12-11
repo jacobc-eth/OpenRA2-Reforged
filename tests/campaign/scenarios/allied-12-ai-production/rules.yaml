@@ -1,0 +1,9 @@
+gacnst:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+gaweap:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+gapile:
+	DamageMultiplier@rvtest:
+		Modifier: 0

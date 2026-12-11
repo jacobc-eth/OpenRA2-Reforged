@@ -1,0 +1,10 @@
+# Logic test: the landing force must not be wiped before the chain is through.
+nacnst:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+smcv:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+sub:
+	DamageMultiplier@rvtest:
+		Modifier: 0

@@ -1,0 +1,128 @@
+World:
+	LuaScript:
+		Scripts: campaign-global.lua, ra2-campaign.lua, mission-data.lua, ra2-allied-02.lua
+	ScriptLobbyDropdown@difficulty:
+		ID: difficulty
+		Label: Difficulty
+		Values:
+			easy: Easy
+			normal: Normal
+			hard: Hard
+		Default: normal
+	MapOptions:
+		TechLevel: low
+	# Trigger.OnAnyProduction (the original's "Build ... Type" events) attaches to the world actor.
+	ScriptTriggers:
+
+# Objective 1 is to capture the Air Force Academy Chapel with an Engineer, as in RA2. RV's civilian
+# buildings can't be captured, so this mission's Chapel can.
+cacolo01:
+	Capturable:
+		Types: building
+	CaptureManager:
+	CaptureNotification:
+		TextNotification: notification-building-captured
+	CapturableProgressBar:
+	CapturableProgressBlink:
+		Interval: 25
+		Sound: ucapture.aud
+
+# The original's typed crates ("Create Crate" type 9 = Armor, 14 = Veteran).
+crate.armor:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	GrantExternalConditionCrateAction@armor:
+		SelectionShares: 1
+		Sequence: armor
+		Sound: gcraarmo.wav
+		Notification: ArmorUpgraded
+		Condition: crate-armor
+
+crate.veteran:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	LevelUpCrateAction:
+		SelectionShares: 1
+
+# The map's own rule overrides (ALL02S.MAP), expressed relative to the Classic RA2 ruleset this campaign is locked
+# to (mods/rv/rules/rulesets.yaml already turns RV's stats into RA2's; the multipliers below stack on top).
+
+# [FlakWeapon] Damage=20 (RA2 40), Range=9 (12) and [FlakWH] Verses none=125% (150%): the Soviet flak cannons
+# hit the Rocketeers (armour none) for 20 x 125% = 25 instead of 40 x 150% = 60 (42%) and reach 3/4 as far.
+# Harriers (light armour) would take 50%; the Rocketeers are the ones the hint is about. The flak tracks' AA gun
+# ([FlakTrackAAGun], same warhead: 125% instead of 150% vs none) is not changed.
+naflak:
+	FirepowerMultiplier@all02:
+		Modifier: 42
+	RangeMultiplier@all02:
+		Modifier: 75
+
+# [TANY] Sight=10 (RA2 8).
+tany:
+	RevealsShroudMultiplier@all02:
+		Modifier: 125
+
+# Build list: the American player house has TechLevel=3 and the map sets [GAAIRC]/[AMRADR]/[ORCA]/[FV]/[NAYARD]
+# TechLevel=-1, Attack Dogs are Soviet-only ([DOG] ForbiddenHouses=Americans) and [JUMPJET] needs a Barracks and
+# the Academy Chapel instead of a radar. RV's "low" tech level would add the rest below.
+gaairc:
+	Buildable:
+		Prerequisites: ~disabled
+
+gayard:
+	Buildable:
+		Prerequisites: ~disabled
+
+nasam:
+	Buildable:
+		Prerequisites: ~disabled
+
+gagatea:
+	Buildable:
+		Prerequisites: ~disabled
+
+gasilo:
+	Buildable:
+		Prerequisites: ~disabled
+
+dog:
+	Buildable:
+		Prerequisites: ~disabled
+
+ggi:
+	Buildable:
+		Prerequisites: ~disabled
+
+fv:
+	Buildable:
+		Prerequisites: ~disabled
+
+shad:
+	Buildable:
+		Prerequisites: ~disabled
+
+jumpjet:
+	Buildable:
+		Prerequisites: ~infantry.allies, cacolo01, ~techlevel.2
+
+cacolo01:
+	ProvidesPrerequisite@all02:
+		Prerequisite: cacolo01
+
+# [HARV] Storage=20 (RA2 40), [CMIN] Storage=10 (20) with [Riparius]/[Cruentus] Value=50/100 (25/50): half loads
+# worth double.
+harv:
+	StoresResources:
+		Capacity: 20
+
+cmin:
+	StoresResources:
+		Capacity: 10
+
+Player:
+	PlayerResources:
+		ResourceValues:
+			Ore: 50
+			Gems: 100

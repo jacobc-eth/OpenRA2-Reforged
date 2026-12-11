@@ -1,0 +1,201 @@
+World:
+	LuaScript:
+		Scripts: campaign-global.lua, ra2-campaign.lua, mission-data.lua, ra2-soviet-11.lua
+	ScriptLobbyDropdown@difficulty:
+		ID: difficulty
+		Label: Difficulty
+		Values:
+			easy: Easy
+			normal: Normal
+			hard: Hard
+		Default: normal
+	# The player's house has TechLevel=9 and the map lowers the Nuclear Missile Silo, Kirov, MCV and Psychic
+	# Sensor to 9, so the silo is buildable (RV: unrestricted); the Iron Curtain is switched off below.
+	MapOptions:
+		TechLevel: unrestricted
+
+# The original map's rule overrides:
+# [CARUS03] Strength=800 (RA2 default 1000), CanBeOccupied=no (applied by the importer). The Classic RA2 ruleset
+# scales the Kremlin's damage taken by 150% (RV's 150000 HP -> RA2's 1000), so 120000 HP takes the hits of 800.
+# Overrides with no effect: [NukePayload] Damage=600 and [BarrelExplosion] Damage=200 are rules.ini's defaults;
+# [OilExplosionWH] WallAbsoluteDestroyer is in the mission script.
+carus03:
+	Health:
+		HP: 120000
+
+# [NAIRON], [NAYARD], [NACLON] TechLevel=-1: no Iron Curtain, Shipyard (and so no navy) or Cloning Vats.
+nairon:
+	Buildable:
+		Prerequisites: ~disabled
+
+nayard:
+	Buildable:
+		Prerequisites: ~disabled
+
+# [NAPSIS] TechLevel=9: the Psychic Sensor is buildable after the Battle Lab (unused in RV's tech tree).
+napsis:
+	Buildable:
+		Queue: Support.Soviets
+		Prerequisites: ~building.soviets, natech
+
+# RA2 builds the V3 after a Radar Tower; RV puts it behind the Battle Lab.
+v3:
+	Buildable:
+		Prerequisites: ~vehicle.soviets, naradr, ~techlevel.1
+
+# Not in the original's Soviet arsenal at tech level 9 (RV/Yuri's Revenge additions, or the Tesla Tank at 10):
+# hijacker, Boris, Industrial Plant ... Ore Silo, gates, Tesla fence, helipad/helicopters and RV's upgrades.
+# Resulting build list (RA2 tech level 9 for the Soviets): Tesla Reactor, Nuclear Reactor, Barracks, Refinery,
+# War Factory, Radar Tower, Battle Lab, Psychic Sensor, Nuclear Missile Silo, walls, Sentry Gun, Flak Cannon,
+# Tesla Coil; Conscript, Tesla Trooper, Flak Trooper, Engineer, Attack Dog, Crazy Ivan, Desolator; War Miner,
+# Rhino, Flak Track, Terror Drone, V3, Apocalypse, Kirov, MCV (no Shipyard: no navy).
+hjck:
+	Buildable:
+		Prerequisites: ~disabled
+
+boris:
+	Buildable:
+		Prerequisites: ~disabled
+
+itrp:
+	Buildable:
+		Prerequisites: ~disabled
+
+ttnk:
+	Buildable:
+		Prerequisites: ~disabled
+
+ftnk:
+	Buildable:
+		Prerequisites: ~disabled
+
+deva:
+	Buildable:
+		Prerequisites: ~disabled
+
+havoc:
+	Buildable:
+		Prerequisites: ~disabled
+
+schp:
+	Buildable:
+		Prerequisites: ~disabled
+
+hind:
+	Buildable:
+		Prerequisites: ~disabled
+
+naheli:
+	Buildable:
+		Prerequisites: ~disabled
+
+naindp:
+	Buildable:
+		Prerequisites: ~disabled
+
+naprop:
+	Buildable:
+		Prerequisites: ~disabled
+
+napost:
+	Buildable:
+		Prerequisites: ~disabled
+
+nagatea:
+	Buildable:
+		Prerequisites: ~disabled
+
+nasilo:
+	Buildable:
+		Prerequisites: ~disabled
+
+# RV's tech upgrades have no RA2 counterpart.
+upgrade.ap_bullets:
+	Buildable:
+		Prerequisites: ~disabled
+	Buildable@Baku:
+		Prerequisites: ~disabled
+	Buildable@Shared:
+		Prerequisites: ~disabled
+
+upgrade.bullet_proof_coats:
+	Buildable:
+		Prerequisites: ~disabled
+	Buildable@Baku:
+		Prerequisites: ~disabled
+	Buildable@Shared:
+		Prerequisites: ~disabled
+
+upgrade.molotov_cocktails:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.nuclear_engines:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.uranium_shells:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.overcharge:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.advanced_irradiators:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.black_napalm:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.targeted_explosives:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.high_explosive_bombs:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.radioactive_bombs:
+	Buildable:
+		Prerequisites: ~disabled
+
+# "Create Crate" with a fixed power-up: RA2 crate types 11 = Firepower, 2 = Heal Base (all buildings repaired).
+crate.firepower:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	GrantExternalConditionCrateAction@fpower:
+		SelectionShares: 1
+		Sequence: fpower
+		Notification: FirepowerUpgraded
+		Sound: gcrafire.wav
+		Condition: crate-firepower
+
+crate.heal:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	HealActorsCrateAction:
+		SelectionShares: 1
+		Sound: gcraheal.aud
+		Sequence: heal
+		TargetTypes: Building
+
+# [Riparius]/[Vinifera]/[Aboreus] Value=50, [Cruentus] Value=100 (RA2: 25/50), [HARV] Storage=20 (RA2: 40) and
+# [CMIN] Storage=10 (RA2: 20): ore is worth twice as much, a miner carries half as much (more trips per credit).
+Player:
+	PlayerResources:
+		ResourceValues:
+			Ore: 50
+			Gems: 100
+
+harv:
+	StoresResources:
+		Capacity: 20
+
+cmin:
+	StoresResources:
+		Capacity: 10

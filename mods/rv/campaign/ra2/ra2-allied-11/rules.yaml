@@ -1,0 +1,230 @@
+World:
+	LuaScript:
+		Scripts: campaign-global.lua, ra2-campaign.lua, mission-data.lua, ra2-allied-11.lua
+	ScriptLobbyDropdown@difficulty:
+		ID: difficulty
+		Label: Difficulty
+		Values:
+			easy: Easy
+			normal: Normal
+			hard: Hard
+		Default: normal
+	# The player's house has TechLevel=10 (Americans): the full Allied arsenal including the Chronosphere (the
+	# mission's first objective) and the navy. RV's "unrestricted" level, adjusted below.
+	MapOptions:
+		TechLevel: unrestricted
+
+# Build list. RA2 at TechLevel 10 with the map's overrides ([GAGAP] [GAWEAT] [TANY] [CLEG] TechLevel=12,
+# [GHOST] TechLevel=9) lets the Allied player build: Power Plant, Ore Refinery, Barracks, War Factory, Shipyard,
+# Service Depot, Air Force Command, Battle Lab, Ore Purifier, Spy Satellite, Chronosphere, Pillbox, Patriot
+# Missile, Prism Tower, Wall; GI, Engineer, Attack Dog, Rocketeer, Spy, SEAL; Grizzly, IFV, Prism Tank, Mirage
+# Tank, Chrono Miner, MCV, Nighthawk; Destroyer, Aegis Cruiser, Aircraft Carrier, Dolphin, Landing Craft;
+# Harrier. No Gap Generator, Weather Control, Tanya or Chrono Legionnaire. RV's "unrestricted" level, adjusted:
+gagap:
+	Buildable:
+		Prerequisites: ~disabled
+
+gaweat:
+	Buildable:
+		Prerequisites: ~disabled
+
+tany:
+	Buildable:
+		Prerequisites: ~disabled
+
+cleg:
+	Buildable:
+		Prerequisites: ~disabled
+
+# [GHOST] TechLevel=9: the map makes the SEAL buildable (RA2 needs a Barracks and an Air Force Command); the
+# Classic RA2 ruleset hides it (TechLevel=-1 in RA2's rules), so the RV prerequisites are restored without that.
+ghost:
+	Buildable:
+		Prerequisites: ~infantry.america, gaairc, ~techlevel.3
+
+# RV-only Allied units, structures and upgrades with no RA2 counterpart.
+ggi:
+	Buildable:
+		Prerequisites: ~disabled
+
+gren:
+	Buildable:
+		Prerequisites: ~disabled
+
+ccomand:
+	Buildable:
+		Prerequisites: ~disabled
+
+ptroop:
+	Buildable:
+		Prerequisites: ~disabled
+
+bfrt:
+	Buildable:
+		Prerequisites: ~disabled
+
+robo:
+	Buildable:
+		Prerequisites: ~disabled
+
+hwtz:
+	Buildable:
+		Prerequisites: ~disabled
+
+ctnk:
+	Buildable:
+		Prerequisites: ~disabled
+
+fortress:
+	Buildable:
+		Prerequisites: ~disabled
+
+gapowrup:
+	Buildable:
+		Prerequisites: ~disabled
+
+gagun:
+	Buildable:
+		Prerequisites: ~disabled
+
+gagatea:
+	Buildable:
+		Prerequisites: ~disabled
+
+gasilo:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.gi_fortifications:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.a2a_missiles:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.advanced_coolants:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.advanced_training:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.predator_missiles:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.composite_armor:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.boost_gliding_systems:
+	Buildable:
+		Prerequisites: ~disabled
+
+# The Service Depot (RA2 TechLevel 6) is in the original build list; RV keeps it out of its build menus.
+gadept:
+	Inherits@a11nuke: ^A11NukeShelter
+	Buildable:
+		Queue: Building.Shared, Building.Allies
+
+# [HARV] Storage=20, [CMIN] Storage=10 (RA2: 40/20) and [Riparius]/[Cruentus] Value=50/100 (RA2: 25/50): half
+# the load per trip, each bale worth twice as much.
+harv:
+	StoresResources:
+		Capacity: 20
+
+cmin:
+	StoresResources:
+		Capacity: 10
+
+Player:
+	PlayerResources:
+		ResourceValues:
+			Ore: 50
+			Gems: 100
+
+# [ChronoSphereSpecial] RechargeTime=5 (RA2: 7 minutes, RV: 6000 ticks): 6000 * 5 / 7.
+gacsph:
+	Inherits@a11nuke: ^A11NukeShelter
+	RA2ChronoshiftPower@chronoshift:
+		ChargeInterval: 4300
+
+# [MultiSpecial] (the silos' nuke) RechargeTime=20 (RA2: 10 minutes, RV: 9000 ticks); the script fires it.
+namisl:
+	NukePower:
+		ChargeInterval: 18000
+
+# [GAWEAP] Armor=concrete (RA2: wood). [GACSPH] Armor=concrete is RV's default. The Classic RA2 ruleset changes
+# neither building's armour.
+gaweap:
+	Inherits@a11nuke: ^A11NukeShelter
+	Armor:
+		Type: Concrete
+
+# [CRUISE] Strength=600 (RA2: 300, RV: 30000 HP, which the Classic RA2 ruleset keeps): the cruise ship the Squid
+# grabs.
+cruise:
+	Health:
+		HP: 60000
+
+# The Cuban missiles: RA2's ([NukePayload] Damage=600, [NUKE] PercentAtMax=.02 over 10 cells, Verses 60% wood,
+# 8% concrete) destroys none of the player's buildings outright; RV's (200000 at the centre) flattens every wood
+# structure within 7 cells. The Classic RA2 ruleset doesn't convert the nuke (its missile weapon has no classic
+# copy), so this still mirrors the original's nuke, not RV's balance. Measured in allied-11-balance (hold the base
+# through the first missile): at full damage the first nuke and Cuba's wake-up cut the base from 16 to 8 of 19
+# buildings on Hard. While a missile is on its way (the script grants the condition for 40 s at launch) the
+# player's structures take less damage: Easy 30%, Normal 45%, Hard 60%.
+^A11NukeShelter:
+	ExternalCondition@a11nukeeasy:
+		Condition: a11-nuke-easy
+	ExternalCondition@a11nukenormal:
+		Condition: a11-nuke-normal
+	ExternalCondition@a11nukehard:
+		Condition: a11-nuke-hard
+	DamageMultiplier@a11nukeeasy:
+		Modifier: 30
+		RequiresCondition: a11-nuke-easy
+	DamageMultiplier@a11nukenormal:
+		Modifier: 45
+		RequiresCondition: a11-nuke-normal
+	DamageMultiplier@a11nukehard:
+		Modifier: 60
+		RequiresCondition: a11-nuke-hard
+
+gacnst:
+	Inherits@a11nuke: ^A11NukeShelter
+
+gapowr:
+	Inherits@a11nuke: ^A11NukeShelter
+
+gapile:
+	Inherits@a11nuke: ^A11NukeShelter
+
+garefn:
+	Inherits@a11nuke: ^A11NukeShelter
+
+gaairc:
+	Inherits@a11nuke: ^A11NukeShelter
+
+gayard:
+	Inherits@a11nuke: ^A11NukeShelter
+
+gatech:
+	Inherits@a11nuke: ^A11NukeShelter
+
+gapill:
+	Inherits@a11nuke: ^A11NukeShelter
+
+nasam:
+	Inherits@a11nuke: ^A11NukeShelter
+
+gaorep:
+	Inherits@a11nuke: ^A11NukeShelter
+
+gaspysat:
+	Inherits@a11nuke: ^A11NukeShelter
+
+atesla:
+	Inherits@a11nuke: ^A11NukeShelter

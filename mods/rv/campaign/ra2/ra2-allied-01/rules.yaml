@@ -1,0 +1,120 @@
+World:
+	LuaScript:
+		Scripts: campaign-global.lua, ra2-campaign.lua, mission-data.lua, ra2-allied-01.lua
+	ScriptLobbyDropdown@difficulty:
+		ID: difficulty
+		Label: Difficulty
+		Values:
+			easy: Easy
+			normal: Normal
+			hard: Hard
+		Default: normal
+	MapOptions:
+		TechLevel: low
+
+# The map's own rule overrides (ALL01T.MAP), expressed relative to the Classic RA2 ruleset this campaign is locked
+# to (mods/rv/rules/rulesets.yaml already turns RV's stats into RA2's; the multipliers below stack on top).
+
+# Build list: the player house has TechLevel=3 and the map sets [GAWEAP]/[GAYARD]/[DOG]/[GAWALL] TechLevel=-1 and
+# [GAAIRC]/[AMRADR]/[JUMPJET] TechLevel=12, so RA2 only offers Power Plant, Ore Refinery, Barracks and Pillbox, GIs
+# and Engineers. RV's "low" tech level would add the rest below.
+gaweap:
+	Buildable:
+		Prerequisites: ~disabled
+
+gayard:
+	Buildable:
+		Prerequisites: ~disabled
+
+gaairc:
+	Buildable:
+		Prerequisites: ~disabled
+
+gawall:
+	Buildable:
+		Prerequisites: ~disabled
+
+gagatea:
+	Buildable:
+		Prerequisites: ~disabled
+
+gasilo:
+	Buildable:
+		Prerequisites: ~disabled
+
+nasam:
+	Buildable:
+		Prerequisites: ~disabled
+
+dog:
+	Buildable:
+		Prerequisites: ~disabled
+
+ggi:
+	Buildable:
+		Prerequisites: ~disabled
+
+shad:
+	Buildable:
+		Prerequisites: ~disabled
+
+# [CANEWY04] Strength=10000 (RA2 1000), Armor=special_1 and [DMISLWH] Verses special_1=2% (concrete 28%): the
+# Dreadnoughts barely scratch the statue (300 x 2% = 6 damage of 10000 per missile, 0.06%), while [V3WH] does
+# 50000% to special_1, so the V3 [V3 - Attacks Liberty] destroys it in one hit (done in the Lua).
+# HP: 10 x the classic statue (the overlay's DamageMultiplier 150 maps RV's 150000 to RA2's 1000).
+# The classic overlay does not convert the Dreadnought's spawned missiles: RV's DredWeapon does 200 x 90% vs concrete
+# and, measured under Classic RA2 (allied-01-balance before this change), only about one missile per second hits
+# from three Dreadnoughts instead of RA2's 2 per 50 ticks per ship (ROF 50, Burst 2). 15% gives the original's time
+# to destroy the half-damaged statue (5100 HP / 6 per missile / 3-4 per second, ~4-5 min).
+canewy04:
+	Health:
+		HP: 1500000
+	DamageMultiplier@all01:
+		Modifier: 15
+		RequiresCondition: !scripted-destruction
+	ExternalCondition@all01:
+		Condition: scripted-destruction
+
+# [CANEWY12]/[CANEWY18] Strength=50000 (RA2 1000) and [CAPARS04] Strength=50000 (RA2 500): practically
+# indestructible city blocks.
+canewy12:
+	DamageMultiplier@all01:
+		Modifier: 2
+
+canewy18:
+	DamageMultiplier@all01:
+		Modifier: 2
+
+capars04:
+	DamageMultiplier@all01:
+		Modifier: 1
+
+# [TANY] Strength=250 (RA2 125), Speed=6 (5), Sight=6 (8): Tanya has twice RA2's hit points here.
+tany:
+	DamageMultiplier@all01:
+		Modifier: 50
+	SpeedMultiplier@all01:
+		Modifier: 120
+	RevealsShroudMultiplier@all01:
+		Modifier: 75
+
+# [M1Carbine] Damage=10 (RA2 15): the Conscripts' rifle is weaker.
+e2:
+	FirepowerMultiplier@all01:
+		Modifier: 67
+
+# [HARV] Storage=20 (RA2 40), [CMIN] Storage=10 (20) with [Riparius]/[Cruentus] Value=50/100 (25/50): half loads
+# worth double.
+harv:
+	StoresResources:
+		Capacity: 20
+
+cmin:
+	StoresResources:
+		Capacity: 10
+
+Player:
+	PlayerResources:
+		ResourceValues:
+			Ore: 50
+			Gems: 100

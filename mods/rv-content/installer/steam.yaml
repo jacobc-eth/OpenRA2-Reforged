@@ -30,3 +30,27 @@ steam: C&C The Ultimate Collection (Steam version, English)
 			Actions:
 				Copy: .
 					^SupportDir|Content/ra2/thememd.mix: thememd.mix
+		# Campaign maps (Allied) (optional; some digital editions ship placeholders instead of the movies):
+		ContentPackage@ra2-allied-campaign:
+			Name: ra2-allied-campaign
+			Actions:
+				CopyIfPresent: .
+					^SupportDir|Content/ra2/maps01.mix: maps01.mix
+		# Campaign maps (Soviet) (optional; some digital editions ship placeholders instead of the movies):
+		ContentPackage@ra2-soviet-campaign:
+			Name: ra2-soviet-campaign
+			Actions:
+				CopyIfPresent: .
+					^SupportDir|Content/ra2/maps02.mix: maps02.mix
+		# Campaign movies (Allied) (optional; some digital editions ship placeholders instead of the movies):
+		ContentPackage@ra2-allied-movies:
+			Name: ra2-allied-movies
+			Actions:
+				CopyIfPresent: .
+					^SupportDir|Content/ra2/movies01.mix: movies01.mix
+		# Campaign movies (Soviet) (optional; some digital editions ship placeholders instead of the movies):
+		ContentPackage@ra2-soviet-movies:
+			Name: ra2-soviet-movies
+			Actions:
+				CopyIfPresent: .
+					^SupportDir|Content/ra2/movies02.mix: movies02.mix

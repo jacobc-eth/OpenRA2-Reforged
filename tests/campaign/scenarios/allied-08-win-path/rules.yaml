@@ -1,0 +1,27 @@
+tany:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+e1:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+engineer:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+sref:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+mtnk:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+amcv:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+lcrf:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+gacnst:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+fv:
+	DamageMultiplier@rvtest:
+		Modifier: 0

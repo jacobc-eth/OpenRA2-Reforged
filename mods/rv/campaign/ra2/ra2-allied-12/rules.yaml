@@ -1,0 +1,160 @@
+World:
+	LuaScript:
+		Scripts: campaign-global.lua, ra2-campaign.lua, mission-data.lua, ra2-allied-12.lua
+	ScriptLobbyDropdown@difficulty:
+		ID: difficulty
+		Label: Difficulty
+		Values:
+			easy: Easy
+			normal: Normal
+			hard: Hard
+		Default: normal
+	MapOptions:
+		TechLevel: unrestricted
+
+# Build list: the player house has TechLevel=10, so the whole Allied (American) tree of RA2 is available,
+# superweapons included: Power Plant, Refinery, Barracks, War Factory, Air Force Command, Naval Yard, Battle Lab,
+# Ore Purifier, Spy Satellite, Pillbox, Patriot, Prism Tower, Gap Generator, Wall, Chronosphere, Weather
+# Control Device; GI, Engineer, Dog, Rocketeer, SEAL ([GHOST] TechLevel=5), Spy, Chrono Legionnaire; Grizzly,
+# IFV, Mirage, Prism Tank, Chrono Miner, MCV, Harrier, Nighthawk; Destroyer, Aegis, Carrier, Dolphin,
+# Amphibious Transport. Tanya is not ([TANY] TechLevel=-1). RV-only units, structures and upgrades with no RA2
+# counterpart are switched off.
+
+# [GHOST] TechLevel=5 makes the SEAL buildable (RA2 needs a Barracks and an Air Force Command); the Classic RA2
+# ruleset hides it (TechLevel=-1 in RA2's rules), so the RV prerequisites are restored without that.
+# [MP5] Range=8 (RA2 and the Classic RA2 ruleset: 6): the SEALs' submachine guns reach a third further.
+ghost:
+	Buildable:
+		Prerequisites: ~infantry.america, gaairc, ~techlevel.3
+	RangeMultiplier@ALL12:
+		Modifier: 133
+
+ggi:
+	Buildable:
+		Prerequisites: ~disabled
+
+gren:
+	Buildable:
+		Prerequisites: ~disabled
+
+robo:
+	Buildable:
+		Prerequisites: ~disabled
+
+bfrt:
+	Buildable:
+		Prerequisites: ~disabled
+
+ctnk:
+	Buildable:
+		Prerequisites: ~disabled
+
+fortress:
+	Buildable:
+		Prerequisites: ~disabled
+
+hwtz:
+	Buildable:
+		Prerequisites: ~disabled
+
+gagun:
+	Buildable:
+		Prerequisites: ~disabled
+
+gasilo:
+	Buildable:
+		Prerequisites: ~disabled
+
+gagatea:
+	Buildable:
+		Prerequisites: ~disabled
+
+gapowrup:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.a2a_missiles:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.advanced_coolants:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.advanced_training:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.boost_gliding_systems:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.composite_armor:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.gi_fortifications:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.increased_payload:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.predator_missiles:
+	Buildable:
+		Prerequisites: ~disabled
+
+# The map's own rule overrides:
+# [TANY] TechLevel=-1 (see above), Strength=250 (RA2: 125), Speed=6 (RA2: 5), Primary=MP5 with the map's [MP5]
+# Range=8 (her own DoublePistols: same damage and rate, Range=6): the Tanya of the finale. The Classic RA2 ruleset
+# scales RV's 15000 HP to RA2's 125 (DamageMultiplier 120), so 30000 HP gives 250; RV's speed is RA2's, so x1.2;
+# her elite pistols (125 damage, rate 10, range 8) are the map's MP5.
+tany:
+	Buildable:
+		Prerequisites: ~disabled
+	Health:
+		HP: 30000
+	SpeedMultiplier@ALL12:
+		Modifier: 120
+	Armament@primary-classic:
+		Weapon: ClassicRA2.DoublePistolsE
+	Armament@opentopped-classic:
+		Weapon: ClassicRA2.DoublePistolsE
+
+# [TESLA] Power=-10: the coil compound's 15 Tesla coils run on its single Tesla Reactor (objective 1 is to
+# destroy it; without power they shut down). The Classic RA2 ruleset keeps RV's -75.
+# RA2's coils reach 7 cells ([CoilBolt] Range=7); RV's and the Classic RA2 ruleset's (OpenRA's RA2 mod) 8. At 8
+# the SEALs' landing spots around waypoint D lie inside the compound's coil range: in allied-12-balance two of
+# the three SEALs were killed by coils within a second of touching down (RV and Classic RA2 rulesets alike, Easy
+# and Hard); at 7 the drop zone is out of reach, as in the original.
+tesla:
+	Power:
+		Amount: -10
+	RangeMultiplier@ALL12:
+		Modifier: 87
+
+# [MultiSpecial] RechargeTime=20 and [IronCurtainSpecial] RechargeTime=10 (minutes).
+namisl:
+	NukePower:
+		ChargeInterval: 30000
+
+nairon:
+	GrantExternalConditionPower@IRONCURTAIN:
+		ChargeInterval: 15000
+
+# The map's ore economy ([HARV] Storage=20, [CMIN] Storage=10, [Riparius] Value=50, [Cruentus] Value=100; RA2 and
+# RV: 40/20/25/50): half the load per trip, each bale worth twice as much.
+harv:
+	StoresResources:
+		Capacity: 20
+
+cmin:
+	StoresResources:
+		Capacity: 10
+
+Player:
+	PlayerResources:
+		ResourceValues:
+			Ore: 50
+			Gems: 100

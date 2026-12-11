@@ -1,0 +1,110 @@
+World:
+	LuaScript:
+		Scripts: campaign-global.lua, ra2-campaign.lua, mission-data.lua, ra2-soviet-01.lua
+	ScriptLobbyDropdown@difficulty:
+		ID: difficulty
+		Label: Difficulty
+		Values:
+			easy: Easy
+			normal: Normal
+			hard: Hard
+		Default: normal
+	MapOptions:
+		TechLevel: low
+
+# The original map's rule overrides, relative to the Classic RA2 ruleset the campaign plays with (its overlay
+# already turns RV's stats into RA2's; these multipliers apply on top of it).
+
+# Build list: the player house has TechLevel=2 and the map sets [ENGINEER] (the Allied one), [ADOG], [FLAKT],
+# [NAWEAP], [GAWEAP], [NAYARD], [NAWALL], [GAWALL] to TechLevel=-1 and [NAHAND] to 1. That leaves the Tesla
+# Reactor, Barracks, Ore Refinery and Sentry Gun; Conscript, Attack Dog and (Soviet) Engineer. No War Factory,
+# so no vehicles; no Radar Tower (TechLevel 3), Flak Cannon or walls.
+naweap:
+	Buildable:
+		Prerequisites: ~disabled
+
+nayard:
+	Buildable:
+		Prerequisites: ~disabled
+
+naradr:
+	Buildable:
+		Prerequisites: ~disabled
+
+nawall:
+	Buildable:
+		Prerequisites: ~disabled
+
+naflak:
+	Buildable:
+		Prerequisites: ~disabled
+
+flakt:
+	Buildable:
+		Prerequisites: ~disabled
+
+shk:
+	Buildable:
+		Prerequisites: ~disabled
+
+# [NACNST] Unsellable=Yes.
+nacnst:
+	-Sellable:
+
+# [CAWA2A-D] Strength=180 (RA2: 600): each Pentagon wing has 30% of RA2's strength.
+cawa2a:
+	DamageMultiplier@SOV01:
+		Modifier: 333
+
+cawa2b:
+	DamageMultiplier@SOV01:
+		Modifier: 333
+
+cawa2c:
+	DamageMultiplier@SOV01:
+		Modifier: 333
+
+cawa2d:
+	DamageMultiplier@SOV01:
+		Modifier: 333
+
+# [E2] Strength=100, Sight=9, Speed=7 (RA2: 125, 5, 4; Armor=none is already the classic Conscript's): fast,
+# far-sighted and slightly frailer Conscripts.
+e2:
+	DamageMultiplier@SOV01:
+		Modifier: 125
+	SpeedMultiplier@SOV01:
+		Modifier: 175
+	RevealsShroudMultiplier@SOV01:
+		Modifier: 180
+
+# [SENGINEER] Sight=9, Speed=7 (RA2: 4, 4).
+engineer:
+	SpeedMultiplier@SOV01:
+		Modifier: 175
+	RevealsShroudMultiplier@SOV01:
+		Modifier: 225
+
+# [SMCV] Sight=5 (RA2: 6).
+smcv:
+	RevealsShroudMultiplier@SOV01:
+		Modifier: 83
+
+# [HARV] Speed=6 (RA2: 4); Strength, Armor and Sight equal RA2's.
+harv:
+	SpeedMultiplier@SOV01:
+		Modifier: 150
+	StoresResources:
+		Capacity: 20
+
+# The map's ore economy ([HARV] Storage=20, [CMIN] Storage=10, [Riparius] Value=50, [Cruentus] Value=100; RA2 and
+# RV: 40/20/25/50): half the load per trip, each bale worth twice as much.
+cmin:
+	StoresResources:
+		Capacity: 10
+
+Player:
+	PlayerResources:
+		ResourceValues:
+			Ore: 50
+			Gems: 100

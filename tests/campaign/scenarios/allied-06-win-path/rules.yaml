@@ -1,0 +1,24 @@
+e1:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+engineer:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+amcv:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+lcrf:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+mtnk:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+atesla:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+gapowr:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+garefn:
+	DamageMultiplier@rvtest:
+		Modifier: 0

@@ -1,7 +1,9 @@
 #!/bin/sh
 
 set -e
-command -v mono >/dev/null 2>&1 || { echo >&2 "The OpenRA mod SDK requires mono."; exit 1; }
+if ! command -v mono >/dev/null 2>&1; then
+	command -v dotnet >/dev/null 2>&1 || { echo >&2 "The OpenRA mod SDK requires dotnet or mono."; exit 1; }
+fi
 if command -v python3 >/dev/null 2>&1; then
 	PYTHON="python3"
 else
@@ -49,4 +51,11 @@ else
 fi
 
 cd "${ENGINE_DIRECTORY}"
+# The bundled SDL2 creates its X11 window through EGL; under a Wayland session EGL can mistake the X11
+# display for a Wayland one and segfault; some desktops even export EGL_PLATFORM=wayland. Override it
+# whenever SDL uses X11.
+if [ "${SDL_VIDEODRIVER:-x11}" = "x11" ]; then
+	export EGL_PLATFORM=x11
+fi
+
 ${RUNTIME_LAUNCHER} bin/OpenRA.dll Engine.EngineDir=".." Engine.LaunchPath="${TEMPLATE_LAUNCHER}" "Engine.ModSearchPaths=${MOD_SEARCH_PATHS}" Game.Mod="${MOD_ID}" "$@"

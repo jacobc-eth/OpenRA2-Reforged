@@ -1,0 +1,174 @@
+World:
+	LuaScript:
+		Scripts: campaign-global.lua, ra2-campaign.lua, mission-data.lua, ra2-soviet-09.lua
+	ScriptLobbyDropdown@difficulty:
+		ID: difficulty
+		Label: Difficulty
+		Values:
+			easy: Easy
+			normal: Normal
+			hard: Hard
+		Default: normal
+	MapOptions:
+		TechLevel: low
+
+# Build list. The player (Confederation, TechLevel 8) has no Construction Yard here; everything comes from
+# the buildings Yuri's troops take over: the Allied Barracks and Battle Lab at the outpost, the Radar Tower
+# handed over at 1:05 and the airport. RA2 lets a house build the units of the country whose factory it
+# captured, so the Alliance barracks trains GIs, Engineers and Attack Dogs, Spies once the Battle Lab is
+# taken too, and the map's own [CIVAN] section adds the Chrono Ivan to the Allied barracks (Prerequisite=
+# GAPILE, RequiresStolenAlliedTech=yes: a Spy must infiltrate an Allied Battle Lab, i.e. the Americans' one).
+# [JUMPJET] TechLevel=-1 removes the Rocketeer; Snipers stay British-only and Tanya/Chrono Legionnaires are
+# above TechLevel 8. The Guardian GI and Grenadier are RV-only, as are the Radar Tower's upgrades.
+spy:
+	Buildable:
+		Prerequisites: ~infantry.allies, gatech
+
+civan:
+	Buildable@Allied:
+		Prerequisites: ~infantry.allies, ~allies.tech.infiltrated
+
+ggi:
+	Buildable:
+		Prerequisites: ~disabled
+
+jumpjet:
+	Buildable:
+		Prerequisites: ~disabled
+
+gren:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.ap_bullets:
+	Buildable:
+		Prerequisites: ~disabled
+	Buildable@Shared:
+		Prerequisites: ~disabled
+
+upgrade.bullet_proof_coats:
+	Buildable:
+		Prerequisites: ~disabled
+	Buildable@Shared:
+		Prerequisites: ~disabled
+
+upgrade.molotov_cocktails:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.black_napalm:
+	Buildable:
+		Prerequisites: ~disabled
+
+# The map's overrides: [GAPILE]/[GATECH]/[GADEPT]/[GAAIRC] Power=0 and [NARADR] Power=1, so the captured
+# buildings run without power plants (+1 of RA2's 200-per-plant scale rounds to 0 here).
+# Overrides with no effect on this map: [CIVA]/[CIVB]/[CIVC] Insignificant=no (no trigger counts the
+# Texans), [HoverMissile] (the Allied outpost CAOUTP isn't placed), [ORCA]/[BEAG] (nobody builds aircraft),
+# [CIV3] Ammo=0 (no CIV3 placed), [CAWT01] (no Construction Yard for the player), [GAAIRC] Spyable=no (no
+# Airforce Command on the map). [YURI] UIName=Name:PTROOP only renames the unit to Psi-Corps Trooper.
+gapile:
+	Power:
+		Amount: 0
+
+gatech:
+	Power:
+		Amount: 0
+
+gadept:
+	Power:
+		Amount: 0
+
+gaairc:
+	Power:
+		Amount: 0
+
+naradr:
+	Power:
+		Amount: 0
+
+# [PRES] Strength=10 (RA2 default 50), Crushable=no, Fraidycat=no, Civilian=no: he stands his ground. The
+# Classic RA2 ruleset gives him no HP multiplier (RV's 5000 HP = RA2's 50), so 1000 HP = Strength 10.
+# The mission is lost the moment he takes any damage.
+pres:
+	Health:
+		HP: 1000
+	-ScaredyCat:
+	-Crushable:
+
+# [BlackHawkCannon] Damage=75 (RA2 default 35): the Alliance's Nighthawk hits more than twice as hard. The
+# Classic RA2 ruleset arms it with ClassicRA2.BlackHawkCannon (Damage 2500 = 25 in RA2 units), so 300% gives
+# the map's 75.
+shad:
+	FirepowerMultiplier@sov09:
+		Modifier: 300
+
+# [MindControl] Range=8 (RA2 default 7; ClassicRA2.MindControl: 7c0).
+yuri:
+	RangeMultiplier@sov09:
+		Modifier: 115
+
+# [CAR]/[TRUCKB]/[PTRUCK]/[TAXI]/[SUVW]/[SUVB]/[STANG]/[EUROC]/[CONA] ImmuneToPsionics=yes.
+car:
+	-Targetable@MC:
+
+truckb:
+	-Targetable@MC:
+
+ptruck:
+	-Targetable@MC:
+
+taxi:
+	-Targetable@MC:
+
+suvw:
+	-Targetable@MC:
+
+suvb:
+	-Targetable@MC:
+
+stang:
+	-Targetable@MC:
+
+euroc:
+	-Targetable@MC:
+
+cona:
+	-Targetable@MC:
+
+# "Create Crate" with a fixed power-up for the loaded trucks: RA2 crate types 9 armor, 11 firepower,
+# 14 veteran.
+crate.armor:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	GrantExternalConditionCrateAction@armor:
+		SelectionShares: 1
+		Sequence: armor
+		Sound: gcraarmo.wav
+		Notification: ArmorUpgraded
+		Condition: crate-armor
+
+crate.firepower:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	GrantExternalConditionCrateAction@fpower:
+		SelectionShares: 1
+		Sequence: fpower
+		Sound: gcrafire.wav
+		Notification: FirepowerUpgraded
+		Condition: crate-firepower
+
+crate.veteran:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	LevelUpCrateAction:
+		SelectionShares: 1
+
+# "Reveal all map" at the start.
+sov09.revealmap:
+	Inherits: CAMERA
+	-RevealsShroud:
+	RevealsMap:
+		RevealGeneratedShroud: false

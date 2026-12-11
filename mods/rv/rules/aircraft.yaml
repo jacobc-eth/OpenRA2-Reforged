@@ -123,6 +123,7 @@ shad:
 		AfterUnloadDelay: 0
 		UnloadVoice: Move
 		LoadedCondition: loaded
+		OwnerChangedAffectsPassengers: false
 	WithCargoSounds:
 		EnterSounds: genter1a.wav
 		ExitSounds: gexit1a.wav
@@ -926,6 +927,7 @@ pdplane:
 		TickRate: 1
 	Cargo:
 		MaxWeight: 10
+		OwnerChangedAffectsPassengers: false
 	ParaDrop:
 		DropRange: 4c0
 		ChuteSound: sparadra.wav
@@ -1399,6 +1401,7 @@ pdplane.crate:
 		TickRate: 1
 	Cargo:
 		MaxWeight: 10
+		OwnerChangedAffectsPassengers: false
 	ParaDrop:
 		DropRange: 4c0
 		ChuteSound: sparadra.wav
@@ -1427,6 +1430,7 @@ hornet:
 	-GivesExperience:
 	Interactable:
 		Bounds: 640, 1024
+	-GivesExperienceToMasterOrTransport:
 	Valued:
 		Cost: 200
 	Tooltip:
@@ -1491,8 +1495,8 @@ hornet:
 	-ActorLostNotification:
 	CarrierSlave:
 		LandingDistance: 8c0
+	HasParent:
 	HitShape:
-	Interactable:
 	RenderVoxels:
 		NormalsPalette: ts-normals
 	RenderSprites:
@@ -1535,6 +1539,7 @@ asw:
 	-GivesExperience:
 	Interactable:
 		Bounds: 640, 1024
+	-GivesExperienceToMasterOrTransport:
 	Valued:
 		Cost: 200
 	Tooltip:
@@ -1599,8 +1604,8 @@ asw:
 	-ActorLostNotification:
 	CarrierSlave:
 		LandingDistance: 8c0
+	HasParent:
 	HitShape:
-	Interactable:
 	RenderVoxels:
 		NormalsPalette: ts-normals
 	RenderSprites:
@@ -2055,6 +2060,7 @@ bpln:
 		HP: 10000
 	AirstrikeSlave:
 		LandingDistance: 1c0
+	HasParent:
 	Voiced:
 		VoiceSet: MiGVoice
 	RenderSprites:
@@ -3105,6 +3111,7 @@ txdx:
 		BeforeUnloadDelay: 0
 		AfterUnloadDelay: 0
 		UnloadVoice: Move
+		OwnerChangedAffectsPassengers: false
 	WithCargoSounds:
 		EnterSounds: genter1a.wav
 		ExitSounds: gexit1a.wav
@@ -3854,6 +3861,7 @@ repdron:
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
 	Inherits@STEALTHGEN: ^AffectedByStealthGenerator
 	-GivesExperience:
+	-GivesExperienceToMasterOrTransport:
 	Tooltip:
 		Name: actor-repdron.name
 	-Selectable:

@@ -75,31 +75,54 @@ ModContent:
 			Title: modcontent-package-basefiles
 			Identifier: ra2
 			TestFiles: ^SupportDir|Content/ra2/ra2.mix, ^SupportDir|Content/ra2/language.mix
-			Sources: ra2, origin, tfd, steam
+			Sources: ra2, origin, tfd, steam, local
 			Required: true
 		ContentPackage@ra2-music:
 			Title: modcontent-package-basemusic
 			Identifier: ra2-music
 			TestFiles: ^SupportDir|Content/ra2/theme.mix
-			Sources: ra2, origin, tfd, steam
+			Sources: ra2, origin, tfd, steam, local
+		ContentPackage@ra2-allied-campaign:
+			Title: modcontent-package-ra2alliedcampaign
+			Identifier: ra2-allied-campaign
+			TestFiles: ^SupportDir|Content/ra2/maps01.mix
+			Sources: ra2-allied, steam, local
+		ContentPackage@ra2-soviet-campaign:
+			Title: modcontent-package-ra2sovietcampaign
+			Identifier: ra2-soviet-campaign
+			TestFiles: ^SupportDir|Content/ra2/maps02.mix
+			Sources: ra2-soviet, steam, local
+		ContentPackage@ra2-allied-movies:
+			Title: modcontent-package-ra2alliedmovies
+			Identifier: ra2-allied-movies
+			TestFiles: ^SupportDir|Content/ra2/movies01.mix
+			Sources: ra2-allied, steam, local
+		ContentPackage@ra2-soviet-movies:
+			Title: modcontent-package-ra2sovietmovies
+			Identifier: ra2-soviet-movies
+			TestFiles: ^SupportDir|Content/ra2/movies02.mix
+			Sources: ra2-soviet, steam, local
 		ContentPackage@yr:
 			Title: modcontent-package-yrfiles
 			Identifier: yr
 			TestFiles: ^SupportDir|Content/ra2/ra2md.mix, ^SupportDir|Content/ra2/langmd.mix
-			Sources: origin-yr, tfd-yr, steam
+			Sources: yr, origin-yr, tfd-yr, steam, local
 			Required: true
 		ContentPackage@fstorm-music:
 			Title: modcontent-package-yrmusic
 			Identifier: yr-music
 			TestFiles: ^SupportDir|Content/ra2/thememd.mix
-			Sources: origin-yr, tfd-yr, steam
+			Sources: yr, origin-yr, tfd-yr, steam, local
 	Sources:
 		rvcontent|installer/ra2.yaml
+		rvcontent|installer/ra2-campaign.yaml
+		rvcontent|installer/yr.yaml
 		rvcontent|installer/origin.yaml
 		rvcontent|installer/origin-yr.yaml
 		rvcontent|installer/firstdecade.yaml
 		rvcontent|installer/firstdecade-yr.yaml
 		rvcontent|installer/steam.yaml
+		rvcontent|installer/local.yaml
 
 SoundFormats:
 

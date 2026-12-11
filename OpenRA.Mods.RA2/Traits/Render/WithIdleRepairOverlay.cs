@@ -12,10 +12,13 @@
 using System;
 using System.Collections.Generic;
 using OpenRA.Graphics;
+using OpenRA.Mods.Common;
 using OpenRA.Mods.Common.Graphics;
+using OpenRA.Mods.Common.Traits;
+using OpenRA.Mods.Common.Traits.Render;
 using OpenRA.Traits;
 
-namespace OpenRA.Mods.Common.Traits.Render
+namespace OpenRA.Mods.RA2.Traits.Render
 {
 	// TODO: Refactor this trait into WithResupplyOverlay
 	[Desc("Displays an overlay when the building is being repaired by the player.")]

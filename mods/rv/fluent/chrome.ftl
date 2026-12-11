@@ -196,18 +196,18 @@ button-production-types-scroll-up-tooltip = Scroll up
 button-production-types-scroll-down-tooltip = Scroll down
 
 ## mainmenu-prerelease-notification.yaml
-label-mainmenu-prerelease-notification-prompt-title = Romanov's Vengeance Disclaimer
-label-mainmenu-prerelease-notification-prompt-text-a = This mod is based on the pre-alpha build of OpenRA's Red Alert 2 mod, which
-label-mainmenu-prerelease-notification-prompt-text-b = is available on GitHub to follow development.
-label-mainmenu-prerelease-notification-prompt-text-c = Romanov's Vengeance is in an early Beta stage as well. Neither design,
-label-mainmenu-prerelease-notification-prompt-text-d = gameplay nor balance are set in stone and subject to change. Expect to see
-label-mainmenu-prerelease-notification-prompt-text-e = bugs, unbalanced gameplay, placeholders or missing features.
-label-mainmenu-prerelease-notification-prompt-text-f = Romanov's Vengeance has few special logics that may be hard to find for
-label-mainmenu-prerelease-notification-prompt-text-g = new players, we would like to note them here:
-label-mainmenu-prerelease-notification-prompt-text-h = Buildings that are not square can be rotated by clicking (V) during placement.
-label-mainmenu-prerelease-notification-prompt-text-i = Commander's Power and Upgrade tabs can be accessed from their buttons at
-label-mainmenu-prerelease-notification-prompt-text-j = the top of the ingame UI or with (O) and (P) shortcuts respectively.
-button-mainmenu-prerelease-notification-continue = I Understand
+label-mainmenu-prerelease-notification-prompt-title = Welcome to OpenRA2 Reforged
+label-mainmenu-prerelease-notification-prompt-text-a = OpenRA2 Reforged is a fork of Romanov's Vengeance by MustaphaTR, built on
+label-mainmenu-prerelease-notification-prompt-text-b = OpenRA's Red Alert 2 mod, with many fixes and a stable engine.
+label-mainmenu-prerelease-notification-prompt-text-c = It adds the original RA2 campaign (Allied and Soviet 1-12), converted from
+label-mainmenu-prerelease-notification-prompt-text-d = your game files, and a lobby Ruleset option with classic RA2 / YR balance.
+label-mainmenu-prerelease-notification-prompt-text-e = This is a beta: expect bugs, balance changes and missing features.
+label-mainmenu-prerelease-notification-prompt-text-f = Some of Romanov's Vengeance's controls are easy to miss:
+label-mainmenu-prerelease-notification-prompt-text-g = Buildings that are not square can be rotated with (V) during placement.
+label-mainmenu-prerelease-notification-prompt-text-h = The Commander's Powers and Upgrades tabs open from their buttons at the
+label-mainmenu-prerelease-notification-prompt-text-i = top of the in-game UI, or with (O) and (P).
+label-mainmenu-prerelease-notification-prompt-text-j = Campaign missions are in the main menu under Missions.
+button-mainmenu-prerelease-notification-continue = Continue
 
 ## settings-hotkeys.yaml
 hotkey-group-depth-preview-debug = Depth Preview Debug

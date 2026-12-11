@@ -192,7 +192,7 @@ TeslaTankVoice:
 		Build: vtessec
 		Select: vtessea, vtesseb, vtessed, vtessee
 		Move: vtesmoa, vtesmob, vtesmoc, vtesmod, vtesmoe
-		Attack: vtesata, vtesatb, vtesatc, vtesatd, vtesate
+		Attack: vtesata, vtesatb, vtesatd, vtesate
 
 FlameTankVoice:
 	Voices:

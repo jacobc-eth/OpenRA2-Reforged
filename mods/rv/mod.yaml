@@ -1,12 +1,12 @@
 Metadata:
 	Title: mod-title
 	Version: {DEV_VERSION}
-	Website: https://github.com/MustaphaTR/Romanovs-Vengeance
-	WebIcon32: https://raw.githubusercontent.com/MustaphaTR/Romanovs-Vengeance/master/packaging/artwork/icon_32x32.png
+	Website: https://github.com/jacobc-eth/OpenRA2-Reforged
+	WebIcon32: https://raw.githubusercontent.com/jacobc-eth/OpenRA2-Reforged/stabilization/packaging/artwork/icon_32x32.png
 	WindowTitle: mod-windowtitle
 
 ModCredits:
-	ModTabTitle: Romanov's Vengeance
+	ModTabTitle: OpenRA2 Reforged
 	ModCreditsFile: rv|AUTHORS.RV
 
 PackageFormats: Mix, AudioBag
@@ -60,6 +60,12 @@ FileSystem: ContentInstallerFileSystem
 		content|language.mix: lang
 		content|ra2.mix: ra2
 		~content|theme.mix
+		~content|maps01.mix
+		~content|maps02.mix
+		~content|movies01.mix
+		~content|movies02.mix
+		lang|audio.mix: ra2audio
+		ra2audio|audio.bag
 		lang|cameo.mix: cameo
 		ra2|cache.mix: cache
 		ra2|conquer.mix: conquer
@@ -101,6 +107,7 @@ FileSystem: ContentInstallerFileSystem
 MapFolders:
 	rv|maps: System
 	~^SupportDir|maps/rv/{DEV_VERSION}: User
+	~^SupportDir|maps/rv-campaign: System
 
 Rules:
 	rv|rules/proxy-actors.yaml
@@ -146,6 +153,7 @@ Rules:
 	rv|rules/upgrades.yaml
 	rv|rules/debug-structures.yaml
 	rv|rules/ai-only-units.yaml
+	rv|rules/rulesets.yaml
 
 Sequences:
 	rv|sequences/misc.yaml
@@ -201,7 +209,7 @@ ChromeLayout:
 	common|chrome/mainmenu-prompts.yaml
 	common|chrome/musicplayer.yaml
 	common|chrome/ingame-chat.yaml
-	common|chrome/ingame-fmvplayer.yaml
+	rv|chrome/ingame-fmvplayer.yaml
 	common|chrome/ingame-menu.yaml
 	common|chrome/ingame-info.yaml
 	common|chrome/ingame-infoscripterror.yaml
@@ -233,7 +241,7 @@ ChromeLayout:
 	common|chrome/replaybrowser.yaml
 	common|chrome/gamesave-browser.yaml
 	common|chrome/gamesave-loading.yaml
-	common|chrome/missionbrowser.yaml
+	rv|chrome/missionbrowser.yaml
 	common|chrome/confirmation-dialogs.yaml
 	common|chrome/dropdowns.yaml
 	common|chrome/editor.yaml
@@ -251,6 +259,7 @@ FluentMessages:
 	rv|fluent/chrome.ftl
 	rv|fluent/hotkeys.ftl
 	rv|fluent/rules.ftl
+	rv|fluent/lua.ftl
 
 AllowUnusedFluentMessagesInExternalPackages: true
 
@@ -269,6 +278,7 @@ Weapons:
 	rv|weapons/misc.yaml
 	rv|weapons/missiles.yaml
 	rv|weapons/zaps.yaml
+	rv|weapons/classic.yaml
 
 Voices:
 	rv|audio/voices.yaml
@@ -287,6 +297,9 @@ TileSets:
 	rv|tilesets/arrakis.yaml
 	rv|tilesets/simpleterrain.yaml
 
+# Original RA2 missions converted at startup from the player's game files (see campaign/ra2/missions.yaml).
+# The Missions button stays disabled until at least one of them is installed. RV's own unfinished
+# romanov-01 is parked in "mods/rv/fluent/unused maps/romanov-01".
 Missions:
 	rv|missions.yaml
 
@@ -310,7 +323,7 @@ Hotkeys:
 	common|hotkeys/control-groups.yaml
 	rv|hotkeys.yaml
 
-LoadScreen: LogoStripeLoadScreen
+LoadScreen: RVLoadScreen
 	Image: rv|uibits/loadscreen.png
 
 ServerTraits:
@@ -366,7 +379,7 @@ SoundFormats: Aud, Wav
 
 SpriteFormats: ShpTS, TmpTS, ShpTD, PngSheet
 
-VideoFormats: Vqa
+VideoFormats: Vqa, Bink
 
 TerrainFormat: DefaultTerrain
 
@@ -410,5 +423,5 @@ GameSpeeds:
 			Timestep: 5
 			OrderLatency: 27
 
-DiscordService:
-	ApplicationId: 734703512952242257
+# DiscordService removed: the application id belonged to upstream Romanov's Vengeance and would show its
+# name in Discord. Re-add with an OpenRA2 Reforged application id if one is registered.

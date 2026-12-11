@@ -1,0 +1,280 @@
+World:
+	LuaScript:
+		Scripts: campaign-global.lua, ra2-campaign.lua, mission-data.lua, ra2-allied-08.lua
+	ScriptLobbyDropdown@difficulty:
+		ID: difficulty
+		Label: Difficulty
+		Values:
+			easy: Easy
+			normal: Normal
+			hard: Hard
+		Default: normal
+	MapOptions:
+		TechLevel: medium
+
+# Build list. The player's house has TechLevel=10 and the map raises SEAL, Mirage Tank, Chrono Legionnaire,
+# Tanya, the Shipyard, Gap Generator and the superweapons (Ore Purifier, Spy Satellite, Weather Control,
+# Chronosphere) to TechLevel 12, out of reach. What is left: GI, Engineer, Attack Dog, Rocketeer, Spy; Grizzly,
+# IFV, Prism Tank, Chrono Miner, MCV, Nighthawk, Harrier; Power Plant, Refinery, Barracks, War Factory, Air
+# Force Command, Battle Lab, Wall, Pillbox, Patriot, Prism Tower. RV's "medium" tech level covers that except
+# the Prism Tank (unlocked below); the rest is locked one by one, as are RV-only types RA2 doesn't have.
+sref:
+	Buildable:
+		Prerequisites: ~vehicle.allies, gatech
+
+ghost:
+	Buildable:
+		Prerequisites: ~disabled
+
+mgtk:
+	Buildable:
+		Prerequisites: ~disabled
+
+gagap:
+	Buildable:
+		Prerequisites: ~disabled
+
+gayard:
+	Buildable:
+		Prerequisites: ~disabled
+
+ggi:
+	Buildable:
+		Prerequisites: ~disabled
+
+gren:
+	Buildable:
+		Prerequisites: ~disabled
+
+robo:
+	Buildable:
+		Prerequisites: ~disabled
+
+hwtz:
+	Buildable:
+		Prerequisites: ~disabled
+
+gapowrup:
+	Buildable:
+		Prerequisites: ~disabled
+
+gagatea:
+	Buildable:
+		Prerequisites: ~disabled
+
+gasilo:
+	Buildable:
+		Prerequisites: ~disabled
+
+gagun:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.gi_fortifications:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.a2a_missiles:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.advanced_coolants:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.advanced_training:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.predator_missiles:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.composite_armor:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.boost_gliding_systems:
+	Buildable:
+		Prerequisites: ~disabled
+
+# [CTECH] Primary=M1Carbine, Insignificant=no: the map arms the Technicians (Evil's mind-controlled ones and
+# those in BadGuy1's patrols) with the Conscript's rifle, and they fight instead of panicking. The campaign runs the
+# Classic RA2 ruleset, so that is the classic Conscript's rifle (ClassicRA2.M1Carbine, RA2's SA warhead).
+ctech:
+	Armament@primary:
+		Weapon: ClassicRA2.M1Carbine
+		Damage: 15
+	-ScaredyCat:
+	-Wanders:
+
+# Fuel barrels (the stack against BadGuy2's compound that Tanya shoots to breach it): RA2 barrels are concrete,
+# which Tanya's HollowPoint hits at 1% (at least 1 of their 5 points per shot); the Classic RA2 overlay converts
+# that 1% to 0 (ClassicRA2.DoublePistols(E) Concrete: 0), so she couldn't shoot them (allied-08-balance stalled at
+# the stack). Plate (100% for her pistols) lets her blow them again; RA2's 5-point barrels died to any hit anyway.
+camisc01:
+	Armor:
+		Type: Plate
+
+camisc02:
+	Armor:
+		Type: Plate
+
+# [CoilBolt] Range=6 (RA2: 7): the Tesla Coils reach 6/7 as far as RV's.
+tesla:
+	RangeMultiplier@all08u:
+		Modifier: 86
+
+# "Extra Cash" (Easy) with [CrateRules] SoloCrateMoney=10000.
+crate.money:
+	Inherits: ^Crate
+	Crate:
+		Duration: 6000
+	GiveCashCrateAction:
+		Amount: 10000
+		SelectionShares: 1
+		UseCashTick: true
+
+# Captured Soviet Construction Yard/factories: the map raises Crazy Ivan, Tesla Tank, Apocalypse, Kirov, the Soviet
+# Shipyard and the Soviet superweapons to TechLevel 12; RV-only Soviet types with no RA2 counterpart are locked too.
+ivan:
+	Buildable:
+		Prerequisites: ~disabled
+
+ttnk:
+	Buildable:
+		Prerequisites: ~disabled
+
+apoc:
+	Buildable:
+		Prerequisites: ~disabled
+
+zep:
+	Buildable:
+		Prerequisites: ~disabled
+
+nayard:
+	Buildable:
+		Prerequisites: ~disabled
+
+nairon:
+	Buildable:
+		Prerequisites: ~disabled
+
+namisl:
+	Buildable:
+		Prerequisites: ~disabled
+
+nanrct:
+	Buildable:
+		Prerequisites: ~disabled
+
+hjck:
+	Buildable:
+		Prerequisites: ~disabled
+
+ftnk:
+	Buildable:
+		Prerequisites: ~disabled
+
+schp:
+	Buildable:
+		Prerequisites: ~disabled
+
+hind:
+	Buildable:
+		Prerequisites: ~disabled
+
+naheli:
+	Buildable:
+		Prerequisites: ~disabled
+
+havoc:
+	Buildable:
+		Prerequisites: ~disabled
+
+deva:
+	Buildable:
+		Prerequisites: ~disabled
+
+boris:
+	Buildable:
+		Prerequisites: ~disabled
+
+itrp:
+	Buildable:
+		Prerequisites: ~disabled
+
+naprop:
+	Buildable:
+		Prerequisites: ~disabled
+
+naindp:
+	Buildable:
+		Prerequisites: ~disabled
+
+shkc:
+	Buildable:
+		Prerequisites: ~disabled
+
+napost:
+	Buildable:
+		Prerequisites: ~disabled
+
+nagatea:
+	Buildable:
+		Prerequisites: ~disabled
+
+nasilo:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.ap_bullets:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.bullet_proof_coats:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.molotov_cocktails:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.nuclear_engines:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.uranium_shells:
+	Buildable:
+		Prerequisites: ~disabled
+
+# [HARV] Storage=20, [CMIN] Storage=10 (RA2 and RV: 40 / 20) and [Riparius] Value=50, [Cruentus] Value=100
+# (RA2 and RV: 25 / 50): half-size loads of double-value ore.
+harv:
+	StoresResources:
+		Capacity: 20
+
+cmin:
+	StoresResources:
+		Capacity: 10
+
+Player:
+	PlayerResources:
+		ResourceValues:
+			Ore: 50
+			Gems: 100
+
+# [NAPSYB] Cost=6000 (RA2: 1000): what selling a captured Beacon refunds.
+napsyb:
+	Valued:
+		Cost: 6000
+
+# [CrateRules] SoloCrateMoney=10000: money crates (the bonus crate at wp21) pay 10000.
+crate:
+	GiveCashCrateAction@500:
+		Amount: 10000
+	GiveCashCrateAction@1000:
+		Amount: 10000
+	GiveCashCrateAction@1500:
+		Amount: 10000

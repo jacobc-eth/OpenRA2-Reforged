@@ -1,0 +1,7 @@
+# Logic test: the chronoshifted raids must not decide the outcome here (see soviet-12-balance).
+nacnst:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+apoc:
+	DamageMultiplier@rvtest:
+		Modifier: 0

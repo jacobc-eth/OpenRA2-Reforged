@@ -1,0 +1,7 @@
+v3:
+	Armament@second:
+		Weapon: V3Launcher
+
+dred:
+	Armament@second:
+		Weapon: DredLauncher

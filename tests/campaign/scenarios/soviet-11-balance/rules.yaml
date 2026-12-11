@@ -1,0 +1,11 @@
+# The player's Nuclear Missile (built at 5:00 in the probe, charged by the assault): fired from Lua by killing
+# this dummy, which detonates RV's nuke warheads where it stands.
+rvtest.nuke:
+	Inherits: CAMERA
+	-RevealsShroud:
+	Health:
+		HP: 100
+	HitShape:
+	FireWarheadsOnDeath:
+		Weapon: atomic
+		EmptyWeapon: atomic

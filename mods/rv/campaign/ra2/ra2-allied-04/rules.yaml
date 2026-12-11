@@ -1,0 +1,184 @@
+World:
+	LuaScript:
+		Scripts: campaign-global.lua, ra2-campaign.lua, mission-data.lua, ra2-allied-04.lua
+	ScriptLobbyDropdown@difficulty:
+		ID: difficulty
+		Label: Difficulty
+		Values:
+			easy: Easy
+			normal: Normal
+			hard: Hard
+		Default: normal
+	MapOptions:
+		TechLevel: low
+
+# Build list. The player house has TechLevel=4 (Americans) and the map sets [GADEPT] TechLevel=-1. In RA2 that
+# allows: Power Plant, Ore Refinery, Barracks, War Factory, Naval Shipyard, Air Force Command, Wall, Pillbox,
+# Patriot Missile; GI, Engineer, Attack Dog, Rocketeer; Grizzly, IFV, Chrono Miner, Destroyer, Amphibious
+# Transport; Harrier. The map also sets [DOG] TechLevel=-1, so no Attack Dog. RV's "low" tech level covers the
+# rest; the Destroyer and Harrier need unlocking, and RV's additions or later RA2 types it would add are disabled.
+dog:
+	Buildable:
+		Prerequisites: ~disabled
+
+dest:
+	Buildable:
+		Queue: Ship.Shared, Ship.Allies
+		Prerequisites: ~ship.allies
+
+orca:
+	Buildable:
+		Prerequisites: ~aircraft.allies, !prerequisite.enoughair
+
+gadept:
+	Buildable:
+		Prerequisites: ~disabled
+
+amcv:
+	Buildable:
+		Prerequisites: ~disabled
+
+shad:
+	Buildable:
+		Prerequisites: ~disabled
+
+dlph:
+	Buildable:
+		Prerequisites: ~disabled
+
+ggi:
+	Buildable:
+		Prerequisites: ~disabled
+
+gren:
+	Buildable:
+		Prerequisites: ~disabled
+
+robo:
+	Buildable:
+		Prerequisites: ~disabled
+
+gagatea:
+	Buildable:
+		Prerequisites: ~disabled
+
+gasilo:
+	Buildable:
+		Prerequisites: ~disabled
+
+gapowrup:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.gi_fortifications:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.a2a_missiles:
+	Buildable:
+		Prerequisites: ~disabled
+
+upgrade.advanced_coolants:
+	Buildable:
+		Prerequisites: ~disabled
+
+# [NAPSYA] Capturable=false, WorkingSound=PsychicAmplifierLoop: Engineers can't take the Amplifier (the
+# objective is to destroy it) and it hums while it charges.
+napsya:
+	-Capturable:
+	-CaptureNotification:
+	-CapturableProgressBar:
+	-CapturableProgressBlink:
+	-GrantConditionOnPrerequisite@INSTANTCAPTURE:
+	AmbientSound:
+		SoundFiles: gpsyampa.wav, gpsyampb.wav, gpsyampc.wav
+
+# [GTGCAN] Strength=1200 (RA2 900), Armor=wood (steel), Sight=9 (10) and [GrandCannonWeapon] Damage=100 (150),
+# ROF=150 (120): the two captured Grand Cannons on the piers are the "shore defences" of Objective 1. Tougher
+# but weaker-hitting than stock. The Classic RA2 overlay keeps RV's HP (90000 = RA2's 900), sight and Steel armour
+# for the cannon and arms it with ClassicRA2.GrandCannonWeapon (RA2's 150 damage, ROF), so the absolute values and
+# the weapon multipliers below give the map's numbers.
+gtgcan:
+	Health:
+		HP: 120000
+	Armor:
+		Type: Wood
+	RevealsShroud:
+		Range: 9c0
+	FirepowerMultiplier@all04:
+		Modifier: 67
+	ReloadDelayMultiplier@all04:
+		Modifier: 125
+
+# [COP] Strength=20 (100), Primary=Pistola, Speed=10 (8), Insignificant=no and [Pistola] Damage=5 (2),
+# Range=4 (3): the police cars of the park set piece shoot back. The Classic RA2 overlay leaves the car's HP and
+# RV's Pistola (RA2's 2 damage, range 3) alone and sets its speed to RA2's 8, which the 125% below raises to 10.
+cop.armed:
+	Inherits: cop
+	Inherits@AUTOTARGET: ^AutoTargetGround
+	RenderSprites:
+		Image: cop
+	RenderVoxels:
+		Image: cop
+	Health:
+		HP: 2000
+	SpeedMultiplier@all04:
+		Modifier: 125
+	Armament:
+		Weapon: Pistola
+	AttackFrontal:
+		FacingTolerance: 512
+	AttackMove:
+	FirepowerMultiplier@all04:
+		Modifier: 250
+	RangeMultiplier@all04:
+		Modifier: 133
+
+# [NAMISL] Power=0, Cost=5: the silo the comrade house builds on the Amplifier's site after the victory.
+namisl:
+	Power:
+		Amount: 0
+
+# "Reveal all map" (garrisoning the Sears Tower).
+all04.revealmap:
+	Inherits: CAMERA
+	-RevealsShroud:
+	RevealsMap:
+		RevealGeneratedShroud: false
+
+# "Discovered by player" triggers ([Hint-Garrison], [TriggeredByAir]): Lua's Trigger.OnDiscovered only fires for
+# actors with AnnounceOnSeen, which no RV actor has. Silent (no notification) on the types this map attaches
+# those triggers to.
+shk:
+	AnnounceOnSeen@discovered:
+
+cachig03:
+	AnnounceOnSeen@discovered:
+
+cachig04:
+	AnnounceOnSeen@discovered:
+
+canwy22:
+	AnnounceOnSeen@discovered:
+
+canewy18:
+	AnnounceOnSeen@discovered:
+
+catexs05:
+	AnnounceOnSeen@discovered:
+
+# [HARV] Storage=20 (RA2 40), [CMIN] Storage=10 (RA2 20) with [Riparius]/[Cruentus] Value=50/100 (25/50): half
+# loads worth double.
+harv:
+	StoresResources:
+		Capacity: 20
+
+cmin:
+	StoresResources:
+		Capacity: 10
+
+Player:
+	PlayerResources:
+		ResourceValues:
+			Ore: 50
+			Gems: 100

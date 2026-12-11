@@ -1,59 +1,62 @@
 name: Release Packaging
 
+# Pushing a tag builds the Linux, macOS and Windows packages. A final job collects them, with install.sh and one
+# SHA256SUMS covering every file, in a DRAFT release. Test the downloads, write the notes, then publish the
+# draft. Nothing here replaces files in a release that already exists.
+
 on:
   push:
     tags:
     - '*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Version/tag name for the packages (a draft release with this tag is created)'
+        required: true
 
 permissions:
-  contents: write  #  for release creation (svenstaro/upload-release-action)
+  contents: write  # to create the draft release
+
+env:
+  GIT_TAG: ${{ github.event.inputs.tag || github.ref_name }}
 
 jobs:
   linux:
-    name: Linux AppImages
+    name: Linux AppImage
     runs-on: ubuntu-22.04
     steps:
       - name: Clone Repository
         uses: actions/checkout@v4
 
-      - name: Install .NET 6.0
+      - name: Install .NET 8.0
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '6.0.x'
-
-      - name: Prepare Environment
-        run: echo "GIT_TAG=${GITHUB_REF#refs/tags/}" >> ${GITHUB_ENV}
+          dotnet-version: '8.0.x'
 
       - name: Package AppImage
         run: |
           make engine
           mkdir -p build/linux
-          sudo apt install libfuse2
+          sudo apt-get install -y libfuse2
           ./packaging/linux/buildpackage.sh "${GIT_TAG}" "${PWD}/build/linux"
 
-      - name: Upload Packages
-        uses: svenstaro/upload-release-action@v2
+      - uses: actions/upload-artifact@v4
         with:
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
-          tag: ${{ github.ref }}
-          overwrite: true
-          file_glob: true
-          file: build/linux/*
+          name: linux
+          path: build/linux/*
+          if-no-files-found: error
 
   macos:
     name: macOS Disk Image
-    runs-on: macos-13
+    runs-on: macos-15
     steps:
       - name: Clone Repository
         uses: actions/checkout@v4
 
-      - name: Install .NET 6.0
+      - name: Install .NET 8.0
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '6.0.x'
-
-      - name: Prepare Environment
-        run: echo "GIT_TAG=${GITHUB_REF#refs/tags/}" >> ${GITHUB_ENV}
+          dotnet-version: '8.0.x'
 
       - name: Package Disk Image
         env:
@@ -67,14 +70,31 @@ jobs:
           mkdir -p build/macos
           ./packaging/macos/buildpackage.sh "${GIT_TAG}" "${PWD}/build/macos"
 
-      - name: Upload Package
-        uses: svenstaro/upload-release-action@v2
+      - name: Check the app bundle
+        run: |
+          DMG=$(ls build/macos/*.dmg)
+          hdiutil attach -readonly -nobrowse -mountpoint /tmp/dmg "${DMG}"
+          APP=$(ls -d /tmp/dmg/*.app)
+          ls "${APP}/Contents/MacOS" "${APP}/Contents/Resources/mods"
+          for ARCH in arm64 x86_64; do
+            test -f "${APP}/Contents/MacOS/${ARCH}/OpenRA.dll"
+            test -f "${APP}/Contents/MacOS/${ARCH}/OpenRA.Mods.RA2.dll"
+            test -f "${APP}/Contents/MacOS/${ARCH}/libhostfxr.dylib"
+          done
+          lipo -archs "${APP}/Contents/MacOS/Launcher"
+          codesign --verify --deep --verbose=1 "${APP}"
+          # Start the engine and load the mod with the bundled runtime (this runner is Apple Silicon): the utility
+          # lists its commands once the mod is loaded. (--check-yaml would also lint every map: ~10 minutes.)
+          ENGINE_DIR="${APP}/Contents/Resources/" "${APP}/Contents/MacOS/arm64/OpenRA.Utility" rv > utility.txt 2>&1 || :
+          head -5 utility.txt
+          grep -q -- "--check-yaml" utility.txt
+          hdiutil detach /tmp/dmg
+
+      - uses: actions/upload-artifact@v4
         with:
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
-          tag: ${{ github.ref }}
-          overwrite: true
-          file_glob: true
-          file: build/macos/*
+          name: macos
+          path: build/macos/*
+          if-no-files-found: error
 
   windows:
     name: Windows Installers
@@ -83,28 +103,49 @@ jobs:
       - name: Clone Repository
         uses: actions/checkout@v4
 
-      - name: Install .NET 6.0
+      - name: Install .NET 8.0
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '6.0.x'
-
-      - name: Prepare Environment
-        run: |
-          echo "GIT_TAG=${GITHUB_REF#refs/tags/}" >> ${GITHUB_ENV}
-          sudo apt-get update
-          sudo apt-get install nsis wine64
+          dotnet-version: '8.0.x'
 
       - name: Package Installers
         run: |
+          sudo apt-get update
+          sudo apt-get install -y nsis wine64
           make engine
           mkdir -p build/windows
           ./packaging/windows/buildpackage.sh "${GIT_TAG}" "${PWD}/build/windows"
 
-      - name: Upload Packages
-        uses: svenstaro/upload-release-action@v2
+      - uses: actions/upload-artifact@v4
         with:
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
-          tag: ${{ github.ref }}
-          overwrite: true
-          file_glob: true
-          file: build/windows/*
+          name: windows
+          path: build/windows/*
+          if-no-files-found: error
+
+  release:
+    name: Draft Release
+    needs: [linux, macos, windows]
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Clone Repository
+        uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp packaging/linux/install.sh docs/INSTALL-LINUX.md dist/
+          cd dist
+          sha256sum OpenRA2-Reforged-* > SHA256SUMS
+          cat SHA256SUMS
+          if gh release view "${GIT_TAG}" > /dev/null 2>&1; then
+            echo "Release ${GIT_TAG} already exists: not touching it. Delete it or use a new tag." >&2
+            exit 1
+          fi
+          gh release create "${GIT_TAG}" --draft --prerelease --target "${GITHUB_SHA}" \
+            --title "${GIT_TAG}" --notes "Draft: test the downloads, write the notes, then publish." ./*

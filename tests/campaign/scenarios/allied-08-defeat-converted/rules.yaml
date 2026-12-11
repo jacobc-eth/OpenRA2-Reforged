@@ -1,0 +1,9 @@
+tany:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+e1:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+engineer:
+	DamageMultiplier@rvtest:
+		Modifier: 0

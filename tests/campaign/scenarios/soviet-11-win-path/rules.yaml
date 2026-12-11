@@ -1,0 +1,10 @@
+# Logic test: the enemy must not decide the outcome here (see soviet-11-balance).
+nacnst:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+namisl:
+	DamageMultiplier@rvtest:
+		Modifier: 0
+apoc:
+	DamageMultiplier@rvtest:
+		Modifier: 0

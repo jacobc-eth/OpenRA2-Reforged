@@ -1,0 +1,129 @@
+World:
+	LuaScript:
+		Scripts: campaign-global.lua, ra2-campaign.lua, mission-data.lua, ra2-soviet-05.lua
+	ScriptLobbyDropdown@difficulty:
+		ID: difficulty
+		Label: Difficulty
+		Values:
+			easy: Easy
+			normal: Normal
+			hard: Hard
+		Default: normal
+	MapOptions:
+		TechLevel: low
+
+# Build list. The player (tech level 10) only has a Barracks and no Construction Yard, so the original
+# offers Conscripts, Tesla Troopers, Engineers, Attack Dogs and (map override [IVAN] Prerequisite=NAHAND)
+# Crazy Ivans. The map disables the Allied Engineer/Dog ([ENGINEER]/[ADOG] TechLevel=-1); RV's are shared
+# by both sides and stay. Flak Troopers need a Radar Tower in the original.
+ivan:
+	Buildable:
+		Prerequisites: ~infantry.sovietsorbaku, ~techlevel.1
+
+flakt:
+	Buildable:
+		Prerequisites: ~disabled
+
+# [TESLA] Power=0: the comrades' Tesla Coil (handed to the player here) runs without power plants.
+tesla:
+	Power:
+		Amount: 0
+
+# [NAHAND] Power=0: the player has no power plants. RV's Barracks use no power, but the Classic RA2 ruleset
+# gives them RA2's 10 drain (Power@classic), which would leave the player on low power all mission.
+nahand:
+	Power@classic:
+		Amount: 0
+
+# [CAMISC01] Strength=2, [CAMISC02] Strength=1 (RA2 default 5, RV 500): barrels go up at the first shot.
+# [BarrelExplosion] Damage=50 (RA2 default 200): a quarter of a barrel blast, 40% of a Conscript's health.
+# Weapons can't be redefined per mission and RV's barrel blasts (45000, x1.5 against infantry) and its
+# Chrono bomb variants (20000) both kill any infantryman, so the barrels use RV's smallest blast weapon,
+# the Apocalypse wreck explosion (4000 = 31% of a Tesla Trooper; still enough to chain the barrels).
+camisc01:
+	Health:
+		HP: 200
+	FireWarheadsOnDeath:
+		Weapon: ApocExplode
+
+camisc02:
+	Health:
+		HP: 100
+	FireWarheadsOnDeath:
+		Weapon: ApocExplode
+	AnnounceOnSeen@discovered:
+
+# [CAPARS01]: the Paris Tower. Strength=30000 (RA2 default 3000; RV's 300000 HP is RA2's x100, so the Classic
+# RA2 ruleset leaves it alone and 3000000 HP = the map's 30000), Armor=concrete (the classic overlay's Armor@classic
+# is RA2's default steel) and Primary=EiffelBolt (Damage 2000, ROF 20, Range 20, Electric warhead like CoilBolt).
+# It fires only once the Tesla Troopers have energized it (the script grants `energized` and hands it to the
+# player, like the original hands it to the player-controlled comrades' house). There is no EiffelBolt weapon:
+# the classic overcharged Tesla Coil bolt (ClassicRA2.OPCoilBolt: RA2's OPCoilBolt, 30000 = 300 x100 with the
+# Electric warhead's verses, range 8c512, reload 3) scaled to EiffelBolt: firepower x6.67 = 200000 (2000 x100),
+# range x2.35 = 20c0, reload x6.67 = 20 ticks. The original's Power=-100 is met by the troopers' charge; here it
+# needs no power at all.
+capars01:
+	Inherits@AUTOTARGET: ^AutoTargetGround
+	Health:
+		HP: 3000000
+	-Power:
+	Armor@classic:
+		Type: Concrete
+	ExternalCondition@energized:
+		Condition: energized
+	Armament:
+		Weapon: ClassicRA2.OPCoilBolt
+		LocalOffset: 0,0,6144
+		RequiresCondition: energized
+	AttackOmni:
+		RequiresCondition: energized
+	RangeMultiplier@eiffel:
+		Modifier: 235
+	FirepowerMultiplier@eiffel:
+		Modifier: 667
+	ReloadDelayMultiplier@eiffel:
+		Modifier: 667
+	RevealsShroud@energized:
+		Range: 20c0
+		RequiresCondition: energized
+
+# "Discovered by player" triggers ([Reveal Way ...], [Flak Trak 2 Discovered], [Transport Discovered],
+# [Full Trak Discovered]): Lua's Trigger.OnDiscovered only fires for actors with AnnounceOnSeen, which no RV
+# actor has. Silent (no notification) on the types this map attaches those triggers to (and camisc02 above).
+htk:
+	AnnounceOnSeen@discovered:
+
+cawash07:
+	AnnounceOnSeen@discovered:
+
+capars10:
+	AnnounceOnSeen@discovered:
+
+capars14:
+	AnnounceOnSeen@discovered:
+
+# The Allied pillboxes: the Classic RA2 ruleset arms them with RA2's Vulcan2 (ClassicRA2.vulcan2: 5000 per shot,
+# SA verses, range 5c512, reload 26), so the earlier RV compensation (firepower x0.52, range x0.92) is gone.
+gapill:
+	AnnounceOnSeen@discovered:
+
+capars05:
+	AnnounceOnSeen@discovered:
+
+pick:
+	AnnounceOnSeen@discovered:
+
+capars06:
+	AnnounceOnSeen@discovered:
+
+camisc03:
+	AnnounceOnSeen@discovered:
+
+e1:
+	AnnounceOnSeen@discovered:
+
+mtnk:
+	AnnounceOnSeen@discovered:
+
+capars04:
+	AnnounceOnSeen@discovered:

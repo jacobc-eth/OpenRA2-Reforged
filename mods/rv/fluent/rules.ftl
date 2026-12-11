@@ -34,6 +34,13 @@ checkbox-upgrades-option =
    .label = Upgrades
    .description = Enables researching upgrades that improve existing units
 
+dropdown-ruleset =
+   .label = Ruleset
+   .description = Romanov's Vengeance's units and balance, or the classic Red Alert 2 / Yuri's Revenge unit list and balance (approximated)
+   .rv = Romanov's Vengeance
+   .classic-ra2 = Classic Red Alert 2
+   .classic-yr = Classic Yuri's Revenge
+
 checkbox-domination-option =
    .label = Domination
    .description = Control the flags on the map to win

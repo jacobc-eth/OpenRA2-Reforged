@@ -130,6 +130,7 @@ yapowr:
 		RequiresCondition: !chronodisable && !forceshieldnopower && !disabled && loadedvehicle
 	Cargo:
 		Types: Infantry, Garrisoner, NaturalVehicle
+		OwnerChangedAffectsPassengers: false
 		MaxWeight: 5
 		AfterLoadDelay: 0
 		BeforeUnloadDelay: 0
@@ -574,7 +575,6 @@ yarefn:
 		DecorationHeight: 45
 	ActorStatValues:
 		Upgrades: upgrade.grinder_treads, upgrade.chaos_tank_compensators
-	ActorStatValues:
 		Stats: Armor, Sight, None, Damage, ReloadDelay, MaxRange
 
 yarfn2:
@@ -750,6 +750,7 @@ yadept:
 yagrnd:
 	Inherits: ^BaseBuilding
 	Inherits@MC: ^MindControllableBuilding
+	Inherits@AISell: ^AISellWhenMindControlled
 	Inherits@SHAPE: ^3x3Shape
 	Buildable:
 		Queue: Building.Shared, Building.Yuri
@@ -762,8 +763,6 @@ yagrnd:
 		HP: 90000
 	Armor:
 		Type: Wood
-	RevealsShroud:
-		Range: 8c0
 	Valued:
 		Cost: 600
 	Tooltip:
@@ -1121,6 +1120,7 @@ yapsis:
 	Inherits@EMPULSE: ^DisabledByEMP
 	Inherits@LOWPOWER: ^DisableOnLowPowerOrPowerDown
 	Inherits@MC: ^MindControllableBuilding
+	Inherits@AISell: ^AISellWhenMindControlled
 	Inherits@SHAPE: ^2x2Shape
 	Buildable:
 		Queue: Building.Shared, Building.Yuri
@@ -1182,6 +1182,7 @@ yaclon:
 	Inherits: ^BaseBuilding
 	Inherits@EMPULSE: ^DisabledByEMP
 	Inherits@MC: ^MindControllableBuilding
+	Inherits@AISell: ^AISellWhenMindControlled
 	Inherits@SHAPE: ^2x2Shape
 	Buildable:
 		Queue: Building.Shared, Building.Yuri
@@ -1302,6 +1303,7 @@ yaggun:
 	Inherits@EMPULSE: ^DisabledByEMP
 	Inherits@LOWPOWER: ^DisableOnLowPowerOrPowerDown
 	Inherits@MC: ^MindControllableBuilding
+	Inherits@AISell: ^AISellWhenMindControlled
 	Buildable:
 		Queue: Support.Shared, Support.Yuri, Support.Antarctica
 		BuildPaletteOrder: 40
@@ -1468,6 +1470,7 @@ natbnk:
 	Inherits@AUTOTARGET: ^AutoTargetAll
 	Inherits@EMPULSE: ^DisabledByEMP
 	Inherits@MC: ^MindControllableBuilding
+	Inherits@AISell: ^AISellWhenMindControlled
 	Inherits@SHAPE: ^2x2Shape
 	WithColoredOverlay@ChronoDisable:
 		Color: 00204040
@@ -1498,6 +1501,7 @@ natbnk:
 		Type: Steel
 	Cargo:
 		Types: GarrisonerVehicle
+		OwnerChangedAffectsPassengers: false
 		MaxWeight: 3
 		AfterLoadDelay: 0
 		BeforeUnloadDelay: 0
@@ -1630,6 +1634,7 @@ yasgen:
 	Inherits@LAZARUSPRIME: ^AffectedByLazarusPrime
 	Inherits@LOWPOWER: ^DisableOnLowPowerOrPowerDown
 	Inherits@MC: ^MindControllableBuilding
+	Inherits@AISell: ^AISellWhenMindControlled
 	Valued:
 		Cost: 1000
 	Tooltip:
@@ -1935,6 +1940,7 @@ caeast02:
 	Inherits@EMPULSE: ^DisabledByEMP
 	Inherits@LOWPOWER: ^DisableOnLowPowerOrPowerDown
 	Inherits@MC: ^MindControllableBuilding
+	Inherits@AISell: ^AISellWhenMindControlled
 	Inherits@SHAPE: ^2x2Shape
 	Tooltip:
 		Name: actor-yaeast02.name
@@ -2022,6 +2028,7 @@ yaeast02:
 	Inherits@EMPULSE: ^DisabledByEMP
 	Inherits@LOWPOWER: ^DisableOnLowPowerOrPowerDown
 	Inherits@MC: ^MindControllableBuilding
+	Inherits@AISell: ^AISellWhenMindControlled
 	Inherits@SHAPE: ^2x2Shape
 	Buildable:
 		Queue: Support.Shared, Support.Antarctica

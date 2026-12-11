@@ -201,6 +201,7 @@ init.holo:
 	-Buildable:
 	-DeliversCash:
 	-GivesExperience:
+	-GivesExperienceToMasterOrTransport:
 	-Passenger:
 	-Garrisoner:
 	-ChangesHealth@AMBULANCE:
@@ -350,6 +351,7 @@ brute.holo:
 	-Buildable:
 	-DeliversCash:
 	-GivesExperience:
+	-GivesExperienceToMasterOrTransport:
 	-Passenger:
 	-Garrisoner:
 	-ChangesHealth@AMBULANCE:
@@ -434,13 +436,11 @@ virus:
 	Armament@opentopped:
 		Name: opentopped
 		Weapon: Virusgun
-		ReloadingCondition: reload-ap
 		PauseOnCondition: chronodisable || webdisable || dogstun
 		RequiresCondition: !rank-elite
 	Armament@elite-opentopped:
 		Name: opentopped
 		Weapon: VirusgunE
-		ReloadingCondition: reload-ap
 		PauseOnCondition: chronodisable || webdisable || dogstun
 		RequiresCondition: rank-elite
 	Armament@garrisoned:
@@ -1053,6 +1053,7 @@ gtrp.holo:
 	-Buildable:
 	-DeliversCash:
 	-GivesExperience:
+	-GivesExperienceToMasterOrTransport:
 	-Passenger:
 	-Garrisoner:
 	-ChangesHealth@AMBULANCE:

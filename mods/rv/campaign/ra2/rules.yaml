@@ -1,0 +1,311 @@
+# Rules shared by the converted original RA2 missions (see missions.yaml).
+
+# The original campaign plays with the classic Red Alert 2 unit list and balance (rules/rulesets.yaml).
+Player:
+	LobbyPrerequisiteDropdown@RULESET:
+		Default: classic-ra2
+		Locked: True
+
+World:
+	# Trigger.OnAnyProduction needs the world's script triggers.
+	ScriptTriggers:
+	# Mission dialogue: one line at a time, louder than effects, music ducked (Lua: Dialogue.Play).
+	DialogueQueue:
+
+# Scripted paradrops carry up to 7-9 infantry like the original's planes; at the default interval the
+# plane leaves the drop zone after about 6 and flies off with the rest.
+pdplane:
+	ParaDrop:
+		DropInterval: 2
+
+# Planes carrying the player's scripted reinforcements: the missions announce "reinforcements have
+# arrived" and some drop zones sit next to enemy anti-air, so these always get through. Enemy
+# paradrops use the normal plane and can be shot down.
+pdplane.reinforcements:
+	Inherits: pdplane
+	DamageMultiplier@reinforcements:
+		Modifier: 0
+
+# Invisible emitters for the original's ambient sound loops ("Play Sound Effect At" _Amb_*). The importer
+# generates one ra2amb.* actor per sound in each mission's ambient.yaml.
+^RA2AmbientSound:
+	Immobile:
+		OccupiesSpace: false
+	BodyOrientation:
+		QuantizedFacings: 1
+	HitShape:
+	AlwaysVisible:
+	ScriptTriggers:
+	AmbientSound:
+		AudibleThroughFog: true
+
+# High bridges. RV's multiplayer maps use bridge1/bridge2 as static decoration; the campaign needs them
+# destructible (missions blow them up) and repairable by an Engineer at the bridge hut, like in RA2.
+# Each piece is one ElevatedBridgeSegment spanning the 3 bridge cells across it; the importer generates
+# the matching ElevatedBridgePlaceholder definitions. bridge1/bridgb1 run along X, bridge2/bridgb2 along Y.
+bridge1:
+	-Immobile:
+	Building:
+		Footprint: =
+		Dimensions: 1, 1
+	Health:
+		HP: 50000
+	Armor:
+		Type: Concrete
+	Targetable:
+		TargetTypes: Ground, Building, Bridge
+		RequiresForceFire: true
+	HitShape:
+	ElevatedBridgeSegment:
+		Cells: 0,-1, 0,0, 0,1
+		NeighbourOffsets: -1,0, 1,0
+	SpawnActorOnDeath:
+		Actor: bridge1.dead
+	ShakeOnDeath:
+		Duration: 15
+		Intensity: 6
+
+bridge1.dead:
+	Inherits: bridge1
+	-ElevatedBridgeSegment:
+	-Health:
+	-Armor:
+	-Targetable:
+	-HitShape:
+	-SpawnActorOnDeath:
+	-ShakeOnDeath:
+	-WithSpriteBody:
+	-AppearsOnRadar:
+	-AppearsOnMapPreview:
+	BridgePlaceholder:
+		DamageState: Dead
+		ReplaceWithActor: bridge1
+		NeighbourOffsets: -1,0, 1,0
+	RenderSprites:
+		Image: bridge1
+
+bridgb1:
+	-Immobile:
+	Building:
+		Footprint: =
+		Dimensions: 1, 1
+	Health:
+		HP: 50000
+	Armor:
+		Type: Concrete
+	Targetable:
+		TargetTypes: Ground, Building, Bridge
+		RequiresForceFire: true
+	HitShape:
+	ElevatedBridgeSegment:
+		Cells: 0,-1, 0,0, 0,1
+		NeighbourOffsets: -1,0, 1,0
+	SpawnActorOnDeath:
+		Actor: bridgb1.dead
+	ShakeOnDeath:
+		Duration: 15
+		Intensity: 6
+
+bridgb1.dead:
+	Inherits: bridgb1
+	-ElevatedBridgeSegment:
+	-Health:
+	-Armor:
+	-Targetable:
+	-HitShape:
+	-SpawnActorOnDeath:
+	-ShakeOnDeath:
+	-WithSpriteBody:
+	-AppearsOnRadar:
+	-AppearsOnMapPreview:
+	BridgePlaceholder:
+		DamageState: Dead
+		ReplaceWithActor: bridgb1
+		NeighbourOffsets: -1,0, 1,0
+	RenderSprites:
+		Image: bridgb1
+
+bridge2:
+	-Immobile:
+	Building:
+		Footprint: =
+		Dimensions: 1, 1
+	Health:
+		HP: 50000
+	Armor:
+		Type: Concrete
+	Targetable:
+		TargetTypes: Ground, Building, Bridge
+		RequiresForceFire: true
+	HitShape:
+	ElevatedBridgeSegment:
+		Cells: -1,0, 0,0, 1,0
+		NeighbourOffsets: 0,-1, 0,1
+	SpawnActorOnDeath:
+		Actor: bridge2.dead
+	ShakeOnDeath:
+		Duration: 15
+		Intensity: 6
+
+bridge2.dead:
+	Inherits: bridge2
+	-ElevatedBridgeSegment:
+	-Health:
+	-Armor:
+	-Targetable:
+	-HitShape:
+	-SpawnActorOnDeath:
+	-ShakeOnDeath:
+	-WithSpriteBody:
+	-AppearsOnRadar:
+	-AppearsOnMapPreview:
+	BridgePlaceholder:
+		DamageState: Dead
+		ReplaceWithActor: bridge2
+		NeighbourOffsets: 0,-1, 0,1
+	RenderSprites:
+		Image: bridge2
+
+bridgb2:
+	-Immobile:
+	Building:
+		Footprint: =
+		Dimensions: 1, 1
+	Health:
+		HP: 50000
+	Armor:
+		Type: Concrete
+	Targetable:
+		TargetTypes: Ground, Building, Bridge
+		RequiresForceFire: true
+	HitShape:
+	ElevatedBridgeSegment:
+		Cells: -1,0, 0,0, 1,0
+		NeighbourOffsets: 0,-1, 0,1
+	SpawnActorOnDeath:
+		Actor: bridgb2.dead
+	ShakeOnDeath:
+		Duration: 15
+		Intensity: 6
+
+bridgb2.dead:
+	Inherits: bridgb2
+	-ElevatedBridgeSegment:
+	-Health:
+	-Armor:
+	-Targetable:
+	-HitShape:
+	-SpawnActorOnDeath:
+	-ShakeOnDeath:
+	-WithSpriteBody:
+	-AppearsOnRadar:
+	-AppearsOnMapPreview:
+	BridgePlaceholder:
+		DamageState: Dead
+		ReplaceWithActor: bridgb2
+		NeighbourOffsets: 0,-1, 0,1
+	RenderSprites:
+		Image: bridgb2
+
+# A hut stands a few cells from the nearest high-bridge piece (the bridge ends are terrain, not pieces).
+cabhut:
+	BridgeHut:
+		NeighbourOffsets: -3,-3, -3,-2, -3,-1, -3,0, -3,1, -3,2, -3,3, -2,-3, -2,-2, -2,-1, -2,0, -2,1, -2,2, -2,3, -1,-3, -1,-2, -1,-1, -1,0, -1,1, -1,2, -1,3, 0,-3, 0,-2, 0,-1, 0,1, 0,2, 0,3, 1,-3, 1,-2, 1,-1, 1,0, 1,1, 1,2, 1,3, 2,-3, 2,-2, 2,-1, 2,0, 2,1, 2,2, 2,3, 3,-3, 3,-2, 3,-1, 3,0, 3,1, 3,2, 3,3
+
+# RA2's Psychic Beacon (cut from Yuri's Revenge, so RV has no actor for it). Built by the player in Soviet 03
+# and owned by the enemy in Allied 03. Art from ra2.mix (napsyb*.shp), sequences in sequences.yaml.
+napsyb:
+	Inherits: ^BaseBuilding
+	Inherits@EMPULSE: ^DisabledByEMP
+	Inherits@LOWPOWER: ^DisableOnLowPowerOrPowerDown
+	Inherits@SHAPE: ^2x2Shape
+	Buildable:
+		Queue: Building.Shared, Building.Soviets
+		BuildPaletteOrder: 900
+		Prerequisites: natech, ~techlevel.1
+		BuildDuration: 1500
+		BuildDurationModifier: 100
+		Description: Broadcasts psychic control over everything within its range once complete.
+	Valued:
+		Cost: 1000
+	Tooltip:
+		Name: Psychic Beacon
+	Tooltip@NoRow:
+		Name: Psychic Beacon
+	Building:
+		Footprint: xx xx
+		Dimensions: 2,2
+	Health:
+		HP: 75000
+	Armor:
+		Type: Wood
+	RevealsShroud:
+		Range: 10c0
+	Power:
+		Amount: -100
+	Targetable:
+		TargetTypes: Ground, C4, DetonateAttack, Structure, NonGarrisonableStructure
+	WithIdleOverlay@beacon:
+		Sequence: active
+		RequiresCondition: !disabled
+	RenderSprites:
+		Image: napsyb
+
+# Actors several original maps place that RV doesn't have.
+
+# CTECH, the Technician (ALL03U, ALL08U, ALL10S, SOV08U): RV has no art for him, so he wears a civilian's.
+ctech:
+	Inherits: civ1
+	RenderSprites:
+		Image: civ1
+
+# HORV, a War Miner variant the AI owns in ALL02S and ALL05S.
+horv:
+	Inherits: harv
+	-Buildable:
+	RenderSprites:
+		Image: harv
+	RenderVoxels:
+		Image: harv
+
+# NAPSYA, RA2's Psychic Amplifier (ALL04U). Rules from RA2: Strength 1000 (the Beacon has 750, RV 75000 HP),
+# 4x4, Power -100, concrete armour.
+napsya:
+	Inherits: ^BaseBuilding
+	Inherits@SHAPE: ^4x4Shape
+	Tooltip:
+		Name: Psychic Amplifier
+	Tooltip@NoRow:
+		Name: Psychic Amplifier
+	Building:
+		Footprint: xxxx xxxx xxxx xxxx
+		Dimensions: 4,4
+	Health:
+		HP: 100000
+	Armor:
+		Type: Concrete
+	RevealsShroud:
+		Range: 6c0
+	Power:
+		Amount: -100
+	Targetable:
+		TargetTypes: Ground, C4, DetonateAttack, Structure, NonGarrisonableStructure
+	WithIdleOverlay@active:
+		Sequence: active
+		RequiresCondition: !build-incomplete
+	-Sellable:
+
+# MAYAN, the Mayan Prism Pyramid (ALL09T): RA2 gives the Mexican pyramid (CAMEX01) a prism weapon
+# (MayanPrism: Damage 1000, ROF 20, Range 12; the Prism Tower's is 120/60/8).
+mayan:
+	Inherits: camex01
+	Inherits@AUTOTARGET: ^AutoTargetGround
+	RenderSprites:
+		Image: camex01
+	Health:
+		HP: 200000
+	Armament:
+		Weapon: MayanPrism
+		LocalOffset: 0,0,2048
+	AttackOmni:
+	-SpawnActorOnDeath:
